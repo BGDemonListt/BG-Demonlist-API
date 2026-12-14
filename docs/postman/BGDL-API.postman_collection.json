@@ -832,8 +832,20 @@
           "name": "Get Player Regions",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/players/regions"
-          }
+            "url": "{{baseUrl}}/api/v1/players/regions",
+            "description": "Public 28-entry catalog including SOFIA and SOFIA_CITY. Both use the Sofia flag asset. Use these codes in profile updates and leaderboard region filters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sofia City region is available', () => { const regions = pm.response.json(); pm.expect(regions).to.have.lengthOf(28); pm.expect(regions.map(r => r.code)).to.include('SOFIA_CITY'); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get Players Page",
@@ -1067,7 +1079,7 @@
                 }
               ]
             },
-            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results. User listings include disabled and soft-deleted accounts so admins can manage them."
+            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results."
           },
           "event": [
             {
@@ -1199,7 +1211,7 @@
                 }
               ]
             },
-            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results. User listings include disabled and soft-deleted accounts so admins can manage them."
+            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results."
           },
           "event": [
             {
@@ -1230,7 +1242,7 @@
               "raw": "{\n  \"demonId\": \"{{demonId}}\",\n  \"progress\": 100,\n  \"youtubeUrl\": \"https://youtube.com/watch?v=example\",\n  \"rawFootageUrl\": \"https://drive.google.com/file/example\",\n  \"description\": null\n}"
             },
             "url": "{{baseUrl}}/api/v1/records",
-            "description": "USER or ADMIN required. Holder is derived from the current database account; any supplied playerId and status are ignored. Always PENDING. Notes may be omitted, null or blank; rawFootageUrl is required for every tier. Invalid progress, missing demonId or blank video/raw URLs return 400."
+            "description": "USER or ADMIN required. Holder is derived from the current database account; any supplied playerId and status are ignored. Always PENDING. Notes may be omitted, null or blank; rawFootageUrl is required for every tier. Invalid progress, missing demonId or blank video/raw URLs return 400. Video/raw URLs are limited to 255 characters."
           },
           "event": [
             {

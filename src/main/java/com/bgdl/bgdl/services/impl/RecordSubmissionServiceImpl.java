@@ -59,7 +59,8 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
         Specification<RecordSubmission> accepted = (root, query, cb) -> cb.and(
                 cb.equal(root.get("demon").get("id"), demonId),
                 cb.equal(root.get("status"), RecordSubmissionStatus.ACCEPTED),
-                cb.isNull(root.get("deletedAt")), cb.isNull(root.get("holder").get("deletedAt")));
+                cb.isNull(root.get("deletedAt")), cb.isNull(root.get("holder").get("deletedAt")),
+                cb.isNull(root.get("demon").get("deletedAt")));
         var records = recordSubmissionRepository.findAll(accepted, pageable);
         Specification<RecordSubmission> completed = accepted.and((root, query, cb) ->
                 cb.equal(root.get("progress"), 100));

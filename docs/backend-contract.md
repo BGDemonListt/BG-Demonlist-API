@@ -2,10 +2,11 @@
 
 ## Rollout and consumer changes
 
-Apply Flyway V12-V14 through normal application startup. Hibernate remains in
+Apply Flyway V12-V15 through normal application startup. Hibernate remains in
 `validate` mode. Existing migration files are unchanged. V12 removes the record
 notes non-null and non-blank constraints; V13 adds nullable demon metadata and
 read indexes; V14 creates badges, manual player awards, and community events.
+V15 extends the existing player-region check constraint to accept `SOFIA_CITY`.
 Existing demons retain null metadata until an admin updates them.
 
 Two response changes require frontend updates:
@@ -31,7 +32,8 @@ Results use a UUID tie-breaker for stable ordering.
   accepted record immediately. Moderation `PUT /records` requires `id` and
   `status` without requiring unrelated creation fields.
 - Notes (`description`) may be omitted, null, or blank. Video and raw footage
-  remain required in every list tier; progress must be 0-100.
+  remain required in every list tier, with URLs limited to 255 characters;
+  progress must be 0-100.
 - `GET /records/me?page=1&size=20` requires USER or ADMIN and returns active
   submissions for the currently linked player across all statuses, newest first.
   Private record responses now include `createdAt`.
@@ -94,6 +96,8 @@ Design examples alone do not establish replacement scoring or moderation rules.
 Player summaries include nullable `region` and `badges`. Player details also
 include `createdAt` and `firstVictorsCount`. `auth/me` exposes the linked player's
 region in `user.region`; it is read-only user response data.
+The region catalog contains 28 entries, including distinct `SOFIA` and
+`SOFIA_CITY` codes; both currently use the Sofia flag asset.
 
 - `GET /players/claimable?name=&page=1&size=20` is public. It includes active
   unowned players with zero points. Owned players and deleted players are

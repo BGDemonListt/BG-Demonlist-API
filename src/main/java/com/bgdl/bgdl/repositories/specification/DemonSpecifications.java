@@ -2,6 +2,7 @@ package com.bgdl.bgdl.repositories.specification;
 
 import com.bgdl.bgdl.models.entity.Demon;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -42,7 +43,7 @@ public final class DemonSpecifications {
             return (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
         }
 
-        String normalizedName = "%" + name.trim().toLowerCase() + "%";
+        String normalizedName = "%" + name.trim().toLowerCase(Locale.ROOT) + "%";
         return (root, query, criteriaBuilder) ->
                 criteriaBuilder.like(criteriaBuilder.lower(root.get("levelTitle")), normalizedName);
     }

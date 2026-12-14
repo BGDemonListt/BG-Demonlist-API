@@ -295,6 +295,20 @@ abstract class BackendGapContract {
     }
 
     @Test
+    void sofiaCityPersistsAndAppearsInRegionResponses() {
+        Player player = player("Sofia City Player", 0, null);
+        player.setRegion(BulgarianRegion.SOFIA_CITY);
+        entityManager.flush();
+        entityManager.clear();
+
+        var details = players.getPlayerDetails(player.getId());
+        assertEquals("SOFIA_CITY", details.getRegion().getCode());
+        assertEquals("Sofia City", details.getRegion().getName());
+        assertEquals("/regions/flags/sofia.png", details.getRegion().getFlagPath());
+        assertEquals(28, players.getAvailableRegions().size());
+    }
+
+    @Test
     void eventsValidateDatesHideDraftsAndPreserveSoftDelete() {
         LocalDateTime start = LocalDateTime.of(2026, 12, 14, 12, 0);
         var published = events.save(null, event("Published", start, start.plusDays(7), true));

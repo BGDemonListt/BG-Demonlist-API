@@ -160,7 +160,9 @@ class BackendSecurityTest {
     @WithMockUser(roles = "USER")
     void invalidSubmissionsFailBeforePersistence() throws Exception {
         for (String body : new String[]{"{}", RECORD.replace("100", "101"),
-                RECORD.replace("https://example.com/raw", "")}) {
+                RECORD.replace("https://example.com/raw", ""),
+                RECORD.replace("https://example.com/raw", "https://example.com/" + "x".repeat(256)),
+                RECORD.replace("https://youtube.com/watch?v=test", "https://youtube.com/" + "x".repeat(256))}) {
             mvc.perform(post("/api/v1/records").contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(status().isBadRequest());
         }

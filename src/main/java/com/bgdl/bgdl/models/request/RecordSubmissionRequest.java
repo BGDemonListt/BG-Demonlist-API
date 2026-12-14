@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -40,12 +41,14 @@ public class RecordSubmissionRequest extends RecordSubmissionDTO {
 
     @Override
     @NotBlank(groups = Creation.class)
+    @Size(max = 255, groups = Creation.class)
     public String getYoutubeUrl() {
         return super.getYoutubeUrl();
     }
 
     @Override
     @NotBlank(groups = Creation.class)
+    @Size(max = 255, groups = Creation.class)
     public String getRawFootageUrl() {
         return super.getRawFootageUrl();
     }

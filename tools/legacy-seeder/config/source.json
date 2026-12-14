@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "exportPath": "../input/legacy-export.json",
+  "outputDirectory": "../output"
+}

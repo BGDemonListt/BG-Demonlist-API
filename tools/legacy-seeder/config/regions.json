@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "codes": {
+    "A": "BURGAS",
+    "B": "VARNA",
+    "BH": "VIDIN",
+    "BP": "VRATSA",
+    "BT": "VELIKO_TARNOVO",
+    "C": "SOFIA_CITY",
+    "CH": "SLIVEN",
+    "CM": "SMOLYAN",
+    "CO": "SOFIA",
+    "CC": "SILISTRA",
+    "CT": "STARA_ZAGORA",
+    "E": "BLAGOEVGRAD",
+    "EB": "GABROVO",
+    "EH": "PLEVEN",
+    "K": "KARDZHALI",
+    "KH": "KYUSTENDIL",
+    "M": "MONTANA",
+    "H": "SHUMEN",
+    "OB": "LOVECH",
+    "P": "RUSE",
+    "PA": "PAZARDZHIK",
+    "PB": "PLOVDIV",
+    "PK": "PERNIK",
+    "PP": "RAZGRAD",
+    "T": "TARGOVISHTE",
+    "TX": "DOBRICH",
+    "X": "HASKOVO",
+    "Y": "YAMBOL"
+  }
+}

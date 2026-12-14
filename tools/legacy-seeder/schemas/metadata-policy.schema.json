@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "apiBaseUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "cacheDirectory": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requestDelayMs": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "maxAttempts": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 10
+    },
+    "retryDelayMs": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "apiBaseUrl",
+    "cacheDirectory",
+    "requestDelayMs",
+    "timeoutMs",
+    "maxAttempts",
+    "retryDelayMs"
+  ],
+  "additionalProperties": false,
+  "title": "metadata-policy.json"
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "codes": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "BLAGOEVGRAD",
+              "BURGAS",
+              "DOBRICH",
+              "GABROVO",
+              "HASKOVO",
+              "KARDZHALI",
+              "KYUSTENDIL",
+              "LOVECH",
+              "MONTANA",
+              "PAZARDZHIK",
+              "PERNIK",
+              "PLEVEN",
+              "PLOVDIV",
+              "RAZGRAD",
+              "RUSE",
+              "SHUMEN",
+              "SILISTRA",
+              "SLIVEN",
+              "SMOLYAN",
+              "SOFIA",
+              "SOFIA_CITY",
+              "STARA_ZAGORA",
+              "TARGOVISHTE",
+              "VARNA",
+              "VELIKO_TARNOVO",
+              "VIDIN",
+              "VRATSA",
+              "YAMBOL"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "codes"
+  ],
+  "additionalProperties": false,
+  "title": "regions.json"
+}

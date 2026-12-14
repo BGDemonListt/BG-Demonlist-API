@@ -33,8 +33,6 @@ public class RecordSubmission extends BaseEntity {
     @NotBlank(message = "URL адресът на суровия запис е задължителен")
     private String rawFootageUrl;
 
-    @NotNull
-    @NotBlank(message = "Описанието е задължително")
     @Column(columnDefinition = "text")
     private String description;
 

@@ -2,7 +2,9 @@ package com.bgdl.bgdl.enums;
 
 import java.util.Arrays;
 import java.util.List;
+import lombok.Getter;
 
+@Getter
 public enum BulgarianRegion {
     BLAGOEVGRAD("Blagoevgrad", "/regions/flags/blagoevgrad.png"),
     BURGAS("Burgas", "/regions/flags/burgas.png"),
@@ -24,6 +26,7 @@ public enum BulgarianRegion {
     SLIVEN("Sliven", "/regions/flags/sliven.png"),
     SMOLYAN("Smolyan", "/regions/flags/smolyan.png"),
     SOFIA("Sofia", "/regions/flags/sofia.png"),
+    SOFIA_CITY("Sofit City", "/regions/flags/sofia.png"),
     STARA_ZAGORA("Stara Zagora", "/regions/flags/stara_zagora.png"),
     TARGOVISHTE("Targovishte", "/regions/flags/targovishte.png"),
     VARNA("Varna", "/regions/flags/varna.png"),
@@ -38,14 +41,6 @@ public enum BulgarianRegion {
     BulgarianRegion(String displayName, String flagPath) {
         this.displayName = displayName;
         this.flagPath = flagPath;
-    }
-
-    public String getDisplayName() {
-        return displayName;
-    }
-
-    public String getFlagPath() {
-        return flagPath;
     }
 
     public static List<BulgarianRegion> orderedValues() {

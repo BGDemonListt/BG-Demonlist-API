@@ -1,10 +1,9 @@
 package com.bgdl.bgdl.models.response;
 
-import com.bgdl.bgdl.models.dto.DemonBaseDTO;
-import lombok.Data;
-
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import lombok.Data;
 
 @Data
 public class PlayerDetailsResponse {
@@ -13,6 +12,9 @@ public class PlayerDetailsResponse {
     private RegionResponse region;
     private Double points;
     private Integer position;
-    private DemonBaseDTO hardestDemon;
-    private List<DemonBaseDTO> completedDemons;
+    private DemonSummaryResponse hardestDemon;
+    private List<DemonSummaryResponse> completedDemons;
+    private LocalDateTime createdAt;
+    private long firstVictorsCount;
+    private List<BadgeResponse> badges = List.of();
 }

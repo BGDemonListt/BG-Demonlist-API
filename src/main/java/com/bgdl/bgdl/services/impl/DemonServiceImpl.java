@@ -1,5 +1,8 @@
 package com.bgdl.bgdl.services.impl;
 
+import com.bgdl.bgdl.enums.DemonSort;
+import com.bgdl.bgdl.enums.TagMatch;
+import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.exceptions.common.NoSuchElementException;
 import com.bgdl.bgdl.exceptions.demon.DemonCreateException;
 import com.bgdl.bgdl.exceptions.demon.DemonInvalidPositionException;
@@ -9,8 +12,9 @@ import com.bgdl.bgdl.exceptions.skillsettag.SkillsetTagNotFoundException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.SkillsetTag;
 import com.bgdl.bgdl.models.request.DemonRequest;
-import com.bgdl.bgdl.models.response.DemonSummaryResponse;
+import com.bgdl.bgdl.models.response.DemonOptionResponse;
 import com.bgdl.bgdl.models.response.DemonResponse;
+import com.bgdl.bgdl.models.response.DemonSummaryResponse;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.SkillsetTagResponse;
 import com.bgdl.bgdl.repositories.DemonRepository;
@@ -18,18 +22,11 @@ import com.bgdl.bgdl.repositories.SkillsetTagRepository;
 import com.bgdl.bgdl.repositories.specification.DemonSpecifications;
 import com.bgdl.bgdl.services.DemonService;
 import com.bgdl.bgdl.services.LeaderboardService;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
-import lombok.RequiredArgsConstructor;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
+import com.bgdl.bgdl.utils.Pagination;
+import com.bgdl.bgdl.utils.ResponseMapper;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +34,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -51,24 +56,51 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
     @Override
     @Transactional(readOnly = true)
     public PageResponse<DemonSummaryResponse> getAllDemons(String nameFilter, Set<UUID> skillsetTagIds, int page) {
-        int sanitizedPage = Math.max(page, 1);
-        Pageable pageable = PageRequest.of(sanitizedPage - 1, DEMONS_PAGE_SIZE, Sort.by(Sort.Direction.ASC, "position"));
+        return getAllDemons(nameFilter, skillsetTagIds, Math.max(page, 1), DEMONS_PAGE_SIZE,
+                null, null, DemonSort.POSITION, TagMatch.ANY);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<DemonSummaryResponse> getAllDemons(String nameFilter, Set<UUID> skillsetTagIds,
+            int page, int size, Integer minPosition, Integer maxPosition, DemonSort sort, TagMatch tagMatch) {
+        validatePositionRange(minPosition, maxPosition);
+        Sort ordering = sort == DemonSort.NEWEST ? Sort.by("createdAt").descending() : Sort.by("position");
+        Pageable pageable = Pagination.of(page, size, ordering.and(Sort.by("id")));
         Page<Demon> demonsPage = demonRepository.findAll(
                 Specification.allOf(
                         DemonSpecifications.active(),
                         DemonSpecifications.nameContains(nameFilter),
-                        DemonSpecifications.hasAnySkillsetTag(skillsetTagIds)
+                        DemonSpecifications.positionBetween(minPosition, maxPosition),
+                        tagMatch == TagMatch.ALL ? DemonSpecifications.hasAllSkillsetTags(skillsetTagIds)
+                                : DemonSpecifications.hasAnySkillsetTag(skillsetTagIds)
                 ),
                 pageable
         );
 
-        return PageResponse.<DemonSummaryResponse>builder()
-                .content(demonsPage.stream().map(this::toSummaryResponse).toList())
-                .page(sanitizedPage)
-                .size(demonsPage.getSize())
-                .totalElements(demonsPage.getTotalElements())
-                .totalPages(demonsPage.getTotalPages())
-                .build();
+        if (!demonsPage.isEmpty()) {
+            demonRepository.findAllWithSkillsetTagsByIdIn(
+                    demonsPage.stream().map(Demon::getId).collect(Collectors.toSet()));
+        }
+        return PageResponse.from(demonsPage, ResponseMapper::demonSummary);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DemonOptionResponse> getOptions(Integer minPosition, Integer maxPosition) {
+        validatePositionRange(minPosition, maxPosition);
+        return demonRepository.findAll(Specification.allOf(DemonSpecifications.active(),
+                        DemonSpecifications.positionBetween(minPosition, maxPosition)),
+                        Sort.by("position").and(Sort.by("id")))
+                .stream().map(d -> new DemonOptionResponse(d.getId(), d.getLevelId(),
+                        d.getLevelTitle(), d.getPosition())).toList();
+    }
+
+    private void validatePositionRange(Integer min, Integer max) {
+        if ((min != null && min < 1) || (max != null && max < 1)
+                || (min != null && max != null && min > max)) {
+            throw new BadRequestException("Positions must be positive and minPosition must not exceed maxPosition.");
+        }
     }
 
     @Override
@@ -222,20 +254,11 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         demon.setMusicUrl(request.getMusicUrl());
         demon.setRequirement(request.getRequirement());
         demon.setDifficulty(request.getDifficulty());
+        demon.setLength(request.getLength());
+        demon.setDurationLabel(request.getDurationLabel());
+        demon.setGameVersion(request.getGameVersion());
         demon.setSkillsetTags(resolveSkillsetTags(request.getSkillsetTagIds()));
         return demon;
-    }
-
-    private DemonSummaryResponse toSummaryResponse(Demon demon) {
-        DemonSummaryResponse response = new DemonSummaryResponse();
-        response.setId(demon.getId());
-        response.setName(demon.getLevelTitle());
-        response.setPosition(demon.getPosition());
-        response.setPoints(demon.getPoints());
-        response.setCreator(demon.getCreatorName());
-        response.setYoutubeUrl(demon.getYoutubeUrl());
-        response.setSkillsetTags(toSkillsetTagResponses(demon.getSkillsetTags()));
-        return response;
     }
 
     private DemonResponse toResponse(Demon demon) {
@@ -256,6 +279,9 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         response.setPosition(demon.getPosition());
         response.setPoints(demon.getPoints());
         response.setDifficulty(demon.getDifficulty());
+        response.setLength(demon.getLength());
+        response.setDurationLabel(demon.getDurationLabel());
+        response.setGameVersion(demon.getGameVersion());
         response.setSkillsetTags(toSkillsetTagResponses(demon.getSkillsetTags()));
         return response;
     }
@@ -275,8 +301,8 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         }
 
         return tags.stream()
-                .sorted(java.util.Comparator.comparing(SkillsetTag::getName, String.CASE_INSENSITIVE_ORDER))
-                .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+                .sorted(Comparator.comparing(SkillsetTag::getName, String.CASE_INSENSITIVE_ORDER))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     private List<SkillsetTagResponse> toSkillsetTagResponses(Collection<SkillsetTag> tags) {
@@ -285,7 +311,7 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         }
 
         return tags.stream()
-                .sorted(java.util.Comparator.comparing(SkillsetTag::getName, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing(SkillsetTag::getName, String.CASE_INSENSITIVE_ORDER))
                 .map(this::toSkillsetTagResponse)
                 .toList();
     }

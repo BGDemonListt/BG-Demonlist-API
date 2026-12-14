@@ -182,6 +182,83 @@ An admin can run `Admin Add Accepted Record` to grant a completion directly. It 
 3. Confirm public endpoints still work without authentication.
 4. Confirm authenticated user profile actions still work for the logged-in user.
 
+## Gap Regression And Contract Checks
+
+1. Import the updated collection. Admin record/user/claim lists now return
+   `content` with page metadata. Check `page=2&size=1`, optional status/search,
+   and user `role`/`enabled` filters; sizes 0/101 and page 0 must return 400.
+2. With cookies cleared, verify public skillset tags, stats, events, badges,
+   demon options, and accepted demon records return 200. User admin details,
+   moderation lists, own submissions/claims, and normal record creation must
+   reject anonymous requests. A normal USER must also be denied admin access.
+3. As ADMIN, inspect user detail/list/update responses: `password` must never
+   appear. Confirm admin password-update input still works.
+4. As USER, submit a record without notes, then one with blank notes on a
+   different demon. Both must succeed as PENDING. Send another player's id:
+   the holder must remain the authenticated account's current linked player.
+   Missing raw footage or invalid progress must return 400 for every tier.
+5. Add records with PENDING, REJECTED, and ACCEPTED statuses for two players.
+   `Get My Record Submissions` must include only the logged-in linked player's
+   active submissions, newest first, with `createdAt` and private footage.
+6. In `Get Public Demon Records`, verify only accepted active records/holders
+   appear, ordered oldest first. Notes/raw footage must be absent. Add a partial
+   accepted run before a full completion: it must appear without incrementing
+   victor count or becoming First Victor. Reject/delete the first full completion
+   and verify First Victor and profile `firstVictorsCount` move to the next one.
+7. Test main (1-50), extended (51-150), and beginner (151+) position bounds,
+   `sort=NEWEST&size=5`, and multiple tags with ANY versus ALL. Every summary
+   must include its numeric `levelId`; unknown tags should produce no matches.
+   `Get Demon Options` must expose the full matching lightweight pool.
+8. Create/edit a demon with GD `length`/numeric `gameVersion` and an optional
+   measured `durationLabel`. Public detail must return stored metadata without
+   GD access. Existing migrated demons must remain readable with null metadata.
+9. Verify player summaries include region and public badges; profile demons
+   include card data, and `auth/me` includes the linked region. Update frontend
+   profile access from `levelTitle` to `name` for the enriched summary fields.
+10. Create zero-point unowned and owned players. `Get Claimable Players` must
+    find the unowned one; `Admin Search All Players` must find both and report
+    ownership. `Get My Player Claims` must show only the authenticated requester,
+    including PENDING and REJECTED history when no status filter is sent.
+11. Run `Change Password` last in the authenticated session: incorrect current
+    password, short/overlong new password, and Google-only accounts with no local
+    password must return 400. Success must return 204 and expire auth cookies;
+    old access/refresh tokens and the old password must fail, and new login works.
+
+## Events, Badges, And Stats
+
+1. As ADMIN, create a draft and published event. Public events show only the
+   published one; admin listing shows both. Test bilingual search, pagination,
+   publishing via PUT, invalid date ranges, and invalid/deleted linked ids.
+2. Delete an event and verify it disappears from lists and public detail returns
+   404. Date windows and the publication flag are separate; published upcoming
+   and past events remain visible.
+3. Create a manual badge, award it twice to a player, and confirm only one award
+   appears on their profile, leaderboard row, and public demon-record holder.
+   Revoke it, then award again and delete its definition; both flows must hide
+   the badge. Invalid codes/colors and duplicate active codes return 400.
+4. Verify seeded automatic badges: current rank 1, accepted 100% current #1
+   demon, and ten distinct 100% current main-list completions. Partial, pending,
+   rejected, or deleted runs must not qualify. Reject/delete a qualifying run or
+   move the relevant demon out of range and verify the corresponding award goes
+   away. Rank changes become visible after the queued leaderboard refresh.
+5. Attempt to manually award an automatic badge and expect 400. Its rule/code
+   stays fixed, while display metadata can be edited. Event badge references do
+   not grant participation automatically; use manual awards.
+6. Compare stats with active database entities. Pending/rejected records and
+   deleted holders/demons must not increase accepted-record count. Zero-point
+   players count as players; totalPoints sums active player scores after the
+   existing leaderboard rebuild completes.
+
+## Database And Build Verification
+
+1. Use Java 21 and run `./mvnw clean verify`.
+2. With a healthy Docker daemon, run
+   `./mvnw -Dtest=BackendGapsPostgresIntegrationTest test` to exercise the same
+   contracts against Flyway migrations and Hibernate schema validation. A skipped
+   Testcontainers run does not verify PostgreSQL or migrations.
+3. Run IntelliJ Checkstyle on all changed Java files. The Maven lifecycle does
+   not invoke the IntelliJ plugin.
+
 ## Regression Notes
 
 - Player leaderboard state should reflect accepted submissions only.

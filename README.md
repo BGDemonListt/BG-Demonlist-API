@@ -27,11 +27,13 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 ## Current behavior worth knowing
 
 - Player pages return up to `15` items per page.
-- Demon pages return up to `20` items per page.
+- Demon pages default to `20` items; `size` supports `1-100`.
 - Page numbers are 1-based.
-- `POST /api/v1/records` always stores submissions as `PENDING`, even if another status is sent.
+- `POST /api/v1/records` requires authentication, uses the account's linked player, and always stores `PENDING`.
 - Demon order changes and accepted-record changes both request a leaderboard rebuild.
-- Flyway scripts are present in `src/main/resources/db/migration`, but Flyway is currently disabled in `src/main/resources/application.yaml`; schema changes are applied through Hibernate `ddl-auto=update`.
+- Flyway applies migrations in `src/main/resources/db/migration`; Hibernate uses `ddl-auto=validate`.
+- Admin records, users, and player claims return bounded `PageResponse` objects rather than arrays.
+- Stats, published community events, badge definitions, skillset tags, and accepted demon records are public.
 - Shared per-instance limits are `3000/min` for general endpoints, `100/min` for sensitive endpoints, and `600/min` for admin record moderation.
 
 ## Environment configuration
@@ -104,6 +106,7 @@ The API starts on `http://localhost:8080` by default.
 - `GET /api/v1/auth/me`
 - `POST /api/v1/auth/forgot-password?email=...`
 - `POST /api/v1/auth/password-reset?token=...&newPassword=...`
+- `POST /api/v1/auth/change-password` (authenticated; revokes sessions on success)
 
 Authentication endpoints set `HttpOnly` auth cookies for the access token and refresh token. Authenticated browser requests should be sent with credentials enabled so the API receives cookies instead of an `Authorization` bearer header.
 
@@ -117,7 +120,9 @@ Authentication endpoints set `HttpOnly` auth cookies for the access token and re
 
 ### Demons
 
-- `GET /api/v1/demons?page=1&name=&tagIds=<uuid>`
+- `GET /api/v1/demons?page=1&size=20&name=&sort=POSITION&tagMatch=ANY`
+- `GET /api/v1/demons/options?minPosition=1&maxPosition=50`
+- `GET /api/v1/demons/{levelId}/records?page=1&size=20`
 - `GET /api/v1/demons/{levelId}`
 - `POST /api/v1/demons`
 - `PUT /api/v1/demons/{levelId}`
@@ -127,6 +132,9 @@ Important demon features:
 
 - search by partial `name`
 - filter by one or more `tagIds`
+- inclusive `minPosition`/`maxPosition` filters; `sort=NEWEST` for recent additions
+- `tagMatch=ALL` for intersection, with `ANY` as the existing OR default
+- stored nullable GD `length`, `durationLabel`, and numeric `gameVersion`
 - `youtubeUrl` is supported on demons
 - up to `4` skillset tags can be attached to a demon
 - points are recalculated from list position
@@ -136,6 +144,9 @@ Important demon features:
 - `GET /api/v1/players?page=1&name=&region=SOFIA`
 - `GET /api/v1/players/regions`
 - `GET /api/v1/players/{id}`
+- `GET /api/v1/players/claimable?name=&page=1&size=20`
+- `GET /api/v1/players/all?name=&unownedOnly=false&page=1&size=20` (admin)
+- `GET /api/v1/player-claims/me` (authenticated own claim history)
 
 Player details include:
 
@@ -143,10 +154,12 @@ Player details include:
 - leaderboard rank
 - hardest completed demon
 - completed demons sorted by demon position
+- demon summaries for cards, membership time, first-victor count, and badges
 
 ### Record submissions
 
 - `GET /api/v1/records`
+- `GET /api/v1/records/me?page=1&size=20` (authenticated own submissions)
 - `POST /api/v1/records`
 - `POST /api/v1/records/admin` (admin-only, immediately accepted)
 - `PUT /api/v1/records`
@@ -159,8 +172,8 @@ Submission payloads support:
 - `progress`
 - `youtubeUrl`
 - `rawFootageUrl`
-- `description`
-- `playerId`
+- `description` (optional, including null/blank)
+- `playerId` (required only for admin creation; ignored on normal submission)
 - `demonId`
 
 ### Users
@@ -185,6 +198,11 @@ Profile updates currently support:
 - `DELETE /api/v1/skillset-tags/{id}`
 
 ### External and static resources
+
+Public site data includes `GET /api/v1/stats`, `/api/v1/events`, and
+`/api/v1/badges`. Events and badges have admin CRUD, and manual badges have
+admin award/revoke endpoints. See [the full contract and rollout notes](docs/backend-contract.md)
+for parameters, response shapes, automatic badge rules, and frontend changes.
 
 - `GET /gd/api/{levelId}` fetches Geometry Dash level data
 - `GET /files/{*filePath}` serves static assets with cache headers
@@ -232,7 +250,6 @@ Example file request:
 
 ```json
 {
-  "playerId": "00000000-0000-0000-0000-000000000000",
   "demonId": "11111111-1111-1111-1111-111111111111",
   "progress": 100,
   "youtubeUrl": "https://www.youtube.com/watch?v=example",
@@ -247,3 +264,5 @@ Example file request:
 - Developer quick reference: `HELP.md`
 - Manual QA checklist: `docs/manual-testing.md`
 - Postman collection: `docs/postman/BGDL-API.postman_collection.json`
+- Backend implementation plan: `docs/backend-gap-plan.md`
+- Contract additions and rollout: `docs/backend-contract.md`

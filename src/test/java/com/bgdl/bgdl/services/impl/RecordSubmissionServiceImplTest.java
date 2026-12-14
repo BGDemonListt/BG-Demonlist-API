@@ -1,26 +1,28 @@
 package com.bgdl.bgdl.services.impl;
 
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
+import com.bgdl.bgdl.exceptions.recordSubmissions.RecordSubmissionCreateException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.models.response.RecordSubmissionResponse;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
+import com.bgdl.bgdl.repositories.UserRepository;
+import com.bgdl.bgdl.services.BadgeService;
 import com.bgdl.bgdl.services.DemonService;
 import com.bgdl.bgdl.services.LeaderboardService;
 import com.bgdl.bgdl.services.PlayerService;
 import jakarta.persistence.EntityManager;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -48,6 +50,12 @@ class RecordSubmissionServiceImplTest {
 
     @Mock
     private EntityManager entityManager;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private BadgeService badgeService;
 
     @InjectMocks
     private RecordSubmissionServiceImpl recordSubmissionService;
@@ -201,7 +209,7 @@ class RecordSubmissionServiceImplTest {
                 submission.getHolder().getId(), submission.getDemon().getId()))
                 .thenReturn(Optional.of(submission(UUID.randomUUID(), RecordSubmissionStatus.PENDING)));
 
-        assertThrows(com.bgdl.bgdl.exceptions.recordSubmissions.RecordSubmissionCreateException.class,
+        assertThrows(RecordSubmissionCreateException.class,
                 () -> recordSubmissionService.delete(submissionId));
         verify(recordSubmissionRepository, never()).save(any());
     }

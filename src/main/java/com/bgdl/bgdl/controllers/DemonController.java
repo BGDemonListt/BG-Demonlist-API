@@ -1,35 +1,60 @@
 package com.bgdl.bgdl.controllers;
 
+import com.bgdl.bgdl.enums.DemonSort;
+import com.bgdl.bgdl.enums.TagMatch;
 import com.bgdl.bgdl.models.request.DemonRequest;
+import com.bgdl.bgdl.models.response.DemonOptionResponse;
+import com.bgdl.bgdl.models.response.DemonRecordsResponse;
 import com.bgdl.bgdl.models.response.DemonResponse;
 import com.bgdl.bgdl.models.response.DemonSummaryResponse;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.services.DemonService;
+import com.bgdl.bgdl.services.RecordSubmissionService;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Set;
-import java.util.UUID;
-
 @RestController
 @RequestMapping("/api/v1/demons")
 @RequiredArgsConstructor
 public class DemonController {
     private final DemonService demonService;
+    private final RecordSubmissionService recordSubmissionService;
 
     @GetMapping
     public ResponseEntity<PageResponse<DemonSummaryResponse>> getAll(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "") String name,
-            @RequestParam(required = false) Set<UUID> tagIds
+            @RequestParam(required = false) Set<UUID> tagIds,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) Integer minPosition,
+            @RequestParam(required = false) Integer maxPosition,
+            @RequestParam(defaultValue = "POSITION") DemonSort sort,
+            @RequestParam(defaultValue = "ANY") TagMatch tagMatch
     ) {
-        PageResponse<DemonSummaryResponse> demons = demonService.getAllDemons(name, tagIds, page);
+        PageResponse<DemonSummaryResponse> demons = demonService.getAllDemons(
+                name, tagIds, page, size, minPosition, maxPosition, sort, tagMatch);
         return ResponseEntity.ok(demons);
+    }
+
+    @GetMapping("/options")
+    public ResponseEntity<List<DemonOptionResponse>> getOptions(
+            @RequestParam(required = false) Integer minPosition,
+            @RequestParam(required = false) Integer maxPosition) {
+        return ResponseEntity.ok(demonService.getOptions(minPosition, maxPosition));
+    }
+
+    @GetMapping("/{levelId}/records")
+    public ResponseEntity<DemonRecordsResponse> getRecords(@PathVariable long levelId,
+            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(recordSubmissionService.getPublicRecords(levelId, page, size));
     }
 
     @GetMapping("/{levelId}")

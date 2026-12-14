@@ -11,6 +11,13 @@ import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.repositories.DemonRepository;
 import com.bgdl.bgdl.repositories.SkillsetTagRepository;
 import com.bgdl.bgdl.services.LeaderboardService;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -20,14 +27,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -78,6 +77,7 @@ class DemonServiceImplTest {
         assertEquals(2, response.getContent().size());
         assertEquals(first.getId(), response.getContent().get(0).getId());
         assertEquals("Acheron", response.getContent().get(0).getName());
+        assertEquals(111L, response.getContent().get(0).getLevelId());
         assertEquals("Creator", response.getContent().get(0).getCreator());
         assertEquals("https://youtube.com/watch?v=acheron", response.getContent().get(0).getYoutubeUrl());
         assertEquals(1, response.getContent().get(0).getSkillsetTags().size());

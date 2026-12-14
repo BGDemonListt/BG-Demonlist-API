@@ -3,7 +3,9 @@ package com.bgdl.bgdl.controllers.auth;
 import com.bgdl.bgdl.config.FrontendConfig;
 import com.bgdl.bgdl.models.dto.auth.AuthenticationSession;
 import com.bgdl.bgdl.models.request.auth.AuthenticationRequest;
+import com.bgdl.bgdl.models.request.auth.ChangePasswordRequest;
 import com.bgdl.bgdl.models.request.auth.RegisterRequest;
+import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.models.response.auth.AuthenticationResponse;
 import com.bgdl.bgdl.security.cookies.AuthCookieService;
 import com.bgdl.bgdl.security.filter.JwtAuthenticationFilter;
@@ -12,8 +14,10 @@ import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -31,6 +35,17 @@ public class AuthenticationController {
     private final AuthenticationService authenticationService;
     private final FrontendConfig frontendConfig;
     private final AuthCookieService authCookieService;
+
+    @PostMapping("/change-password")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    @RateLimiter(name = "sensitive_operations_rate_limiter")
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request,
+            HttpServletRequest httpRequest, HttpServletResponse response) {
+        PublicUserResponse user = (PublicUserResponse) httpRequest.getAttribute(JwtAuthenticationFilter.USER_KEY);
+        authenticationService.changePassword(user.getId(), request);
+        authCookieService.clearAuthenticationCookies(response);
+        return ResponseEntity.noContent().build();
+    }
 
     @PostMapping("/register")
     @RateLimiter(name = "sensitive_operations_rate_limiter")

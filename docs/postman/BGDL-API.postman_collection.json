@@ -6,26 +6,101 @@
     "description": "Postman collection for the BG Demonlist API. Authenticate first: Postman saves the BGDL_ACCESS_TOKEN and BGDL_REFRESH_TOKEN cookies automatically for the selected base URL."
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "authEmail", "value": "admin@example.com" },
-    { "key": "authPassword", "value": "mypassword123" },
-    { "key": "userId", "value": "00000000-0000-0000-0000-000000000001" },
-    { "key": "playerId", "value": "00000000-0000-0000-0000-000000000002" },
-    { "key": "claimedPlayerId", "value": "00000000-0000-0000-0000-000000000007" },
-    { "key": "claimRequestId", "value": "00000000-0000-0000-0000-000000000008" },
-    { "key": "playerRegion", "value": "VARNA" },
-    { "key": "filePath", "value": "regions/flags/targovishte.png" },
-    { "key": "demonId", "value": "00000000-0000-0000-0000-000000000003" },
-    { "key": "skillsetTagId", "value": "00000000-0000-0000-0000-000000000005" },
-    { "key": "skillsetTagIdSecond", "value": "00000000-0000-0000-0000-000000000006" },
-    { "key": "recordId", "value": "00000000-0000-0000-0000-000000000004" },
-    { "key": "verificationToken", "value": "replace-me" },
-    { "key": "passwordResetToken", "value": "replace-me" },
-    { "key": "googleCode", "value": "replace-me" },
-    { "key": "discordCode", "value": "replace-me" },
-    { "key": "discordState", "value": "replace-me" },
-    { "key": "demonLevelId", "value": "12345678" },
-    { "key": "gdLevelId", "value": "12345678" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "authEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "authPassword",
+      "value": "mypassword123"
+    },
+    {
+      "key": "userId",
+      "value": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+      "key": "playerId",
+      "value": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "key": "claimedPlayerId",
+      "value": "00000000-0000-0000-0000-000000000007"
+    },
+    {
+      "key": "claimRequestId",
+      "value": "00000000-0000-0000-0000-000000000008"
+    },
+    {
+      "key": "playerRegion",
+      "value": "VARNA"
+    },
+    {
+      "key": "filePath",
+      "value": "regions/flags/targovishte.png"
+    },
+    {
+      "key": "demonId",
+      "value": "00000000-0000-0000-0000-000000000003"
+    },
+    {
+      "key": "skillsetTagId",
+      "value": "00000000-0000-0000-0000-000000000005"
+    },
+    {
+      "key": "skillsetTagIdSecond",
+      "value": "00000000-0000-0000-0000-000000000006"
+    },
+    {
+      "key": "recordId",
+      "value": "00000000-0000-0000-0000-000000000004"
+    },
+    {
+      "key": "verificationToken",
+      "value": "replace-me"
+    },
+    {
+      "key": "passwordResetToken",
+      "value": "replace-me"
+    },
+    {
+      "key": "googleCode",
+      "value": "replace-me"
+    },
+    {
+      "key": "discordCode",
+      "value": "replace-me"
+    },
+    {
+      "key": "discordState",
+      "value": "replace-me"
+    },
+    {
+      "key": "demonLevelId",
+      "value": "12345678"
+    },
+    {
+      "key": "gdLevelId",
+      "value": "12345678"
+    },
+    {
+      "key": "eventId",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "type": "string"
+    },
+    {
+      "key": "badgeId",
+      "value": "00000000-0000-0000-0000-000000000000",
+      "type": "string"
+    },
+    {
+      "key": "newPassword",
+      "value": "newStrongPassword123",
+      "type": "string"
+    }
   ],
   "item": [
     {
@@ -36,7 +111,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -44,14 +122,19 @@
             },
             "url": "{{baseUrl}}/api/v1/auth/register"
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "const user = pm.response.json().user;",
-              "pm.collectionVariables.set('userId', user.id);",
-              "pm.collectionVariables.set('playerId', user.playerId);"
-            ] }
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const user = pm.response.json().user;",
+                  "pm.collectionVariables.set('userId', user.id);",
+                  "pm.collectionVariables.set('playerId', user.playerId);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Confirm Registration",
@@ -59,10 +142,20 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/registrationConfirm?token={{verificationToken}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "registrationConfirm"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "registrationConfirm"
+              ],
               "query": [
-                { "key": "token", "value": "{{verificationToken}}" }
+                {
+                  "key": "token",
+                  "value": "{{verificationToken}}"
+                }
               ]
             }
           }
@@ -72,7 +165,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -80,14 +176,19 @@
             },
             "url": "{{baseUrl}}/api/v1/auth/authenticate"
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "const user = pm.response.json().user;",
-              "pm.collectionVariables.set('userId', user.id);",
-              "pm.collectionVariables.set('playerId', user.playerId);"
-            ] }
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const user = pm.response.json().user;",
+                  "pm.collectionVariables.set('userId', user.id);",
+                  "pm.collectionVariables.set('playerId', user.playerId);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Refresh Token",
@@ -100,17 +201,16 @@
           "name": "Get Me",
           "request": {
             "method": "GET",
-            "header": [
-            ],
-            "url": "{{baseUrl}}/api/v1/auth/me"
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": "Authenticated cookie-based user response; user.region is mapped from the currently linked player (nullable)."
           }
         },
         {
           "name": "Logout",
           "request": {
             "method": "POST",
-            "header": [
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/v1/auth/logout"
           }
         },
@@ -120,10 +220,20 @@
             "method": "POST",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/forgot-password?email={{authEmail}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "forgot-password"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "forgot-password"
+              ],
               "query": [
-                { "key": "email", "value": "{{authEmail}}" }
+                {
+                  "key": "email",
+                  "value": "{{authEmail}}"
+                }
               ]
             }
           }
@@ -134,14 +244,56 @@
             "method": "POST",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/password-reset?token={{passwordResetToken}}&newPassword=newStrongPassword123",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "password-reset"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "password-reset"
+              ],
               "query": [
-                { "key": "token", "value": "{{passwordResetToken}}" },
-                { "key": "newPassword", "value": "newStrongPassword123" }
+                {
+                  "key": "token",
+                  "value": "{{passwordResetToken}}"
+                },
+                {
+                  "key": "newPassword",
+                  "value": "newStrongPassword123"
+                }
               ]
             }
           }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/change-password",
+            "description": "USER or ADMIN required. Verifies current password. New password: at least 8 characters, at most 72 UTF-8 bytes. 400 for wrong current password or an account with no local password. Success revokes all access/refresh tokens and clears auth cookies; sign in again.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{authPassword}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -161,10 +313,21 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/oauth2/authenticate/google?code={{googleCode}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "oauth2", "authenticate", "google"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "oauth2",
+                "authenticate",
+                "google"
+              ],
               "query": [
-                { "key": "code", "value": "{{googleCode}}" }
+                {
+                  "key": "code",
+                  "value": "{{googleCode}}"
+                }
               ]
             }
           }
@@ -173,8 +336,7 @@
           "name": "Get Discord Link URL",
           "request": {
             "method": "GET",
-            "header": [
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/v1/oauth2/url/discord/link"
           }
         },
@@ -182,15 +344,28 @@
           "name": "Link Discord Account",
           "request": {
             "method": "POST",
-            "header": [
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/oauth2/link/discord?code={{discordCode}}&state={{discordState}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "oauth2", "link", "discord"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "oauth2",
+                "link",
+                "discord"
+              ],
               "query": [
-                { "key": "code", "value": "{{discordCode}}" },
-                { "key": "state", "value": "{{discordState}}" }
+                {
+                  "key": "code",
+                  "value": "{{discordCode}}"
+                },
+                {
+                  "key": "state",
+                  "value": "{{discordState}}"
+                }
               ]
             }
           }
@@ -199,8 +374,7 @@
           "name": "Unlink Discord Account",
           "request": {
             "method": "DELETE",
-            "header": [
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/v1/oauth2/link/discord"
           }
         }
@@ -213,26 +387,95 @@
           "name": "Get All Users",
           "request": {
             "method": "GET",
-            "header": [
-            ],
-            "url": "{{baseUrl}}/api/v1/users/all"
-          }
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users/all?page=1&size=20&search=&role=USER&enabled=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "all"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "role",
+                  "value": "USER"
+                },
+                {
+                  "key": "enabled",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results. User listings include disabled and soft-deleted accounts so admins can manage them."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('No password hashes', () => pm.response.json().content.forEach(user => pm.expect(user).not.to.have.property('password')));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get Admin User By Id",
           "request": {
             "method": "GET",
-            "header": [
-            ],
-            "url": "{{baseUrl}}/api/v1/users/{{userId}}/admin"
-          }
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/admin",
+            "description": "ADMIN only; anonymous and USER requests are forbidden. Password hashes are never serialized."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('No password hash', () => pm.expect(pm.response.json()).not.to.have.property('password'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update User",
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -253,7 +496,10 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -266,8 +512,7 @@
           "name": "Delete User",
           "request": {
             "method": "DELETE",
-            "header": [
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/v1/users/{{userId}}"
           }
         }
@@ -281,23 +526,80 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/demons?page=1&name=&tagIds={{skillsetTagId}}&tagIds={{skillsetTagIdSecond}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "demons"],
+              "raw": "{{baseUrl}}/api/v1/demons?page=1&size=20&name=&sort=POSITION&tagMatch=ANY",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demons"
+              ],
               "query": [
-                { "key": "page", "value": "1" },
-                { "key": "name", "value": "" },
-                { "key": "tagIds", "value": "{{skillsetTagId}}" },
-                { "key": "tagIds", "value": "{{skillsetTagIdSecond}}" }
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "name",
+                  "value": ""
+                },
+                {
+                  "key": "sort",
+                  "value": "POSITION"
+                },
+                {
+                  "key": "tagMatch",
+                  "value": "ANY"
+                },
+                {
+                  "key": "tagIds",
+                  "value": "{{skillsetTagId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "tagIds",
+                  "value": "{{skillsetTagIdSecond}}",
+                  "disabled": true
+                },
+                {
+                  "key": "minPosition",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "maxPosition",
+                  "value": "50",
+                  "disabled": true
+                }
               ]
+            },
+            "description": "Public. Filter by name, repeated tagIds and optional inclusive minPosition/maxPosition. MAIN: 1-50; EXTENDED: 51-150; BEGINNER: 151+. sort=POSITION (default) or NEWEST; tagMatch=ANY (default OR) or ALL (AND). size=1-100, default 20. Summaries contain non-null levelId, region-independent card data and tags."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });",
+                  "pm.test('Cards link to detail pages', () => pm.response.json().content.forEach(d => pm.expect(d.levelId).to.be.a('number')));"
+                ]
+              }
             }
-          }
+          ]
         },
         {
           "name": "Get Demon By Level Id",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}"
+            "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}",
+            "description": "Public. Returns persisted length, durationLabel and numeric gameVersion; legacy/unknown metadata is null. No GD request is made on public reads."
           }
         },
         {
@@ -305,13 +607,17 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"levelTitle\": \"New Extreme\",\n  \"levelId\": 12345678,\n  \"creatorName\": \"Creator\",\n  \"creatorId\": 54321,\n  \"description\": \"Fresh addition to the list\",\n  \"levelPassword\": \"copyable\",\n  \"youtubeUrl\": \"https://youtube.com/watch?v=new-extreme\",\n  \"musicName\": \"Song Name\",\n  \"musicId\": 456789,\n  \"musicCreatorName\": \"Artist\",\n  \"musicUrl\": \"https://example.com/song\",\n  \"requirement\": 100,\n  \"position\": 1,\n  \"difficulty\": \"EXTREME\",\n  \"skillsetTagIds\": [\n    \"{{skillsetTagId}}\",\n    \"{{skillsetTagIdSecond}}\"\n  ]\n}"
+              "raw": "{\n  \"levelTitle\": \"New Extreme\",\n  \"levelId\": 12345678,\n  \"creatorName\": \"Creator\",\n  \"creatorId\": 54321,\n  \"description\": \"Fresh addition to the list\",\n  \"levelPassword\": \"copyable\",\n  \"youtubeUrl\": \"https://youtube.com/watch?v=new-extreme\",\n  \"musicName\": \"Song Name\",\n  \"musicId\": 456789,\n  \"musicCreatorName\": \"Artist\",\n  \"musicUrl\": \"https://example.com/song\",\n  \"requirement\": 100,\n  \"position\": 1,\n  \"difficulty\": \"EXTREME\",\n  \"skillsetTagIds\": [\n    \"{{skillsetTagId}}\",\n    \"{{skillsetTagIdSecond}}\"\n  ],\n  \"length\": \"XL\",\n  \"durationLabel\": \"2m:43s\",\n  \"gameVersion\": 21\n}"
             },
-            "url": "{{baseUrl}}/api/v1/demons"
+            "url": "{{baseUrl}}/api/v1/demons",
+            "description": "ADMIN only. Forward length and numeric gameVersion from the admin GD lookup; durationLabel is an optional measured time (GD lookup provides only a length category). Nullable metadata is stored for public detail views. PUT is a full replacement: omitted metadata becomes null."
           }
         },
         {
@@ -319,23 +625,136 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"levelTitle\": \"Updated Extreme\",\n  \"levelId\": 12345678,\n  \"creatorName\": \"Creator\",\n  \"creatorId\": 54321,\n  \"description\": \"Updated list placement\",\n  \"levelPassword\": \"copyable\",\n  \"youtubeUrl\": \"https://youtube.com/watch?v=updated-extreme\",\n  \"musicName\": \"Song Name\",\n  \"musicId\": 456789,\n  \"musicCreatorName\": \"Artist\",\n  \"musicUrl\": \"https://example.com/song\",\n  \"requirement\": 100,\n  \"position\": 2,\n  \"difficulty\": \"EXTREME\",\n  \"skillsetTagIds\": [\n    \"{{skillsetTagId}}\"\n  ]\n}"
+              "raw": "{\n  \"levelTitle\": \"Updated Extreme\",\n  \"levelId\": 12345678,\n  \"creatorName\": \"Creator\",\n  \"creatorId\": 54321,\n  \"description\": \"Updated list placement\",\n  \"levelPassword\": \"copyable\",\n  \"youtubeUrl\": \"https://youtube.com/watch?v=updated-extreme\",\n  \"musicName\": \"Song Name\",\n  \"musicId\": 456789,\n  \"musicCreatorName\": \"Artist\",\n  \"musicUrl\": \"https://example.com/song\",\n  \"requirement\": 100,\n  \"position\": 2,\n  \"difficulty\": \"EXTREME\",\n  \"skillsetTagIds\": [\n    \"{{skillsetTagId}}\"\n  ],\n  \"length\": \"XL\",\n  \"durationLabel\": \"2m:43s\",\n  \"gameVersion\": 21\n}"
             },
-            "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}"
+            "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}",
+            "description": "ADMIN only. Forward length and numeric gameVersion from the admin GD lookup; durationLabel is an optional measured time (GD lookup provides only a length category). Nullable metadata is stored for public detail views. PUT is a full replacement: omitted metadata becomes null."
           }
         },
         {
           "name": "Delete Demon",
           "request": {
             "method": "DELETE",
-            "header": [
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/v1/demons/{{demonId}}"
           }
+        },
+        {
+          "name": "Get Demon Options",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/demons/options",
+            "description": "Public lightweight full pool: [{id,levelId,name,position}]. Optional minPosition/maxPosition share the inclusive list filters; no sequential paging needed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Recent Demons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demons?sort=NEWEST&page=1&size=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demons"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "NEWEST"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Public five most recently created active demons."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Public Demon Records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}/records?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "demons",
+                "{{demonLevelId}}",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Public. {records:PageResponse,totalVictors,firstVictor}. Accepted active records ordered createdAt ASC then UUID. Partial runs are visible, but only 100% runs count as victors. firstVictor is null when no full completions exist. Holder includes region and manual/automatic badges. No raw footage or notes are exposed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test('Public records omit private submission fields', () => result.records.content.forEach(r => { pm.expect(r).not.to.have.property('rawFootageUrl'); pm.expect(r).not.to.have.property('description'); pm.expect(r.holder.badges).to.be.an('array'); }));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -346,7 +765,8 @@
           "name": "Get All Skillset Tags",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/skillset-tags"
+            "url": "{{baseUrl}}/api/v1/skillset-tags",
+            "description": "Public; no admin authentication required. Mutation endpoints remain ADMIN only."
           }
         },
         {
@@ -354,7 +774,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -368,7 +791,10 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -381,8 +807,7 @@
           "name": "Delete Skillset Tag",
           "request": {
             "method": "DELETE",
-            "header": [
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/v1/skillset-tags/{{skillsetTagId}}"
           }
         }
@@ -416,40 +841,165 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/players?page=1&name=pla&region={{playerRegion}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "players"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "players"
+              ],
               "query": [
-                { "key": "page", "value": "1" },
-                { "key": "name", "value": "pla" },
-                { "key": "region", "value": "{{playerRegion}}" }
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "name",
+                  "value": "pla"
+                },
+                {
+                  "key": "region",
+                  "value": "{{playerRegion}}"
+                }
               ]
-            }
+            },
+            "description": "Public ranked leaderboard. Each summary includes region (nullable) and manual/automatic badges. Players with no points/rank stay excluded."
           }
         },
         {
           "name": "Get Player Details",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/players/{{playerId}}"
+            "url": "{{baseUrl}}/api/v1/players/{{playerId}}",
+            "description": "Public. hardestDemon and completedDemons now use DemonSummaryResponse (name replaces levelTitle; includes levelId, position, points, creator, youtubeUrl, skillsetTags). Includes createdAt, firstVictorsCount, region and badges."
           }
         },
         {
           "name": "Admin Create Unowned Player",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"name\": \"Player Available To Claim\",\n  \"region\": \"{{playerRegion}}\"\n}"
             },
             "url": "{{baseUrl}}/api/v1/players"
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.collectionVariables.set('claimedPlayerId', pm.response.json().id);"
-            ] }
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('claimedPlayerId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Claimable Players",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players/claimable?name=&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "players",
+                "claimable"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Public active unowned players, including zero-point players. Each item includes owned=false and nullable region."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Search All Players",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/players/all?name=&unownedOnly=false&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "players",
+                "all"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": ""
+                },
+                {
+                  "key": "unownedOnly",
+                  "value": "false"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "ADMIN only. Search all active players, including unranked; owned indicates attachment to any account. unownedOnly defaults false."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -460,27 +1010,93 @@
           "name": "Request Player Claim",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"playerId\": \"{{claimedPlayerId}}\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playerId\": \"{{claimedPlayerId}}\"\n}"
+            },
             "url": "{{baseUrl}}/api/v1/player-claims"
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.collectionVariables.set('claimRequestId', pm.response.json().id);"
-            ] }
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('claimRequestId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Admin List Player Claims",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/player-claims" }
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/player-claims?page=1&size=20&status=PENDING&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "player-claims"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results. User listings include disabled and soft-deleted accounts so admins can manage them."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Admin Accept Player Claim",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACCEPTED\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}"
+            },
             "url": "{{baseUrl}}/api/v1/player-claims/{{claimRequestId}}"
           }
         },
@@ -488,10 +1104,61 @@
           "name": "Admin Reject Player Claim",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"REJECTED\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"REJECTED\"\n}"
+            },
             "url": "{{baseUrl}}/api/v1/player-claims/{{claimRequestId}}"
           }
+        },
+        {
+          "name": "Get My Player Claims",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/player-claims/me?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "player-claims",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "USER or ADMIN. Only claims requested by the authenticated account, newest first. Optional status=PENDING|ACCEPTED|REJECTED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -502,43 +1169,97 @@
           "name": "Get All Records",
           "request": {
             "method": "GET",
-            "header": [
-            ],
-            "url": "{{baseUrl}}/api/v1/records"
-          }
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/records?page=1&size=20&status=PENDING&search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "records"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results. User listings include disabled and soft-deleted accounts so admins can manage them."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create Record Submission",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"playerId\": \"{{playerId}}\",\n  \"demonId\": \"{{demonId}}\",\n  \"progress\": 100,\n  \"youtubeUrl\": \"https://youtube.com/watch?v=example\",\n  \"rawFootageUrl\": \"https://drive.google.com/file/example\",\n  \"description\": \"Clean completion\"\n}"
+              "raw": "{\n  \"demonId\": \"{{demonId}}\",\n  \"progress\": 100,\n  \"youtubeUrl\": \"https://youtube.com/watch?v=example\",\n  \"rawFootageUrl\": \"https://drive.google.com/file/example\",\n  \"description\": null\n}"
             },
-            "url": "{{baseUrl}}/api/v1/records"
+            "url": "{{baseUrl}}/api/v1/records",
+            "description": "USER or ADMIN required. Holder is derived from the current database account; any supplied playerId and status are ignored. Always PENDING. Notes may be omitted, null or blank; rawFootageUrl is required for every tier. Invalid progress, missing demonId or blank video/raw URLs return 400."
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "if (pm.response.code < 300) pm.collectionVariables.set('recordId', pm.response.json().id);"
-            ] }
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set('recordId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Moderate Record Submission",
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"id\": \"{{recordId}}\",\n  \"status\": \"ACCEPTED\"\n}"
             },
-            "url": "{{baseUrl}}/api/v1/records"
+            "url": "{{baseUrl}}/api/v1/records",
+            "description": "ADMIN only. Requires id and non-null status; does not require creation fields. Changes acceptance and queues leaderboard rebuilding when needed."
           }
         },
         {
@@ -546,29 +1267,80 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"playerId\": \"{{playerId}}\",\n  \"demonId\": \"{{demonId}}\",\n  \"progress\": 100,\n  \"youtubeUrl\": \"https://youtube.com/watch?v=example\",\n  \"rawFootageUrl\": \"https://drive.google.com/file/example\",\n  \"description\": \"Admin-added completion\"\n}"
             },
-            "url": "{{baseUrl}}/api/v1/records/admin"
+            "url": "{{baseUrl}}/api/v1/records/admin",
+            "description": "ADMIN only. playerId is required, notes are optional, rawFootageUrl is required. Status is forced to ACCEPTED; leaderboard refresh runs after commit."
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "if (pm.response.code < 300) pm.collectionVariables.set('recordId', pm.response.json().id);"
-            ] }
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) pm.collectionVariables.set('recordId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Delete Record Submission",
           "request": {
             "method": "DELETE",
-            "header": [
-            ],
+            "header": [],
             "url": "{{baseUrl}}/api/v1/records/{{recordId}}"
           }
+        },
+        {
+          "name": "Get My Record Submissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/records/me?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "records",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "USER or ADMIN. Active submissions for the currently linked player across all statuses, ordered createdAt DESC then UUID. Includes private footage/notes and createdAt."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -581,6 +1353,372 @@
             "method": "GET",
             "url": "{{baseUrl}}/gd/api/{{gdLevelId}}"
           }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "Get Public Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events?search=&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Public published (active=true) events, newest start first. active is a publishing flag; dates describe the event window."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin List Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/admin?search=&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "admin"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "ADMIN only. Includes published events and drafts. Optional active=true|false filter."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const page = pm.response.json();",
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Public Event",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+            "description": "Public. Drafts and soft-deleted events return 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/events",
+            "description": "ADMIN only. endsAt must follow startedAt; optional demonId/badgeId must reference active entities. Timestamps follow the API local ISO date-time convention.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titleBg\": \"Community Challenge\",\n  \"titleEn\": \"Community Challenge\",\n  \"descriptionBg\": \"Complete the challenge.\",\n  \"descriptionEn\": \"Complete the challenge.\",\n  \"demonId\": null,\n  \"badgeId\": null,\n  \"startedAt\": \"2026-12-14T12:00:00\",\n  \"endsAt\": \"2026-12-21T12:00:00\",\n  \"active\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('eventId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Event",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+            "description": "ADMIN only; full replacement with the same validation as create.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titleBg\": \"Community Challenge\",\n  \"titleEn\": \"Community Challenge\",\n  \"descriptionBg\": \"Complete the challenge.\",\n  \"descriptionEn\": \"Complete the challenge.\",\n  \"demonId\": null,\n  \"badgeId\": null,\n  \"startedAt\": \"2026-12-14T12:00:00\",\n  \"endsAt\": \"2026-12-21T12:00:00\",\n  \"active\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Event",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
+            "description": "ADMIN only. Soft delete removes the event from public/admin lists."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Badges",
+      "item": [
+        {
+          "name": "Get Public Badges",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/badges",
+            "description": "Public active badge definitions. Seeded rules: TOP_PLAYER (rank 1), TOP_DEMON (100% accepted current #1), TEN_MAIN_LIST (10 distinct current main-list completions). Automatic awards are computed on reads; manual awards use the join table."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Badge",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/badges",
+            "description": "ADMIN only. Creates a MANUAL badge. Code must be uppercase letters/digits/underscore starting with a letter, length <=64, and unique among active definitions. iconPath is optional; color is optional #RRGGBB.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"COMMUNITY_HELPER\",\n  \"name\": \"Community Helper\",\n  \"description\": \"Recognizes community contributions.\",\n  \"iconPath\": null,\n  \"color\": \"#339988\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('badgeId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Badge",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/badges/{{badgeId}}",
+            "description": "ADMIN only. Updates display metadata. Automatic rules remain unchanged and their codes cannot be renamed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"COMMUNITY_HELPER\",\n  \"name\": \"Community Helper\",\n  \"description\": \"Recognizes community contributions.\",\n  \"iconPath\": null,\n  \"color\": \"#339988\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Award Manual Badge",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/badges/{{badgeId}}/players/{{playerId}}",
+            "description": "ADMIN only. Idempotently award a MANUAL badge to an active player. Automatic badges reject manual awards with 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke Manual Badge",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/badges/{{badgeId}}/players/{{playerId}}",
+            "description": "ADMIN only. Idempotently remove a manual award."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Badge",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/badges/{{badgeId}}",
+            "description": "ADMIN only. Soft delete hides the definition and its awards; deleting an automatic definition disables that display award."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Site Stats",
+      "item": [
+        {
+          "name": "Get Public Site Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/stats",
+            "description": "Public. Counts active players/demons and active accepted records with active holder/demon. totalPoints is the sum of active player scores, reflecting the existing asynchronous leaderboard update."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

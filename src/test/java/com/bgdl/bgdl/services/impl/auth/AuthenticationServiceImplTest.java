@@ -3,6 +3,7 @@ package com.bgdl.bgdl.services.impl.auth;
 import com.bgdl.bgdl.config.rateLimiting.RateLimiterConfigProperties;
 import com.bgdl.bgdl.enums.Provider;
 import com.bgdl.bgdl.enums.TokenType;
+import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.exceptions.email.EmailNotVerified;
 import com.bgdl.bgdl.exceptions.token.ExpiredTokenException;
 import com.bgdl.bgdl.exceptions.token.InvalidTokenException;
@@ -13,6 +14,7 @@ import com.bgdl.bgdl.models.entity.Token;
 import com.bgdl.bgdl.models.entity.User;
 import com.bgdl.bgdl.models.entity.VerificationToken;
 import com.bgdl.bgdl.models.request.auth.AuthenticationRequest;
+import com.bgdl.bgdl.models.request.auth.ChangePasswordRequest;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.models.response.auth.AuthenticationResponse;
 import com.bgdl.bgdl.repositories.UserRepository;
@@ -22,6 +24,10 @@ import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.auth.JwtService;
 import com.bgdl.bgdl.services.auth.TokenService;
 import io.jsonwebtoken.JwtException;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -32,10 +38,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -49,6 +51,66 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class AuthenticationServiceImplTest {
+    @Test
+    void changePasswordVerifiesCurrentPasswordAndRevokesSessions() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setPassword("old-hash");
+        when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("old-password", "old-hash")).thenReturn(true);
+        when(passwordEncoder.encode("new-password")).thenReturn("new-hash");
+
+        authenticationService.changePassword(user.getId(),
+                new ChangePasswordRequest("old-password", "new-password"));
+
+        assertEquals("new-hash", user.getPassword());
+        verify(userRepository).save(user);
+        verify(tokenService).revokeAllUserTokens(user);
+    }
+
+    @Test
+    void changePasswordRejectsExternalAccountsWithoutEncodingOrRevoking() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setProvider(Provider.GOOGLE);
+        when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
+
+        assertThrows(BadRequestException.class,
+                () -> authenticationService.changePassword(user.getId(),
+                        new ChangePasswordRequest("old", "new-password")));
+        verifyNoInteractions(passwordEncoder, tokenService);
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void changePasswordRejectsWrongCurrentPassword() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setPassword("old-hash");
+        when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
+
+        assertThrows(BadRequestException.class,
+                () -> authenticationService.changePassword(user.getId(),
+                        new ChangePasswordRequest("incorrect", "new-password")));
+        verify(passwordEncoder, never()).encode(any());
+        verifyNoInteractions(tokenService);
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void changePasswordRejectsPasswordsBeyondBcryptByteLimit() {
+        User user = new User();
+        user.setId(UUID.randomUUID());
+        user.setPassword("old-hash");
+        when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("old-password", "old-hash")).thenReturn(true);
+
+        assertThrows(BadRequestException.class,
+                () -> authenticationService.changePassword(user.getId(),
+                        new ChangePasswordRequest("old-password", "\u00e9".repeat(40))));
+        verify(passwordEncoder, never()).encode(any());
+        verifyNoInteractions(tokenService);
+    }
 
     @Mock
     private ApplicationEventPublisher eventPublisher;

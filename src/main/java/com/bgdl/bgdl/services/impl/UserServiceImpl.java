@@ -10,31 +10,36 @@ import com.bgdl.bgdl.exceptions.user.DiscordAccountAlreadyLinkedException;
 import com.bgdl.bgdl.exceptions.user.UserCreateException;
 import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.exceptions.user.UserValidationException;
-import com.bgdl.bgdl.models.entity.Player;
-import com.bgdl.bgdl.models.request.ProfileUpdateRequest;
-import com.bgdl.bgdl.models.response.AdminUserResponse;
 import com.bgdl.bgdl.models.dto.auth.OAuth2UserInfoDTO;
 import com.bgdl.bgdl.models.entity.DiscordProfile;
-import com.bgdl.bgdl.models.response.PublicUserResponse;
-import com.bgdl.bgdl.models.request.auth.RegisterRequest;
+import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.User;
-import com.bgdl.bgdl.repositories.UserRepository;
+import com.bgdl.bgdl.models.request.ProfileUpdateRequest;
+import com.bgdl.bgdl.models.request.auth.RegisterRequest;
+import com.bgdl.bgdl.models.response.AdminUserResponse;
+import com.bgdl.bgdl.models.response.PageResponse;
+import com.bgdl.bgdl.models.response.PublicUserResponse;
+import com.bgdl.bgdl.models.response.RegionResponse;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
+import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.services.LeaderboardService;
 import com.bgdl.bgdl.services.UserService;
+import com.bgdl.bgdl.utils.Pagination;
 import jakarta.validation.ConstraintViolationException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 @RequiredArgsConstructor
 @Service
@@ -45,6 +50,18 @@ public class UserServiceImpl implements UserService {
     private final LeaderboardService leaderboardService;
     private final PlayerRepository playerRepository;
     private final RecordSubmissionRepository recordSubmissionRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<AdminUserResponse> getPage(String search, Role role, Boolean enabled, int page, int size) {
+        String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+        Specification<User> filters = (root, query, cb) -> cb.and(
+                role == null ? cb.conjunction() : cb.equal(root.get("role"), role),
+                enabled == null ? cb.conjunction() : cb.equal(root.get("enabled"), enabled),
+                cb.or(cb.like(cb.lower(root.get("name")), pattern), cb.like(cb.lower(root.get("email")), pattern)));
+        return PageResponse.from(userRepository.findAll(filters,
+                Pagination.of(page, size, Sort.by("createdAt").descending().and(Sort.by("id")))), this::toAdminUserResponse);
+    }
 
     /**
      * Creates a new user based on the provided registration request.
@@ -211,6 +228,8 @@ public class UserServiceImpl implements UserService {
     private AdminUserResponse toAdminUserResponse(User user) {
         AdminUserResponse response = modelMapper.map(user, AdminUserResponse.class);
         response.setPlayerId(user.getPlayer() != null ? user.getPlayer().getId() : null);
+        response.setRegion(user.getPlayer() == null || user.getPlayer().getRegion() == null
+                ? null : RegionResponse.from(user.getPlayer().getRegion()));
         return response;
     }
 
@@ -261,6 +280,8 @@ public class UserServiceImpl implements UserService {
     public PublicUserResponse toPublicUserResponse(User user) {
         PublicUserResponse response = modelMapper.map(user, PublicUserResponse.class);
         response.setPlayerId(user.getPlayer() != null ? user.getPlayer().getId() : null);
+        response.setRegion(user.getPlayer() == null || user.getPlayer().getRegion() == null
+                ? null : RegionResponse.from(user.getPlayer().getRegion()));
         return response;
     }
 

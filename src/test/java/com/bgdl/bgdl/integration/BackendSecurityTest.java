@@ -178,6 +178,21 @@ class BackendSecurityTest {
                 request(HttpMethod.DELETE, "/api/v1/events/" + ID));
     }
 
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void legacyFlagCannotBypassRawFootageValidationThroughEitherHttpCreationPath() throws Exception {
+        String body = """
+                {"playerId":"00000000-0000-0000-0000-000000000001",
+                 "demonId":"00000000-0000-0000-0000-000000000001","progress":100,
+                 "youtubeUrl":"https://youtube.com/watch?v=test","legacyImported":true}
+                """;
+        mvc.perform(post("/api/v1/records").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/records/admin").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(recordService);
+    }
+
     @ParameterizedTest
     @MethodSource("adminWrites")
     @WithMockUser(roles = "USER")

@@ -2,11 +2,14 @@
 
 ## Rollout and consumer changes
 
-Apply Flyway V12-V15 through normal application startup. Hibernate remains in
+Apply Flyway V12-V16 through normal application startup. Hibernate remains in
 `validate` mode. Existing migration files are unchanged. V12 removes the record
 notes non-null and non-blank constraints; V13 adds nullable demon metadata and
 read indexes; V14 creates badges, manual player awards, and community events.
 V15 extends the existing player-region check constraint to accept `SOFIA_CITY`.
+V16 adds the internal `legacy_imported` record marker and the `legacy_seed_runs`
+audit table. Only marked legacy records may have null raw footage; non-null
+footage remains nonblank. The marker is absent from HTTP request/response models.
 Existing demons retain null metadata until an admin updates them.
 
 Two response changes require frontend updates:
@@ -36,7 +39,9 @@ Results use a UUID tie-breaker for stable ordering.
   progress must be 0-100.
 - `GET /records/me?page=1&size=20` requires USER or ADMIN and returns active
   submissions for the currently linked player across all statuses, newest first.
-  Private record responses now include `createdAt`.
+  Private record responses now include `createdAt`; `rawFootageUrl` may be null
+  for imported legacy history. Both HTTP creation endpoints still require raw
+  footage, even if a caller sends an unrecognized `legacyImported` property.
 - `POST /auth/change-password` accepts `{currentPassword,newPassword}` and
   requires USER or ADMIN. The new password needs at least 8 characters and at
   most 72 UTF-8 bytes (BCrypt's limit). A wrong current password or an account
@@ -88,8 +93,9 @@ Public detail reads only use stored data. Full PUT replacement can clear these
 fields by omitting them or sending null; there is no speculative external fetch
 or invented metadata backfill.
 
-The existing 323-point formula and required raw-footage policy are unchanged.
-Design examples alone do not establish replacement scoring or moderation rules.
+The existing 323-point formula and raw-footage requirement for new submissions
+are unchanged. Legacy import timestamps are synthetic ordering values rather
+than recovered completion dates; imported private notes document this provenance.
 
 ## Players, claims, and admin searches
 

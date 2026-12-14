@@ -32,3 +32,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Legacy seeder ###
+tools/legacy-seeder/node_modules/
+tools/legacy-seeder/input/
+tools/legacy-seeder/cache/
+tools/legacy-seeder/output/
+tools/legacy-seeder/.env*

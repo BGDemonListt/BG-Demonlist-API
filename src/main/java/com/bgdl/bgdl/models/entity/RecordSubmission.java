@@ -2,6 +2,7 @@ package com.bgdl.bgdl.models.entity;
 
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -29,9 +30,10 @@ public class RecordSubmission extends BaseEntity {
     @NotBlank(message = "YouTube URL адресът е задължителен")
     private String youtubeUrl;
 
-    @NotNull
-    @NotBlank(message = "URL адресът на суровия запис е задължителен")
     private String rawFootageUrl;
+
+    @Column(nullable = false)
+    private boolean legacyImported;
 
     @Column(columnDefinition = "text")
     private String description;
@@ -50,4 +52,9 @@ public class RecordSubmission extends BaseEntity {
     @JoinColumn(name = "holder_id")
     @NotNull(message = "Играчът е задължителен")
     private Player holder;
+
+    @AssertTrue(message = "Raw footage is required unless this is an imported legacy record")
+    public boolean isRawFootageValid() {
+        return rawFootageUrl == null ? legacyImported : !rawFootageUrl.isBlank();
+    }
 }

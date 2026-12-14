@@ -1211,7 +1211,7 @@
                 }
               ]
             },
-            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results."
+            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results. Imported legacy history may have rawFootageUrl: null; legacyImported is internal and never exposed. New HTTP submissions still require raw footage."
           },
           "event": [
             {
@@ -1221,7 +1221,8 @@
                 "exec": [
                   "pm.test('Expected status', () => pm.response.to.have.status(200));",
                   "const page = pm.response.json();",
-                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });",
+                  "pm.test('Private legacy footage may be null; import marker stays internal', () => page.content.forEach(r => { pm.expect(r).to.have.property('rawFootageUrl'); if (r.rawFootageUrl !== null) pm.expect(r.rawFootageUrl).to.be.a('string'); pm.expect(r).not.to.have.property('legacyImported'); }));"
                 ]
               }
             }
@@ -1338,7 +1339,7 @@
                 }
               ]
             },
-            "description": "USER or ADMIN. Active submissions for the currently linked player across all statuses, ordered createdAt DESC then UUID. Includes private footage/notes and createdAt."
+            "description": "USER or ADMIN. Active submissions for the currently linked player across all statuses, ordered createdAt DESC then UUID. Includes private footage/notes and createdAt. Claimed legacy history may have rawFootageUrl: null and synthetic ordering timestamps; legacyImported is never exposed. New HTTP submissions still require raw footage."
           },
           "event": [
             {
@@ -1348,7 +1349,8 @@
                 "exec": [
                   "pm.test('Expected status', () => pm.response.to.have.status(200));",
                   "const page = pm.response.json();",
-                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });",
+                  "pm.test('Private legacy footage may be null; import marker stays internal', () => page.content.forEach(r => { pm.expect(r).to.have.property('rawFootageUrl'); if (r.rawFootageUrl !== null) pm.expect(r.rawFootageUrl).to.be.a('string'); pm.expect(r).not.to.have.property('legacyImported'); }));"
                 ]
               }
             }

@@ -31,6 +31,11 @@ event bodies; numeric `demon.levelId` is used in demon detail URLs.
 | Events | Public `GET /events` and `/events/{id}`. Use bilingual title/description fields; `active` means published, while dates describe the event window. |
 | Player badges | Use response `badges` (including automatic awards); `GET /badges` provides definitions. A nullable icon needs a fallback rather than a broken image. |
 
+Private record responses can contain `rawFootageUrl: null` for imported legacy
+history. Keep raw footage required in both normal and admin creation forms; the
+internal import marker is not a request or response field. Legacy `createdAt`
+values preserve ordering synthetically rather than representing completion dates.
+
 The public record response intentionally omits raw footage and notes. Partial
 accepted runs appear in the record rows, but only 100% runs count as victors.
 First Victor uses the earliest submission timestamp, with a record UUID

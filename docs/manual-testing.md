@@ -258,6 +258,20 @@ An admin can run `Admin Add Accepted Record` to grant a completion directly. It 
    Testcontainers run does not verify PostgreSQL or migrations.
 3. Run IntelliJ Checkstyle on all changed Java files. The Maven lifecycle does
    not invoke the IntelliJ plugin.
+4. Without Docker, use a dedicated disposable PostgreSQL database and run:
+
+   ```bash
+   ./mvnw -Dtest=BackendGapsConfiguredPostgresIntegrationTest \
+     -Dbgdl.test.postgres.url=jdbc:postgresql://localhost:55439/bgdl_gap_test \
+     -Dbgdl.test.postgres.user=bgdl_gap_test test
+   ```
+
+   An optional `bgdl.test.postgres.password` property is available. The suite
+   applies Flyway and validates Hibernate mappings, runs the shared contract
+   tests, and tests V11-to-current migration with existing records in an
+   isolated temporary schema. The configured database must be disposable.
+5. After V15, set a profile region to `SOFIA_CITY` and confirm database writes,
+   `auth/me`, player details, and the 28-entry region catalog agree.
 
 ## Regression Notes
 

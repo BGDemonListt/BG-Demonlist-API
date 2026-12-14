@@ -26,7 +26,7 @@ public enum BulgarianRegion {
     SLIVEN("Sliven", "/regions/flags/sliven.png"),
     SMOLYAN("Smolyan", "/regions/flags/smolyan.png"),
     SOFIA("Sofia", "/regions/flags/sofia.png"),
-    SOFIA_CITY("Sofit City", "/regions/flags/sofia.png"),
+    SOFIA_CITY("Sofia City", "/regions/flags/sofia.png"),
     STARA_ZAGORA("Stara Zagora", "/regions/flags/stara_zagora.png"),
     TARGOVISHTE("Targovishte", "/regions/flags/targovishte.png"),
     VARNA("Varna", "/regions/flags/varna.png"),

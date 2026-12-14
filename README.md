@@ -266,3 +266,4 @@ Example file request:
 - Postman collection: `docs/postman/BGDL-API.postman_collection.json`
 - Backend implementation plan: `docs/backend-gap-plan.md`
 - Contract additions and rollout: `docs/backend-contract.md`
+- Frontend migration checklist: `docs/frontend-integration.md`

@@ -155,9 +155,10 @@ class PlayerServiceImplTest {
 
     @Test
     void getAvailableRegionsReturnsAllBulgarianRegions() {
-        assertEquals(27, playerService.getAvailableRegions().size());
+        assertEquals(28, playerService.getAvailableRegions().size());
         assertEquals(BulgarianRegion.BLAGOEVGRAD.name(), playerService.getAvailableRegions().get(0).getCode());
-        assertEquals(BulgarianRegion.YAMBOL.name(), playerService.getAvailableRegions().get(26).getCode());
+        assertEquals(BulgarianRegion.SOFIA_CITY.name(), playerService.getAvailableRegions().get(20).getCode());
+        assertEquals(BulgarianRegion.YAMBOL.name(), playerService.getAvailableRegions().get(27).getCode());
     }
 
     @Test

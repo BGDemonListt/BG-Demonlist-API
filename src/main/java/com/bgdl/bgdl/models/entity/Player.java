@@ -4,11 +4,10 @@ import com.bgdl.bgdl.enums.BulgarianRegion;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.*;
-import org.hibernate.annotations.DynamicUpdate;
-
 import java.util.LinkedHashSet;
 import java.util.Set;
+import lombok.*;
+import org.hibernate.annotations.DynamicUpdate;
 
 @Getter
 @Setter
@@ -50,4 +49,10 @@ public class Player extends BaseEntity {
     )
     @OrderBy("position ASC")
     private Set<Demon> completedDemons = new LinkedHashSet<>();
+
+    @Builder.Default
+    @ManyToMany
+    @JoinTable(name = "player_badges", joinColumns = @JoinColumn(name = "player_id"),
+            inverseJoinColumns = @JoinColumn(name = "badge_id"))
+    private Set<Badge> badges = new LinkedHashSet<>();
 }

@@ -1,0 +1,157 @@
+# Backend contract additions
+
+## Rollout and consumer changes
+
+Apply Flyway V12-V14 through normal application startup. Hibernate remains in
+`validate` mode. Existing migration files are unchanged. V12 removes the record
+notes non-null and non-blank constraints; V13 adds nullable demon metadata and
+read indexes; V14 creates badges, manual player awards, and community events.
+Existing demons retain null metadata until an admin updates them.
+
+Two response changes require frontend updates:
+
+- `GET /api/v1/records`, `/api/v1/users/all`, and `/api/v1/player-claims` return
+  `{content, page, size, totalElements, totalPages}` instead of arrays.
+- Player details now use demon summaries for `hardestDemon` and
+  `completedDemons`: `name` replaces `levelTitle`, with `id`, `levelId`,
+  `position`, `points`, `creator`, `youtubeUrl`, and `skillsetTags`.
+
+New paginated endpoints use one-based pages and sizes of 1-100 (default 20).
+Invalid bounds return 400; valid pages past the end return an empty `content`.
+Results use a UUID tie-breaker for stable ordering.
+
+## Security and submissions
+
+- `GET /users/{id}/admin` requires ADMIN. `AdminUserResponse.password` accepts
+  admin update input but is never serialized, including in lists and updates.
+- `POST /records` requires USER or ADMIN. The service locks and reloads the
+  authenticated account and uses its current linked active player. Client
+  `playerId` and `status` cannot choose ownership or acceptance.
+- `POST /records/admin` remains ADMIN-only, requires `playerId`, and creates an
+  accepted record immediately. Moderation `PUT /records` requires `id` and
+  `status` without requiring unrelated creation fields.
+- Notes (`description`) may be omitted, null, or blank. Video and raw footage
+  remain required in every list tier; progress must be 0-100.
+- `GET /records/me?page=1&size=20` requires USER or ADMIN and returns active
+  submissions for the currently linked player across all statuses, newest first.
+  Private record responses now include `createdAt`.
+- `POST /auth/change-password` accepts `{currentPassword,newPassword}` and
+  requires USER or ADMIN. The new password needs at least 8 characters and at
+  most 72 UTF-8 bytes (BCrypt's limit). A wrong current password or an account
+  with no local password returns 400. Success returns 204, revokes all existing
+  access/refresh tokens, and clears cookies; the user must sign in again.
+
+All paths in this guide are relative to `/api/v1` unless stated otherwise.
+
+## Catalog and public records
+
+`GET /demons` supports `name`, repeated `tagIds`, `page`, `size`, inclusive
+`minPosition`/`maxPosition`, `sort=POSITION|NEWEST`, and `tagMatch=ANY|ALL`.
+POSITION and ANY preserve the previous defaults. Use bounds 1-50 for the main
+list, 51-150 for extended, and 151+ for beginner. `sort=NEWEST&size=5` powers
+recent additions. Tag matching excludes soft-deleted tags. Tag collections are
+fetched after paging, so collection fetches cannot turn bounded pages into
+unbounded in-memory pagination.
+
+`GET /demons/options` returns the complete lightweight active pool of
+`{id,levelId,name,position}` and accepts the same optional position bounds.
+Use the UUID `id` for submissions and the numeric `levelId` for detail links.
+`GET /skillset-tags` is public; mutations still require ADMIN.
+
+`GET /demons/{levelId}/records?page=1&size=20` is public and returns:
+
+```json
+{
+  "records": {"content": [], "page": 1, "size": 20, "totalElements": 0, "totalPages": 0},
+  "totalVictors": 0,
+  "firstVictor": null
+}
+```
+
+Only active accepted records for active players are visible, oldest submission
+first. Each item contains `id`, `progress`, `youtubeUrl`, `createdAt`, and
+`holder` (player summary with region and badges). Raw footage and notes remain
+private. Partial runs are visible but do not count as victors. `totalVictors`
+counts distinct holders of 100% runs. `firstVictor` is the earliest such holder,
+breaking timestamp ties by record UUID. This uses submission time because the
+existing model has no independent completion timestamp. Deleted/unknown demons
+return 404. First-victor profile counts use the same rules.
+
+`DemonRequest` and detail responses include nullable `length` (GD enum),
+`durationLabel` (up to 64 characters), and `gameVersion` (positive integer in
+the GD proxy's encoding, for example 21 for 2.1). Admin clients forward metadata
+from `/gd/api/{levelId}` during create/edit. The proxy supplies a length category,
+not an exact duration: provide a measured duration label separately when known.
+Public detail reads only use stored data. Full PUT replacement can clear these
+fields by omitting them or sending null; there is no speculative external fetch
+or invented metadata backfill.
+
+The existing 323-point formula and required raw-footage policy are unchanged.
+Design examples alone do not establish replacement scoring or moderation rules.
+
+## Players, claims, and admin searches
+
+Player summaries include nullable `region` and `badges`. Player details also
+include `createdAt` and `firstVictorsCount`. `auth/me` exposes the linked player's
+region in `user.region`; it is read-only user response data.
+
+- `GET /players/claimable?name=&page=1&size=20` is public. It includes active
+  unowned players with zero points. Owned players and deleted players are
+  excluded. Ownership is retained while an account is soft-deleted, matching
+  the existing unique account/player relationship.
+- `GET /players/all?name=&unownedOnly=false&page=1&size=20` requires ADMIN and
+  searches all active players. Items include `owned` with no account details.
+- `GET /player-claims/me?status=PENDING&page=1&size=20` requires USER or ADMIN
+  and scopes results to the authenticated requester; status is optional.
+- Admin records and claims accept optional `status`, `search`, `page`, `size`.
+  Search matches holder/demon names or requester/target-player names respectively.
+- Admin users accept optional `search`, `role`, `enabled`, `page`, `size`.
+  Search matches name/email. User status uses the existing `enabled` boolean
+  rather than the record/claim status enum. Disabled and deleted accounts stay
+  available to admins for account management, as in the previous list.
+
+## Stats, events, and badges
+
+`GET /stats` is public and returns `totalPlayers`, `totalDemons`,
+`totalAcceptedRecords`, `totalPoints`. Counts exclude deleted entities and
+accepted records with deleted holders/demons. Player count includes unranked
+players; total points sums active players' awarded scores and reflects the
+existing asynchronous leaderboard refresh. The service reads current aggregates;
+it does not add a separate stale cache.
+
+Events have bilingual titles/descriptions, optional active `demonId` and
+`badgeId` references, local ISO `startedAt`/`endsAt` timestamps, and an `active`
+publishing flag. End must be after start. Event publication and the date window
+are separate: published upcoming and past events remain discoverable.
+
+- Public `GET /events?search=&page=1&size=20` lists published events by newest
+  start time; `GET /events/{id}` returns 404 for drafts or deleted events.
+- ADMIN `GET /events/admin?active=&search=&page=1&size=20` also lists drafts.
+  Omit `active` for both published and draft events.
+- ADMIN `POST /events` returns 201; `PUT /events/{id}` replaces all fields;
+  `DELETE /events/{id}` returns 204 and soft-deletes the event.
+
+Badges expose `id`, `code`, `name`, `description`, `iconPath`, `color`, `rule`.
+Codes are uppercase identifiers up to 64 characters; colors are optional
+`#RRGGBB`. Supply an existing asset path for `iconPath`, or leave it null.
+
+- Public `GET /badges` lists active definitions.
+- ADMIN `POST /badges` creates a MANUAL definition (201), `PUT /badges/{id}`
+  changes metadata, and `DELETE /badges/{id}` hides the definition and awards
+  through soft deletion (204).
+- ADMIN `PUT /badges/{id}/players/{playerId}` idempotently awards a manual
+  badge; DELETE on the same path revokes it (both 204).
+- V14 seeds TOP_PLAYER (current rank 1 with positive points), TOP_DEMON (an
+  active accepted 100% run of the current #1 demon), and TEN_MAIN_LIST (ten
+  distinct active accepted 100% main-list demons).
+- Automatic awards are calculated in batches on public leaderboard, profile,
+  and demon-record reads. They respond to moderation/deletion/list changes
+  without persisting stale awards. The top-player badge follows the existing
+  after-commit leaderboard update. Automatic rules and codes cannot be changed
+  through manual awards; editing their display metadata is supported. Deleting
+  an automatic definition disables its displayed award.
+
+Event association with a badge does not automatically award participation: admins
+use the manual award endpoint until event-specific completion rules are defined.
+Optional server-side roulette saves remain deferred; the options pool supports
+client-side persistence and import/export.

@@ -5,11 +5,18 @@ import com.bgdl.bgdl.exceptions.player.PlayerNotFoundException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.User;
+import com.bgdl.bgdl.models.request.PlayerCreateRequest;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.PlayerDetailsResponse;
 import com.bgdl.bgdl.models.response.PlayerSummaryResponse;
 import com.bgdl.bgdl.repositories.PlayerRepository;
+import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
+import com.bgdl.bgdl.services.BadgeService;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -18,11 +25,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -42,6 +44,12 @@ class PlayerServiceImplTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private RecordSubmissionRepository recordSubmissionRepository;
+
+    @Mock
+    private BadgeService badgeService;
 
     @InjectMocks
     private PlayerServiceImpl playerService;
@@ -90,7 +98,7 @@ class PlayerServiceImplTest {
             return saved;
         });
 
-        com.bgdl.bgdl.models.request.PlayerCreateRequest request = new com.bgdl.bgdl.models.request.PlayerCreateRequest();
+        PlayerCreateRequest request = new PlayerCreateRequest();
         request.setName("  Available Player  ");
         request.setRegion(BulgarianRegion.VARNA);
 
@@ -139,10 +147,10 @@ class PlayerServiceImplTest {
         assertEquals("/regions/flags/plovdiv.png", response.getRegion().getFlagPath());
         assertEquals(500.0, response.getPoints());
         assertEquals(1, response.getPosition());
-        assertEquals("Hardest", response.getHardestDemon().getLevelTitle());
+        assertEquals("Hardest", response.getHardestDemon().getName());
         assertEquals(2, response.getCompletedDemons().size());
-        assertEquals("Hardest", response.getCompletedDemons().get(0).getLevelTitle());
-        assertEquals("Easier", response.getCompletedDemons().get(1).getLevelTitle());
+        assertEquals("Hardest", response.getCompletedDemons().get(0).getName());
+        assertEquals("Easier", response.getCompletedDemons().get(1).getName());
     }
 
     @Test

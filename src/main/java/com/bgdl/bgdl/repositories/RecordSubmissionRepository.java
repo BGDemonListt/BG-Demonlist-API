@@ -5,20 +5,68 @@ import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
 import jakarta.persistence.LockModeType;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
-
 @Repository
-public interface RecordSubmissionRepository extends JpaRepository<RecordSubmission, UUID> {
+public interface RecordSubmissionRepository extends JpaRepository<RecordSubmission, UUID>,
+        JpaSpecificationExecutor<RecordSubmission> {
+    @Query("""
+            SELECT r.holder.id AS playerId,
+                   COUNT(DISTINCT CASE WHEN r.demon.position <= 50 THEN r.demon.id ELSE NULL END) AS mainCompletions,
+                   MAX(CASE WHEN r.demon.position = 1 THEN 1 ELSE 0 END) AS topDemon
+            FROM RecordSubmission r WHERE r.holder.id IN :ids
+              AND r.deletedAt IS NULL AND r.holder.deletedAt IS NULL AND r.demon.deletedAt IS NULL
+              AND r.status = 'ACCEPTED' AND r.progress = 100
+            GROUP BY r.holder.id
+            """)
+    List<BadgeEligibility> findBadgeEligibility(@Param("ids") Set<UUID> ids);
+
+    interface BadgeEligibility {
+        UUID getPlayerId();
+        long getMainCompletions();
+        int getTopDemon();
+    }
+
+    @Query("""
+            SELECT COUNT(r) FROM RecordSubmission r WHERE r.deletedAt IS NULL
+              AND r.holder.deletedAt IS NULL AND r.demon.deletedAt IS NULL AND r.status = 'ACCEPTED'
+            """)
+    long countPublicAccepted();
+
+    @Override
+    @EntityGraph(attributePaths = {"holder", "demon"})
+    Page<RecordSubmission> findAll(Specification<RecordSubmission> specification, Pageable pageable);
+
+    @Query("""
+            SELECT COUNT(DISTINCT r.holder.id) FROM RecordSubmission r
+            WHERE r.demon.id = :demonId AND r.deletedAt IS NULL AND r.holder.deletedAt IS NULL
+              AND r.demon.deletedAt IS NULL AND r.status = 'ACCEPTED' AND r.progress = 100
+            """)
+    long countVictors(@Param("demonId") UUID demonId);
+
+    @Query("""
+            SELECT COUNT(r) FROM RecordSubmission r
+            WHERE r.holder.id = :holderId AND r.deletedAt IS NULL AND r.holder.deletedAt IS NULL
+              AND r.demon.deletedAt IS NULL AND r.status = 'ACCEPTED' AND r.progress = 100
+              AND NOT EXISTS (SELECT earlier.id FROM RecordSubmission earlier
+                  WHERE earlier.demon = r.demon AND earlier.deletedAt IS NULL
+                    AND earlier.holder.deletedAt IS NULL AND earlier.status = 'ACCEPTED' AND earlier.progress = 100
+                    AND (earlier.createdAt < r.createdAt OR (earlier.createdAt = r.createdAt AND earlier.id < r.id)))
+            """)
+    long countFirstVictors(@Param("holderId") UUID holderId);
     Optional<RecordSubmission> findByDeletedAtIsNullAndId(UUID id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

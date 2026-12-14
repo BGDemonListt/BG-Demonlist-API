@@ -1,12 +1,12 @@
 package com.bgdl.bgdl.models.dto;
 
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
+import com.bgdl.bgdl.enums.gd.Length;
 import com.bgdl.bgdl.models.response.SkillsetTagResponse;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -25,5 +25,8 @@ public class DemonDTO extends DemonBaseDTO{
     private int position;
     private Double points;
     private DemonDifficulty difficulty;
+    private Length length;
+    private String durationLabel;
+    private Integer gameVersion;
     private List<SkillsetTagResponse> skillsetTags;
 }

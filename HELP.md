@@ -24,11 +24,14 @@ Quick reference for contributors working on the local API.
 
 - Base URL: `http://localhost:8080`
 - Player pagination size: `15`
-- Demon pagination size: `20`
+- Demon pagination: defaults to `20`; `size=1-100`
 - Player and demon pages are 1-based
-- Record creation always forces `PENDING`
+- Record creation requires auth, uses the linked player, and forces `PENDING`; notes are optional
 - Region assets are served through `/files/regions/flags/*.png`
-- Demon list filters: `name`, `tagIds`
+- Demon list filters: `name`, `tagIds`, `minPosition`, `maxPosition`, `tagMatch=ANY|ALL`; `sort=POSITION|NEWEST`
+- Admin list endpoints return `PageResponse`; records/claims support status and search filters
+- Own record and claim history is available under `/records/me` and `/player-claims/me`
+- Public stats, published events, badge definitions, and demon options are available
 - Player list filters: `name`, `region`
 
 ## Security and moderation notes
@@ -42,16 +45,18 @@ Quick reference for contributors working on the local API.
 
 - The project is configured for PostgreSQL.
 - Flyway migrations exist in `src/main/resources/db/migration`.
-- Flyway is disabled in the current app config, so Hibernate `ddl-auto=update` is doing schema updates locally.
+- Flyway is enabled; Hibernate `ddl-auto=validate` verifies mappings after migration.
 - Static uploads are expected under `server/src/main/resources/static/uploads/`.
 
 ## Rate limits
 
-- `general_api_rate_limiter`: `100` requests per `30m`
-- `sensitive_operations_rate_limiter`: `10` requests per `1m`
+- `general_api_rate_limiter`: `3000` requests per `1m`
+- `sensitive_operations_rate_limiter`: `100` requests per `1m`
+- `moderation_rate_limiter`: `600` requests per `1m`
 
 ## Repo docs
 
 - Project overview: `README.md`
 - Manual verification flow: `docs/manual-testing.md`
 - Postman collection: `docs/postman/BGDL-API.postman_collection.json`
+- Contract and rollout notes: `docs/backend-contract.md`

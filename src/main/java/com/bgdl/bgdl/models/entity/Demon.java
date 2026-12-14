@@ -1,16 +1,16 @@
 package com.bgdl.bgdl.models.entity;
 
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
+import com.bgdl.bgdl.enums.gd.Length;
 import com.bgdl.bgdl.exceptions.demon.DemonInvalidPositionException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.*;
-
 import java.util.LinkedHashSet;
 import java.util.Set;
+import lombok.*;
 
 @Getter
 @Setter
@@ -80,6 +80,17 @@ public class Demon extends BaseEntity {
     @NotNull
     @Enumerated(EnumType.STRING)
     private DemonDifficulty difficulty;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 32)
+    private Length length;
+
+    @Size(max = 64)
+    @Column(length = 64)
+    private String durationLabel;
+
+    @Min(1)
+    private Integer gameVersion;
 
     @Builder.Default
     @Size(max = 4, message = "Един демон може да има най-много 4 skillset тага!")

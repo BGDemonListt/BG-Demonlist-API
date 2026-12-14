@@ -5,14 +5,13 @@ import com.bgdl.bgdl.models.response.SkillsetTagResponse;
 import com.bgdl.bgdl.services.SkillsetTagService;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/skillset-tags")
@@ -21,7 +20,6 @@ public class SkillsetTagController {
     private final SkillsetTagService skillsetTagService;
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
     @RateLimiter(name = "general_api_rate_limiter")
     public ResponseEntity<List<SkillsetTagResponse>> getAll() {
         return ResponseEntity.ok(skillsetTagService.getAllTags());

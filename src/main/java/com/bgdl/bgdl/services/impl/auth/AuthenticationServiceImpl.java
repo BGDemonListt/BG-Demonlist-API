@@ -2,19 +2,21 @@ package com.bgdl.bgdl.services.impl.auth;
 
 import com.bgdl.bgdl.config.rateLimiting.RateLimiterConfigProperties;
 import com.bgdl.bgdl.enums.TokenType;
+import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.exceptions.email.EmailNotVerified;
 import com.bgdl.bgdl.exceptions.token.ExpiredTokenException;
 import com.bgdl.bgdl.exceptions.token.InvalidTokenException;
 import com.bgdl.bgdl.exceptions.user.UserLoginException;
 import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.dto.auth.AuthenticationSession;
-import com.bgdl.bgdl.models.request.auth.AuthenticationRequest;
-import com.bgdl.bgdl.models.response.auth.AuthenticationResponse;
-import com.bgdl.bgdl.models.response.PublicUserResponse;
-import com.bgdl.bgdl.models.request.auth.RegisterRequest;
 import com.bgdl.bgdl.models.entity.Token;
 import com.bgdl.bgdl.models.entity.User;
 import com.bgdl.bgdl.models.entity.VerificationToken;
+import com.bgdl.bgdl.models.request.auth.AuthenticationRequest;
+import com.bgdl.bgdl.models.request.auth.ChangePasswordRequest;
+import com.bgdl.bgdl.models.request.auth.RegisterRequest;
+import com.bgdl.bgdl.models.response.PublicUserResponse;
+import com.bgdl.bgdl.models.response.auth.AuthenticationResponse;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.repositories.VerificationTokenRepository;
 import com.bgdl.bgdl.services.PlayerService;
@@ -25,6 +27,10 @@ import com.bgdl.bgdl.services.auth.TokenService;
 import com.bgdl.bgdl.services.impl.auth.events.OnPasswordResetRequestEvent;
 import com.bgdl.bgdl.services.impl.auth.events.OnRegistrationCompleteEvent;
 import io.jsonwebtoken.JwtException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.Calendar;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,9 +39,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.Calendar;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -50,6 +54,26 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final RateLimiterConfigProperties rateLimiterConfigProperties;
+
+    @Override
+    @Transactional
+    public void changePassword(UUID userId, ChangePasswordRequest request) {
+        User user = userRepository.findActiveByIdForUpdate(userId).orElseThrow(UserNotFoundException::new);
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
+            throw new BadRequestException("This account uses external sign-in and has no local password.");
+        }
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            throw new BadRequestException("Current password is incorrect.");
+        }
+        String password = request.newPassword();
+        if (password == null || password.isBlank() || password.length() < 8
+                || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BadRequestException("New password must contain at least 8 characters and at most 72 UTF-8 bytes.");
+        }
+        user.setPassword(passwordEncoder.encode(password));
+        userRepository.save(user);
+        tokenService.revokeAllUserTokens(user);
+    }
 
     /**
      * Registers a new user based on the provided registration request.

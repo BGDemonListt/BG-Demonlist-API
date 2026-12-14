@@ -20,12 +20,18 @@ import com.bgdl.bgdl.services.DemonService;
 import com.bgdl.bgdl.services.LeaderboardService;
 import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.RecordSubmissionService;
+import com.bgdl.bgdl.services.impl.BadgeServiceImpl;
 import com.bgdl.bgdl.services.impl.DemonServiceImpl;
 import com.bgdl.bgdl.services.impl.LeaderboardDatabaseLock;
 import com.bgdl.bgdl.services.impl.LeaderboardRebuildWorker;
 import com.bgdl.bgdl.services.impl.PlayerServiceImpl;
 import com.bgdl.bgdl.services.impl.RecordSubmissionServiceImpl;
 import jakarta.persistence.EntityManager;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,12 +39,6 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -59,7 +59,7 @@ import static org.mockito.Mockito.doAnswer;
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
-        LeaderboardRebuildWorker.class})
+        LeaderboardRebuildWorker.class, BadgeServiceImpl.class})
 class LeaderboardIntegrationTest {
     @Autowired private PlayerService playerService;
     @Autowired private DemonService demonService;

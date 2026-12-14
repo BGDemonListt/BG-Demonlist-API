@@ -1,20 +1,20 @@
 package com.bgdl.bgdl.controllers;
 
-import com.bgdl.bgdl.models.response.AdminUserResponse;
+import com.bgdl.bgdl.enums.Role;
 import com.bgdl.bgdl.models.request.ProfileUpdateRequest;
+import com.bgdl.bgdl.models.response.AdminUserResponse;
+import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.security.filter.JwtAuthenticationFilter;
 import com.bgdl.bgdl.services.UserService;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,11 +31,15 @@ public class UserController {
 
     @GetMapping("/all")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<AdminUserResponse>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public ResponseEntity<PageResponse<AdminUserResponse>> getAllUsers(
+            @RequestParam(defaultValue = "") String search, @RequestParam(required = false) Role role,
+            @RequestParam(required = false) Boolean enabled,
+            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(userService.getPage(search, role, enabled, page, size));
     }
 
     @GetMapping("/{id}/admin")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AdminUserResponse> getByIdAdmin(@PathVariable UUID id) {
         return ResponseEntity.ok(userService.getByIdAdmin(id));
     }

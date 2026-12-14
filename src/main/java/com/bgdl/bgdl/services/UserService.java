@@ -1,17 +1,21 @@
 package com.bgdl.bgdl.services;
 
-import com.bgdl.bgdl.models.response.AdminUserResponse;
-import com.bgdl.bgdl.models.entity.DiscordProfile;
+import com.bgdl.bgdl.enums.Role;
 import com.bgdl.bgdl.models.dto.auth.OAuth2UserInfoDTO;
-import com.bgdl.bgdl.models.request.ProfileUpdateRequest;
-import com.bgdl.bgdl.models.response.PublicUserResponse;
-import com.bgdl.bgdl.models.request.auth.RegisterRequest;
+import com.bgdl.bgdl.models.entity.DiscordProfile;
 import com.bgdl.bgdl.models.entity.User;
-
+import com.bgdl.bgdl.models.request.ProfileUpdateRequest;
+import com.bgdl.bgdl.models.request.auth.RegisterRequest;
+import com.bgdl.bgdl.models.response.AdminUserResponse;
+import com.bgdl.bgdl.models.response.PageResponse;
+import com.bgdl.bgdl.models.response.PublicUserResponse;
 import java.util.List;
 import java.util.UUID;
 
 public interface UserService {
+    PageResponse<AdminUserResponse> getPage(String search,
+            Role role, Boolean enabled, int page, int size);
+
     User createUser(RegisterRequest request);
 
     User findByEmail(String email);

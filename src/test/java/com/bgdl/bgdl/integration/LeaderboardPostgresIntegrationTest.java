@@ -14,6 +14,7 @@ import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import com.bgdl.bgdl.services.DemonService;
 import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.RecordSubmissionService;
+import com.bgdl.bgdl.services.impl.BadgeServiceImpl;
 import com.bgdl.bgdl.services.impl.DemonServiceImpl;
 import com.bgdl.bgdl.services.impl.LeaderboardDatabaseLock;
 import com.bgdl.bgdl.services.impl.LeaderboardRebuildQueue;
@@ -22,28 +23,8 @@ import com.bgdl.bgdl.services.impl.LeaderboardServiceImpl;
 import com.bgdl.bgdl.services.impl.LeaderboardStartupRepair;
 import com.bgdl.bgdl.services.impl.PlayerServiceImpl;
 import com.bgdl.bgdl.services.impl.RecordSubmissionServiceImpl;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -51,6 +32,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -58,8 +40,31 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -82,7 +87,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
         LeaderboardServiceImpl.class, LeaderboardRebuildQueue.class, LeaderboardRebuildWorker.class,
         LeaderboardDatabaseLock.class, LeaderboardStartupRepair.class,
-        LeaderboardPostgresIntegrationTest.ExecutorConfig.class})
+        LeaderboardPostgresIntegrationTest.ExecutorConfig.class, BadgeServiceImpl.class})
 class LeaderboardPostgresIntegrationTest {
     @Container
     static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine");
@@ -188,9 +193,9 @@ class LeaderboardPostgresIntegrationTest {
 
             List<Player> ranked = playerRepository.findAllByDeletedAtIsNullAndPointsGreaterThan(0);
             assertEquals(20, ranked.size());
-            assertEquals(Set.copyOf(players), ranked.stream().map(Player::getId).collect(java.util.stream.Collectors.toSet()));
-            assertEquals(java.util.stream.IntStream.rangeClosed(1, 20).boxed().collect(java.util.stream.Collectors.toSet()),
-                    ranked.stream().map(Player::getRank).collect(java.util.stream.Collectors.toSet()));
+            assertEquals(Set.copyOf(players), ranked.stream().map(Player::getId).collect(Collectors.toSet()));
+            assertEquals(IntStream.rangeClosed(1, 20).boxed().collect(Collectors.toSet()),
+                    ranked.stream().map(Player::getRank).collect(Collectors.toSet()));
             assertTrue(ranked.stream().allMatch(player -> player.getPoints().equals(demon.getPoints())));
             assertEquals(20, playerService.getPlayers(null, null, 1).getTotalElements());
         } finally {
@@ -270,7 +275,7 @@ class LeaderboardPostgresIntegrationTest {
                 return null;
             });
             assertTrue(rebuildStarted.await(20, TimeUnit.SECONDS));
-            assertThrows(java.util.concurrent.TimeoutException.class, () -> rebuild.get(200, TimeUnit.MILLISECONDS));
+            assertThrows(TimeoutException.class, () -> rebuild.get(200, TimeUnit.MILLISECONDS));
             assertNull(playerRepository.findById(playerId).orElseThrow().getRank());
 
             releaseLock.countDown();
@@ -337,7 +342,7 @@ class LeaderboardPostgresIntegrationTest {
         ExecutorService readers = Executors.newFixedThreadPool(300);
         ExecutorService admins = Executors.newFixedThreadPool(20);
         CountDownLatch start = new CountDownLatch(1);
-        Map<UUID, Long> committedAt = new java.util.concurrent.ConcurrentHashMap<>();
+        Map<UUID, Long> committedAt = new ConcurrentHashMap<>();
         try {
             List<Future<Long>> reads = new ArrayList<>();
             for (int index = 0; index < 300; index++) {
@@ -370,7 +375,7 @@ class LeaderboardPostgresIntegrationTest {
             readNanos.sort(Comparator.naturalOrder());
 
             Map<UUID, Long> visibleAt = new HashMap<>();
-            String placeholders = String.join(",", java.util.Collections.nCopies(20, "?"));
+            String placeholders = String.join(",", Collections.nCopies(20, "?"));
             String query = "SELECT id FROM players WHERE id IN (" + placeholders + ") AND rank IS NOT NULL";
             Object[] ids = players.subList(0, 20).stream().map(Player::getId).toArray();
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);

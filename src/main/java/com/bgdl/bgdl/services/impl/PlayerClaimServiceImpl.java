@@ -7,20 +7,24 @@ import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.PlayerClaimRequest;
 import com.bgdl.bgdl.models.entity.User;
+import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.PlayerClaimRequestResponse;
-import com.bgdl.bgdl.models.response.PlayerSummaryResponse;
 import com.bgdl.bgdl.repositories.PlayerClaimRequestRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.services.PlayerClaimService;
 import com.bgdl.bgdl.services.UserService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
+import com.bgdl.bgdl.utils.Pagination;
+import com.bgdl.bgdl.utils.ResponseMapper;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +33,21 @@ public class PlayerClaimServiceImpl implements PlayerClaimService {
     private final PlayerRepository playerRepository;
     private final UserRepository userRepository;
     private final UserService userService;
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<PlayerClaimRequestResponse> getPage(PlayerClaimStatus status, String search,
+            UUID requesterId, int page, int size) {
+        String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+        Specification<PlayerClaimRequest> filters = (root, query, cb) -> cb.and(
+                cb.isNull(root.get("deletedAt")),
+                status == null ? cb.conjunction() : cb.equal(root.get("status"), status),
+                requesterId == null ? cb.conjunction() : cb.equal(root.get("requester").get("id"), requesterId),
+                cb.or(cb.like(cb.lower(root.get("requester").get("name")), pattern),
+                        cb.like(cb.lower(root.get("player").get("name")), pattern)));
+        return PageResponse.from(claimRepository.findAll(filters,
+                Pagination.of(page, size, Sort.by("createdAt").descending().and(Sort.by("id")))), this::toResponse);
+    }
 
     @Override
     @Transactional
@@ -84,17 +103,11 @@ public class PlayerClaimServiceImpl implements PlayerClaimService {
 
     private PlayerClaimRequestResponse toResponse(PlayerClaimRequest claim) {
         Player player = claim.getPlayer();
-        PlayerSummaryResponse playerResponse = new PlayerSummaryResponse();
-        playerResponse.setId(player.getId());
-        playerResponse.setName(player.getName());
-        playerResponse.setPoints(player.getPoints());
-        playerResponse.setPosition(player.getRank());
-
         PlayerClaimRequestResponse response = new PlayerClaimRequestResponse();
         response.setId(claim.getId());
         response.setRequesterId(claim.getRequester().getId());
         response.setRequesterName(claim.getRequester().getName());
-        response.setPlayer(playerResponse);
+        response.setPlayer(ResponseMapper.playerSummary(player));
         response.setStatus(claim.getStatus());
         response.setReviewedById(claim.getReviewedBy() == null ? null : claim.getReviewedBy().getId());
         response.setReviewedAt(claim.getReviewedAt());

@@ -1,0 +1,230 @@
+package com.bgdl.bgdl.integration;
+
+import com.bgdl.bgdl.config.FrontendConfig;
+import com.bgdl.bgdl.config.SecurityConfiguration;
+import com.bgdl.bgdl.controllers.BadgeController;
+import com.bgdl.bgdl.controllers.DemonController;
+import com.bgdl.bgdl.controllers.EventController;
+import com.bgdl.bgdl.controllers.PlayerClaimController;
+import com.bgdl.bgdl.controllers.PlayerController;
+import com.bgdl.bgdl.controllers.RecordSubmissionController;
+import com.bgdl.bgdl.controllers.SkillsetTagController;
+import com.bgdl.bgdl.controllers.StatsController;
+import com.bgdl.bgdl.controllers.UserController;
+import com.bgdl.bgdl.controllers.auth.AuthenticationController;
+import com.bgdl.bgdl.models.response.AdminUserResponse;
+import com.bgdl.bgdl.models.response.PublicUserResponse;
+import com.bgdl.bgdl.security.cookies.AuthCookieService;
+import com.bgdl.bgdl.security.filter.JwtAuthenticationFilter;
+import com.bgdl.bgdl.services.BadgeService;
+import com.bgdl.bgdl.services.DemonService;
+import com.bgdl.bgdl.services.EventService;
+import com.bgdl.bgdl.services.ExceptionService;
+import com.bgdl.bgdl.services.PlayerClaimService;
+import com.bgdl.bgdl.services.PlayerService;
+import com.bgdl.bgdl.services.RecordSubmissionService;
+import com.bgdl.bgdl.services.SkillsetTagService;
+import com.bgdl.bgdl.services.StatsService;
+import com.bgdl.bgdl.services.UserService;
+import com.bgdl.bgdl.services.auth.AuthenticationService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(controllers = {UserController.class, RecordSubmissionController.class, SkillsetTagController.class,
+        DemonController.class, PlayerController.class, PlayerClaimController.class, AuthenticationController.class,
+        BadgeController.class, EventController.class, StatsController.class},
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
+                classes = {SecurityConfiguration.class, JwtAuthenticationFilter.class}))
+@Import(BackendSecurityTest.SecurityConfig.class)
+class BackendSecurityTest {
+    private static final String ID = "00000000-0000-0000-0000-000000000001";
+    private static final String RECORD = """
+            {"demonId":"00000000-0000-0000-0000-000000000001","progress":100,
+             "youtubeUrl":"https://youtube.com/watch?v=test","rawFootageUrl":"https://example.com/raw"}
+            """;
+
+    @Autowired private MockMvc mvc;
+    @Autowired private ObjectMapper mapper;
+    @MockBean private UserService userService;
+    @MockBean private RecordSubmissionService recordService;
+    @MockBean private SkillsetTagService tagService;
+    @MockBean private DemonService demonService;
+    @MockBean private PlayerService playerService;
+    @MockBean private PlayerClaimService claimService;
+    @MockBean private AuthenticationService authenticationService;
+    @MockBean private AuthCookieService cookieService;
+    @MockBean private FrontendConfig frontendConfig;
+    @MockBean private BadgeService badgeService;
+    @MockBean private EventService eventService;
+    @MockBean private StatsService statsService;
+    @MockBean private ExceptionService exceptionService;
+
+    static Stream<MockHttpServletRequestBuilder> adminReads() {
+        return Stream.of(get("/api/v1/users/" + ID + "/admin"), get("/api/v1/users/all"),
+                get("/api/v1/records"), get("/api/v1/player-claims"), get("/api/v1/players/all"),
+                get("/api/v1/events/admin"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("adminReads")
+    void anonymousCannotReadAdminData(MockHttpServletRequestBuilder request) throws Exception {
+        mvc.perform(request).andExpect(status().isForbidden());
+        verifyNoInteractions(userService, recordService, claimService, playerService, eventService);
+    }
+
+    @ParameterizedTest
+    @MethodSource("adminReads")
+    @WithMockUser(roles = "USER")
+    void ordinaryUserCannotReadAdminData(MockHttpServletRequestBuilder request) throws Exception {
+        mvc.perform(request).andExpect(status().isForbidden());
+        verifyNoInteractions(userService, recordService, claimService, playerService, eventService);
+    }
+
+    @ParameterizedTest
+    @MethodSource("adminReads")
+    @WithMockUser(roles = "ADMIN")
+    void adminCanReadAdminData(MockHttpServletRequestBuilder request) throws Exception {
+        mvc.perform(request).andExpect(status().isOk());
+    }
+
+    static Stream<String> publicPaths() {
+        return Stream.of("/api/v1/demons", "/api/v1/demons/options", "/api/v1/demons/123/records",
+                "/api/v1/skillset-tags", "/api/v1/players/claimable", "/api/v1/stats", "/api/v1/events",
+                "/api/v1/badges");
+    }
+
+    @ParameterizedTest
+    @MethodSource("publicPaths")
+    void publicFlowsWorkWithoutAuthentication(String path) throws Exception {
+        mvc.perform(get(path)).andExpect(status().isOk());
+    }
+
+    @Test
+    void anonymousCannotSubmitRecordsOrReadOwnData() throws Exception {
+        mvc.perform(post("/api/v1/records").contentType(MediaType.APPLICATION_JSON).content(RECORD))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/records/me")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/player-claims/me")).andExpect(status().isForbidden());
+        verifyNoInteractions(recordService, claimService);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void submissionAndOwnListsUseAuthenticatedAccountId() throws Exception {
+        PublicUserResponse user = new PublicUserResponse();
+        user.setId(UUID.fromString(ID));
+        mvc.perform(post("/api/v1/records").requestAttr(JwtAuthenticationFilter.USER_KEY, user)
+                .contentType(MediaType.APPLICATION_JSON).content(RECORD)).andExpect(status().isOk());
+        verify(recordService).createForUser(eq(user.getId()), any());
+        mvc.perform(get("/api/v1/records/me").requestAttr(JwtAuthenticationFilter.USER_KEY, user))
+                .andExpect(status().isOk());
+        verify(recordService).getOwn(user.getId(), 1, 20);
+        mvc.perform(get("/api/v1/player-claims/me").requestAttr(JwtAuthenticationFilter.USER_KEY, user))
+                .andExpect(status().isOk());
+        verify(claimService).getPage(null, "", user.getId(), 1, 20);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void invalidSubmissionsFailBeforePersistence() throws Exception {
+        for (String body : new String[]{"{}", RECORD.replace("100", "101"),
+                RECORD.replace("https://example.com/raw", "")}) {
+            mvc.perform(post("/api/v1/records").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(recordService);
+    }
+
+    static Stream<MockHttpServletRequestBuilder> adminWrites() {
+        return Stream.of(request(HttpMethod.POST, "/api/v1/badges").content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
+                request(HttpMethod.PUT, "/api/v1/badges/" + ID).content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
+                request(HttpMethod.DELETE, "/api/v1/badges/" + ID),
+                request(HttpMethod.PUT, "/api/v1/badges/" + ID + "/players/" + ID),
+                request(HttpMethod.DELETE, "/api/v1/badges/" + ID + "/players/" + ID),
+                request(HttpMethod.DELETE, "/api/v1/events/" + ID));
+    }
+
+    @ParameterizedTest
+    @MethodSource("adminWrites")
+    @WithMockUser(roles = "USER")
+    void domainWritesRequireAdmin(MockHttpServletRequestBuilder request) throws Exception {
+        mvc.perform(request.contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
+        verifyNoInteractions(badgeService, eventService);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void eventAndBadgeValidationRejectMalformedBodies() throws Exception {
+        mvc.perform(post("/api/v1/events").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/v1/badges").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"bad code\",\"name\":\"Test\",\"color\":\"red\"}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(badgeService, eventService);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void changePasswordClearsCookiesAndRejectsShortPasswords() throws Exception {
+        PublicUserResponse user = new PublicUserResponse();
+        user.setId(UUID.fromString(ID));
+        mvc.perform(post("/api/v1/auth/change-password").requestAttr(JwtAuthenticationFilter.USER_KEY, user)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"old-password\",\"newPassword\":\"new-password\"}"))
+                .andExpect(status().isNoContent());
+        verify(authenticationService).changePassword(eq(user.getId()), any());
+        verify(cookieService).clearAuthenticationCookies(any());
+        mvc.perform(post("/api/v1/auth/change-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"old-password\",\"newPassword\":\"short\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void passwordIsAcceptedAsInputButNeverSerialized() throws Exception {
+        AdminUserResponse user = mapper.readValue("{\"password\":\"secret\"}", AdminUserResponse.class);
+        assertEquals("secret", user.getPassword());
+        assertFalse(mapper.readTree(mapper.writeValueAsString(user)).has("password"));
+    }
+
+    @TestConfiguration
+    @EnableMethodSecurity
+    static class SecurityConfig {
+        @Bean
+        SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+            return http.csrf(AbstractHttpConfigurer::disable)
+                    .authorizeHttpRequests(requests -> requests.anyRequest().permitAll()).build();
+        }
+    }
+}

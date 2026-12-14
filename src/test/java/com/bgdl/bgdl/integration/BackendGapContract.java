@@ -185,6 +185,28 @@ abstract class BackendGapContract {
     }
 
     @Test
+    void legacyRecordsWithoutRawFootageRemainReadableAndModeratable() {
+        Demon demon = demon(92401, 1);
+        Player holder = player("Legacy Victor", 0, null);
+        RecordSubmission legacy = record(holder, demon, 100, RecordSubmissionStatus.ACCEPTED, 1);
+        legacy.setLegacyImported(true);
+        legacy.setRawFootageUrl(null);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertTrue(recordRepository.findById(legacy.getId()).orElseThrow().isLegacyImported());
+        assertNull(records.getPage(null, "Legacy Victor", 1, 20).getContent().getFirst().getRawFootageUrl());
+        assertEquals(1, records.getPublicRecords(92401, 1, 20).totalVictors());
+
+        RecordSubmissionRequest decision = new RecordSubmissionRequest();
+        decision.setId(legacy.getId());
+        decision.setStatus(RecordSubmissionStatus.REJECTED);
+        records.update(decision);
+        entityManager.flush();
+        assertEquals(0, records.getPublicRecords(92401, 1, 20).totalVictors());
+    }
+
+    @Test
     void timestampTiesUseUuidForExactlyOneFirstVictor() {
         Demon demon = demon(92501, 1);
         Player first = player("Tie Alpha", 0, null);

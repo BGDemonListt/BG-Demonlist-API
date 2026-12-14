@@ -34,6 +34,19 @@ Use this checklist when validating new backend changes locally. It is written ar
    - `Get All Demons` returns at most `20` items
    - page numbers in responses are 1-based
 
+## Legacy Record Compatibility
+
+After Flyway V16, verify imported-record fixtures alongside normal submissions:
+
+1. Private record reads may contain null raw footage for legacy history; public
+   record reads must still omit raw footage and notes.
+2. New normal and admin submissions without raw footage must return 400, including
+   requests containing an unrecognized `legacyImported: true` property.
+3. Moderating legacy records without raw footage must still work. The internal
+   import marker is never a request or response field.
+4. First victors use stored submission ordering; imported history may use
+   synthetic ordering timestamps rather than actual completion dates.
+
 ## Authentication Flow
 
 1. Run `Register` with a fresh email.

@@ -35,6 +35,7 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 - Admin records, users, and player claims return bounded `PageResponse` objects rather than arrays.
 - Stats, published community events, badge definitions, skillset tags, and accepted demon records are public.
 - Shared per-instance limits are `3000/min` for general endpoints, `100/min` for sensitive endpoints, and `600/min` for admin record moderation.
+- Legacy imports can retain missing raw footage; new HTTP submissions still require it. Private record responses may contain `rawFootageUrl: null` for imported history.
 
 ## Environment configuration
 

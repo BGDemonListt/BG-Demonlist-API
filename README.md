@@ -37,6 +37,15 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 - Shared per-instance limits are `3000/min` for general endpoints, `100/min` for sensitive endpoints, and `600/min` for admin record moderation.
 - Legacy imports can retain missing raw footage; new HTTP submissions still require it. Private record responses may contain `rawFootageUrl: null` for imported history.
 
+## Legacy Database Seeder
+
+The standalone [TypeScript seeder](tools/legacy-seeder/README.md) provides separate
+JSON configurations, a 549-entry level ID mapping with unresolved IDs left null, offline
+inspection/validation, metadata caching, reviewable import plans, transactional
+application, and read-only verification. It requires Node.js 24+ and Flyway V16.
+Only its explicit `apply` command imports data; no import runs during installation
+or inspection. The supplied export remains in an ignored local input directory.
+
 ## Environment configuration
 
 The application reads its runtime settings from environment variables referenced in `src/main/resources/application.yaml`.

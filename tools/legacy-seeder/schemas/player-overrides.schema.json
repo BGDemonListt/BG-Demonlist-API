@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "players": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 255
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "BLAGOEVGRAD",
+                  "BURGAS",
+                  "DOBRICH",
+                  "GABROVO",
+                  "HASKOVO",
+                  "KARDZHALI",
+                  "KYUSTENDIL",
+                  "LOVECH",
+                  "MONTANA",
+                  "PAZARDZHIK",
+                  "PERNIK",
+                  "PLEVEN",
+                  "PLOVDIV",
+                  "RAZGRAD",
+                  "RUSE",
+                  "SHUMEN",
+                  "SILISTRA",
+                  "SLIVEN",
+                  "SMOLYAN",
+                  "SOFIA",
+                  "SOFIA_CITY",
+                  "STARA_ZAGORA",
+                  "TARGOVISHTE",
+                  "VARNA",
+                  "VELIKO_TARNOVO",
+                  "VIDIN",
+                  "VRATSA",
+                  "YAMBOL"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "excludeReason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "players"
+  ],
+  "additionalProperties": false,
+  "title": "player-overrides.json"
+}

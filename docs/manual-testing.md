@@ -47,6 +47,31 @@ After Flyway V16, verify imported-record fixtures alongside normal submissions:
 4. First victors use stored submission ordering; imported history may use
    synthetic ordering timestamps rather than actual completion dates.
 
+## Legacy Import Preparation And Verification
+
+Follow [the seeder guide](../tools/legacy-seeder/README.md). Preparation is offline:
+run `npm ci`, `npm run inspect`, and review `config/level-ids.json`. The AREDL
+lookup fills unique matches; ambiguous or missing names retain null IDs.
+Unresolved mappings, evidence, identities, or metadata block
+`validate` and `plan`. Neither command writes to PostgreSQL. Do not run `apply`
+until the import is explicitly intended and the target has been reviewed.
+
+For a separately authorized import into a backed-up target, apply Flyway V16,
+stop API instances, acknowledge maintenance mode in `database.json`, regenerate
+the plan, and follow the guide's explicit apply command. Then:
+
+1. Restart the API and wait for startup leaderboard repair.
+2. Run the seeder's read-only `verify` against the saved plan.
+3. Use Postman public demon/record/player reads to check ordering, first victors,
+   regions, completion counts, scores, and automatic badges.
+4. Confirm players remain unclaimed and no login accounts were invented.
+5. On admin private record reads, accept null raw footage for imported records;
+   public record reads must still omit raw footage and notes.
+6. Submit a new normal and admin record without raw footage and expect 400. An
+   added `legacyImported: true` property must not bypass creation validation.
+7. Preserve the plan, source archive, and reports locally. Packs, tiers,
+   guidelines, and icon references are archived, not mapped into unrelated tables.
+
 ## Authentication Flow
 
 1. Run `Register` with a fresh email.

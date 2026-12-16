@@ -192,6 +192,18 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
     }
 
     @Override
+    @Transactional
+    public DemonResponse setThumbnailOverrideEnabled(long levelId, boolean enabled) {
+        databaseLock.lock();
+        Demon demon = getEntityByLevelId(levelId);
+        if (enabled && demon.getOverrideThumbnail() == null) {
+            throw new BadRequestException("Set overrideThumbnail before enabling the thumbnail override.");
+        }
+        demon.setOverrideThumbnailEnabled(enabled);
+        return toResponse(demonRepository.save(demon));
+    }
+
+    @Override
     protected JpaRepository<Demon, UUID> getRepository() {
         return demonRepository;
     }
@@ -248,6 +260,8 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         demon.setDescription(request.getDescription());
         demon.setLevelPassword(request.getLevelPassword());
         demon.setYoutubeUrl(request.getYoutubeUrl());
+        demon.setOverrideThumbnail(request.getOverrideThumbnail());
+        demon.setOverrideThumbnailEnabled(request.isOverrideThumbnailEnabled());
         demon.setMusicName(request.getMusicName());
         demon.setMusicId(request.getMusicId());
         demon.setMusicCreatorName(request.getMusicCreatorName());
@@ -271,6 +285,8 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         response.setDescription(demon.getDescription());
         response.setLevelPassword(demon.getLevelPassword());
         response.setYoutubeUrl(demon.getYoutubeUrl());
+        response.setOverrideThumbnail(demon.getOverrideThumbnail());
+        response.setOverrideThumbnailEnabled(demon.isOverrideThumbnailEnabled());
         response.setMusicName(demon.getMusicName());
         response.setMusicId(demon.getMusicId());
         response.setMusicCreatorName(demon.getMusicCreatorName());

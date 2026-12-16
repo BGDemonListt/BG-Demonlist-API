@@ -16,5 +16,7 @@ public class DemonSummaryResponse {
     private Double points;
     private String creator;
     private String youtubeUrl;
+    private String overrideThumbnail;
+    private boolean overrideThumbnailEnabled;
     private List<SkillsetTagResponse> skillsetTags;
 }

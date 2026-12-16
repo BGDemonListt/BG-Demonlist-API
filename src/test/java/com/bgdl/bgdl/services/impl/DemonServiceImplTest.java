@@ -1,6 +1,8 @@
 package com.bgdl.bgdl.services.impl;
 
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
+import com.bgdl.bgdl.exceptions.common.BadRequestException;
+import com.bgdl.bgdl.exceptions.demon.DemonNotFoundException;
 import com.bgdl.bgdl.exceptions.demon.DemonSkillsetTagLimitExceededException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.SkillsetTag;
@@ -29,6 +31,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,6 +40,7 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -63,6 +67,8 @@ class DemonServiceImplTest {
         Demon first = demon("Acheron", 111L, 1, 323.0);
         first.setSkillsetTags(new LinkedHashSet<>(List.of(wave)));
         first.setYoutubeUrl("https://youtube.com/watch?v=acheron");
+        first.setOverrideThumbnail("https://example.com/acheron.png");
+        first.setOverrideThumbnailEnabled(true);
         Demon second = demon("Avernus", 222L, 2, 250.0);
         second.setYoutubeUrl("https://youtube.com/watch?v=avernus");
 
@@ -80,6 +86,8 @@ class DemonServiceImplTest {
         assertEquals(111L, response.getContent().get(0).getLevelId());
         assertEquals("Creator", response.getContent().get(0).getCreator());
         assertEquals("https://youtube.com/watch?v=acheron", response.getContent().get(0).getYoutubeUrl());
+        assertEquals("https://example.com/acheron.png", response.getContent().get(0).getOverrideThumbnail());
+        assertTrue(response.getContent().get(0).isOverrideThumbnailEnabled());
         assertEquals(1, response.getContent().get(0).getSkillsetTags().size());
         assertEquals("Wave", response.getContent().get(0).getSkillsetTags().get(0).getName());
     }
@@ -90,6 +98,8 @@ class DemonServiceImplTest {
         Demon existingSecond = demon("Existing Second", 222L, 2, 150.0);
         SkillsetTag timing = skillsetTag("Timing");
         DemonRequest request = demonRequest(333L, "Inserted", 1, Set.of(timing.getId()));
+        request.setOverrideThumbnail("https://example.com/inserted.png");
+        request.setOverrideThumbnailEnabled(true);
 
         when(demonRepository.findByDeletedAtIsNullAndLevelId(333L)).thenReturn(Optional.empty());
         when(demonRepository.findAllByDeletedAtIsNullOrderByPositionAsc())
@@ -111,6 +121,8 @@ class DemonServiceImplTest {
         assertTrue(savedDemons.get(0).getPoints() > savedDemons.get(1).getPoints());
         assertTrue(savedDemons.get(1).getPoints() > savedDemons.get(2).getPoints());
         assertEquals("Inserted", response.getLevelTitle());
+        assertEquals("https://example.com/inserted.png", response.getOverrideThumbnail());
+        assertTrue(response.isOverrideThumbnailEnabled());
         assertEquals("https://youtube.com/watch?v=demon", response.getYoutubeUrl());
         assertEquals(1, response.getSkillsetTags().size());
         assertEquals("Timing", response.getSkillsetTags().get(0).getName());
@@ -236,6 +248,35 @@ class DemonServiceImplTest {
 
         assertThrows(DemonSkillsetTagLimitExceededException.class, () -> demonService.createDemon(request));
         verify(skillsetTagRepository, never()).findAllByDeletedAtIsNullAndIdIn(anySet());
+    }
+
+    @Test
+    void thumbnailTogglePreservesUrlAndRankingWithoutRequestingRebuild() {
+        Demon target = demon("Thumbnail", 777L, 3, 250);
+        target.setOverrideThumbnail("https://example.com/thumbnail.png");
+        when(demonRepository.findByDeletedAtIsNullAndLevelId(777L)).thenReturn(Optional.of(target));
+        when(demonRepository.save(target)).thenReturn(target);
+
+        assertTrue(demonService.setThumbnailOverrideEnabled(777L, true).isOverrideThumbnailEnabled());
+        DemonResponse disabled = demonService.setThumbnailOverrideEnabled(777L, false);
+
+        assertFalse(disabled.isOverrideThumbnailEnabled());
+        assertEquals("https://example.com/thumbnail.png", disabled.getOverrideThumbnail());
+        assertEquals(3, disabled.getPosition());
+        assertEquals(250, disabled.getPoints());
+        verifyNoInteractions(leaderboardService);
+    }
+
+    @Test
+    void thumbnailToggleRejectsMissingUrlAndUnknownOrDeletedDemon() {
+        Demon target = demon("No image", 777L, 1, 323);
+        when(demonRepository.findByDeletedAtIsNullAndLevelId(777L)).thenReturn(Optional.of(target));
+        when(demonRepository.findByDeletedAtIsNullAndLevelId(999L)).thenReturn(Optional.empty());
+
+        assertThrows(BadRequestException.class, () -> demonService.setThumbnailOverrideEnabled(777L, true));
+        assertThrows(DemonNotFoundException.class, () -> demonService.setThumbnailOverrideEnabled(999L, true));
+        verify(demonRepository, never()).save(any());
+        verifyNoInteractions(leaderboardService);
     }
 
     private DemonRequest demonRequest(long levelId, String title, int position, Set<UUID> skillsetTagIds) {

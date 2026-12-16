@@ -25,6 +25,8 @@ public final class ResponseMapper {
         response.setPoints(demon.getPoints());
         response.setCreator(demon.getCreatorName());
         response.setYoutubeUrl(demon.getYoutubeUrl());
+        response.setOverrideThumbnail(demon.getOverrideThumbnail());
+        response.setOverrideThumbnailEnabled(demon.isOverrideThumbnailEnabled());
         response.setSkillsetTags(demon.getSkillsetTags().stream()
                 .filter(tag -> tag.getDeletedAt() == null)
                 .sorted(Comparator.comparing(SkillsetTag::getName, String.CASE_INSENSITIVE_ORDER))

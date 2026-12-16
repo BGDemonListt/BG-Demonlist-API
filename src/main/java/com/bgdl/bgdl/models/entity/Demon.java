@@ -3,7 +3,9 @@ package com.bgdl.bgdl.models.entity;
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
 import com.bgdl.bgdl.enums.gd.Length;
 import com.bgdl.bgdl.exceptions.demon.DemonInvalidPositionException;
+import com.bgdl.bgdl.validation.HttpUrl;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -51,6 +53,14 @@ public class Demon extends BaseEntity {
 
     @Column(name = "youtube_url")
     private String youtubeUrl;
+
+    @HttpUrl
+    @Size(max = 2048)
+    @Column(length = 2048)
+    private String overrideThumbnail;
+
+    @Column(nullable = false)
+    private boolean overrideThumbnailEnabled;
 
     @NotNull
     @NotBlank(message = "Името на музиката е задължително")
@@ -102,6 +112,11 @@ public class Demon extends BaseEntity {
     )
     @OrderBy("name ASC")
     private Set<SkillsetTag> skillsetTags = new LinkedHashSet<>();
+
+    @AssertTrue(message = "An enabled thumbnail override requires an overrideThumbnail URL")
+    public boolean isThumbnailOverrideValid() {
+        return !overrideThumbnailEnabled || overrideThumbnail != null;
+    }
 
     public void recalculatePoints(int totalDemons) {
         if (this.position < 1 || totalDemons < 1) {

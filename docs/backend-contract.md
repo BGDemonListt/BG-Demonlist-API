@@ -2,7 +2,7 @@
 
 ## Rollout and consumer changes
 
-Apply Flyway V12-V17 through normal application startup. Hibernate remains in
+Apply Flyway V12-V18 through normal application startup. Hibernate remains in
 `validate` mode. Existing migration files are unchanged. V12 removes the record
 notes non-null and non-blank constraints; V13 adds nullable demon metadata and
 read indexes; V14 creates badges, manual player awards, and community events.
@@ -12,6 +12,8 @@ audit table. Only marked legacy records may have null raw footage; non-null
 footage remains nonblank. The marker is absent from HTTP request/response models.
 V17 adds nullable `demons.override_thumbnail` and a non-null
 `override_thumbnail_enabled` flag defaulting to false for existing rows.
+V18 permits null `demons.level_password` values while retaining existing provided
+passwords and their nonblank constraint.
 Existing demons retain null metadata until an admin updates them.
 
 Two response changes require frontend updates:
@@ -94,6 +96,12 @@ not an exact duration: provide a measured duration label separately when known.
 Public detail reads only use stored data. Full PUT replacement can clear these
 fields by omitting them or sending null; there is no speculative external fetch
 or invented metadata backfill.
+
+`levelPassword` is also optional on demon creation and full PUT. Omitted/null
+values are stored and returned as null; provided values must be nonblank and at
+most 255 characters. Blank or overlong values return 400. Full PUT omission clears
+a previously known password. The GD proxy does not expose a level password, so
+unknown values should remain null rather than using a placeholder.
 
 The existing 323-point formula and raw-footage requirement for new submissions
 are unchanged. Legacy import timestamps are synthetic ordering values rather

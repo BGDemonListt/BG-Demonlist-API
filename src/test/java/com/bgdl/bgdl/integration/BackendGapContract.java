@@ -146,6 +146,28 @@ abstract class BackendGapContract {
     }
 
     @Test
+    void demonPasswordCanBeUnknownSetAndClearedAcrossPersistence() {
+        DemonRequest request = demonRequest(91201L);
+        request.setLevelPassword(null);
+        assertNull(demons.createDemon(request).getLevelPassword());
+        entityManager.flush();
+        entityManager.clear();
+        assertNull(demons.getDemonByLevelId(91201L).getLevelPassword());
+
+        request.setLevelPassword("123456");
+        assertEquals("123456", demons.update(91201L, request).getLevelPassword());
+        entityManager.flush();
+        entityManager.clear();
+        assertEquals("123456", demons.getDemonByLevelId(91201L).getLevelPassword());
+
+        request.setLevelPassword(null);
+        demons.update(91201L, request);
+        entityManager.flush();
+        entityManager.clear();
+        assertNull(demons.getDemonByLevelId(91201L).getLevelPassword());
+    }
+
+    @Test
     void thumbnailOverridePersistsAcrossReadsAndToggleRetainsConfiguredUrl() {
         DemonRequest request = demonRequest(91501L);
         request.setOverrideThumbnail("https://example.com/level-thumbnail.png");

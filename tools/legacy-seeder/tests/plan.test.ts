@@ -187,7 +187,46 @@ test('Newgrounds placeholders use the fetched song ID without inventing official
   assert.deepEqual(valid.report.errors, []);
   assert.equal(valid.demons.find(d => d.level_id === 101)?.music_url, 'https://www.newgrounds.com/audio/listen/945695');
   context.cache['101'] = { id: 101, song: { id: 1, downloadUrl: '0', fromNewgrounds: false } };
-  assert.ok(buildPlan(context).report.errors.some(e => e.fields?.includes('musicUrl')));
+  const official = buildPlan(context);
+  assert.deepEqual(official.report.errors, []);
+  assert.equal(official.demons.find(d => d.level_id === 101)?.music_url, null);
+});
+
+test('empty descriptions remain unchanged and unknown music fields become null while official ID zero remains zero', () => {
+  const context = fixture();
+  delete context.config['demon-overrides'].defaults.musicId;
+  delete context.config['demon-overrides'].defaults.musicUrl;
+  context.config['demon-overrides'].defaults.description = '';
+  let plan = buildPlan(context);
+  assert.deepEqual(plan.report.errors, []);
+  assert.ok(plan.demons.every(d => d.description === '' && d.music_id === null && d.music_url === null));
+  context.cache['101'] = { id: 101, description: '  ', isDemon: false,
+    song: { id: 0, title: 'Official track', artist: 'Artist', fromNewgrounds: false, downloadUrl: '0' } };
+  plan = buildPlan(context);
+  assert.deepEqual(plan.report.errors, []);
+  assert.equal(plan.demons.find(d => d.level_id === 101)?.description, '  ');
+  assert.equal(plan.demons.find(d => d.level_id === 101)?.music_id, 0);
+  assert.equal(plan.demons.find(d => d.level_id === 101)?.music_url, null);
+  context.config['demon-overrides'].levels.alpha = { metadata: { musicId: -1 } };
+  assert.ok(buildPlan(context).report.errors.some(e => e.fields?.includes('musicId')));
+});
+
+test('excluding every record retains the level without inventing its first victor, and level exclusion removes its records', () => {
+  const context = fixture();
+  context.config['record-overrides'].records = ['Alice', 'Bob'].map(playerKey => ({
+    playerKey, levelKey: 'alpha', action: 'exclude' as const, reason: 'First victor needs staff review',
+  }));
+  let plan = buildPlan(context);
+  assert.deepEqual(plan.report.errors, []);
+  const alpha = plan.demons.find(d => d.level_id === 101)!;
+  assert.equal(plan.records.filter(r => r.demon_id === alpha.id).length, 0);
+  assert.equal(plan.demons.length, 2);
+  context.config['demon-overrides'].levels.beta = { metadata: {}, excludeReason: 'Administrator removed level' };
+  plan = buildPlan(context);
+  assert.deepEqual(plan.report.errors, []);
+  assert.equal(plan.demons.length, 1);
+  assert.equal(plan.records.length, 0);
+  assert.equal(plan.demons[0]?.position, 1);
 });
 
 test('thumbnail metadata defaults to disabled and enabled overrides require a valid URL', () => {

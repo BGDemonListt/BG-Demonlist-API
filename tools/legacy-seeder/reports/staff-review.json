@@ -1,0 +1,1481 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-16T13:21:22.977410+00:00",
+  "sourceSha256": "f860c990d30b40aa4d15ca4bf8cbbb4e5f0089924e0444f533a4155f37a729f7",
+  "scope": "Staff review snapshot; no import has run. Original export and raw API caches remain unchanged.",
+  "summary": {
+    "includedLevels": 548,
+    "includedPlayers": 151,
+    "includedRecords": 1732,
+    "remainingBlockingEvidenceUrls": 22,
+    "levelsWithReviewableMetadataGaps": 42,
+    "includedLevelsWithReviewableMetadataGaps": 41,
+    "includedEmptyDescriptions": 16,
+    "includedNullMusicUrls": 28,
+    "retainedLevelsWithUnknownFirstVictor": 3,
+    "excludedRecordsOnThoseLevels": 21,
+    "historicalAppendedLevels": 56,
+    "includedAppendedLevels": 55
+  },
+  "decisions": {
+    "description": "Empty descriptions remain empty; these are accepted values, not import blockers",
+    "music": "Unknown music IDs/URLs are null; official song ID 0 is valid",
+    "unrated": "isDemon=false is accepted and does not require correction or exclusion",
+    "horrorcore": "Exclude the level and its record; keep its original data here for later staff review",
+    "unknownVictors": "Keep Doradura, Ragnarok, and Reanimate; exclude all 21 records instead of guessing a winner",
+    "positions": "493 unique AREDL matches are ordered by the fetched AREDL ranking. The other 56 were appended in their relative original export order, with generated numeric positions. No relative difficulty was guessed. HorrorCore exclusion leaves 55 of these appended levels included."
+  },
+  "metadataGaps": [
+    {
+      "levelKey": "poocubed",
+      "levelId": 85133223,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "poocubed",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "minusdry",
+      "levelId": 89414220,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "MINUSdry",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "tartarus",
+      "levelId": 59075347,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Tartarus",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "bpata mpaka",
+      "levelId": 109947627,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "BPATA MPAKA",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "hard machine",
+      "levelId": 72744364,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Hard Machine",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "citra",
+      "levelId": 80966089,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "CITRA",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "calamity",
+      "levelId": 64766514,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Calamity",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "necromancer",
+      "levelId": 53443974,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Necromancer",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "quantum theory",
+      "levelId": 78232736,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Quantum Theory",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "delta interface",
+      "levelId": 45094581,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Delta Interface",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "stereo extremeness",
+      "levelId": 85383554,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Stereo Extremeness",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "quantum processing",
+      "levelId": 38235367,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Quantum Processing",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "dusker processing",
+      "levelId": 91509581,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Dusker Processing",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "silentium gradas",
+      "levelId": 45626173,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Silentium Gradas",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "game over",
+      "levelId": 43357575,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "Game Over",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "a bizarre phantasm",
+      "levelId": 16023141,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "A Bizarre Phantasm",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "conical depression",
+      "levelId": 17711004,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Conical Depression",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "eternal",
+      "levelId": 86996130,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "ETERNAL",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "ch1ll puddy",
+      "levelId": 93971978,
+      "included": true,
+      "fields": [
+        "description",
+        "musicUrl"
+      ],
+      "levelTitle": "Ch1ll Puddy",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "laranja azul rosa",
+      "levelId": 92287510,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "laranja azul rosa",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "to the stars ii",
+      "levelId": 66807123,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "To The Stars II",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "necropolix",
+      "levelId": 36449129,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "NecropoliX",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "quadratic function",
+      "levelId": 105290756,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Quadratic Function",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "plus ultra",
+      "levelId": 60512120,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "PLUS ULTRA",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "red world rebirth",
+      "levelId": 20077821,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Red World Rebirth",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "elite z rebirth",
+      "levelId": 26157409,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Elite Z Rebirth",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "polish alphabet",
+      "levelId": 48765988,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Polish Alphabet",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "cicada3302",
+      "levelId": 96036893,
+      "included": true,
+      "fields": [
+        "description",
+        "musicUrl"
+      ],
+      "levelTitle": "CICADA3302",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "pointiercrate",
+      "levelId": 123066284,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "POINTIERCRATE",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "violetwall",
+      "levelId": 127661518,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "violetwall",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "brimtanic paradise",
+      "levelId": 59535791,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "Brimtanic Paradise",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "snowdrift",
+      "levelId": 88017017,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "Snowdrift",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "eclipse",
+      "levelId": 123344470,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "eclipse",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "dragonlocked",
+      "levelId": 72211008,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Dragonlocked",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "troll level",
+      "levelId": 76196489,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "troll level",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "red world",
+      "levelId": 2374518,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Red World",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "soft machine",
+      "levelId": 129956714,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "soft machine",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "catharisis",
+      "levelId": 49197336,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "Catharsis",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "le4che",
+      "levelId": 94629166,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "le4che",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "the mines",
+      "levelId": 61235483,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "The Mines",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "horrorcore",
+      "levelId": 92788367,
+      "included": false,
+      "fields": [
+        "musicName",
+        "musicCreatorName",
+        "musicId",
+        "musicUrl"
+      ],
+      "levelTitle": "HorrorCore",
+      "reviewStatus": "Excluded level; staff review before any restoration"
+    },
+    {
+      "levelKey": "aec kozlodui",
+      "levelId": 80586356,
+      "included": true,
+      "fields": [
+        "description",
+        "musicUrl"
+      ],
+      "levelTitle": "AEC Kozlodui",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    }
+  ],
+  "officialSongZero": [
+    {
+      "levelKey": "stereo extremeness",
+      "levelId": 85383554,
+      "musicId": 0,
+      "status": "Supported by backend V19; not missing metadata"
+    },
+    {
+      "levelKey": "conical depression",
+      "levelId": 17711004,
+      "musicId": 0,
+      "status": "Supported by backend V19; not missing metadata"
+    }
+  ],
+  "unknownFirstVictors": [
+    {
+      "levelKey": "doradura",
+      "levelId": 77114615,
+      "levelTitle": "doradura",
+      "status": "Level retained; all its historical records excluded pending staff confirmation of the first victor",
+      "records": [
+        {
+          "playerKey": "CawMon",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/AiPzplEwee8"
+        },
+        {
+          "playerKey": "Don",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 9,
+          "evidenceUrl": "https://medal.tv/games/geometry-dash/clips/mXGfUTuIqfKE3iiSt?invite=cr-MSxnaXcsNTY5Nzg3ODc&v=170"
+        },
+        {
+          "playerKey": "Eleon",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 3,
+          "evidenceUrl": "https://www.youtube.com/watch?v=GOidAYpnqfo"
+        },
+        {
+          "playerKey": "MeowRa",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 7,
+          "evidenceUrl": "https://youtu.be/e9TwpcgM25A?is=bwmUxHn5xWY3Snv7"
+        },
+        {
+          "playerKey": "SEX MASHINA",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/hnnHVNdEFEQ?si=-dnpkLrjxJ8ScDKo"
+        },
+        {
+          "playerKey": "Tyulekov",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 10,
+          "evidenceUrl": "https://www.youtube.com/watch?v=kSSSzx325jk"
+        },
+        {
+          "playerKey": "Xyrrix",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 8,
+          "evidenceUrl": "https://www.youtube.com/watch?v=palgaMspPm8"
+        },
+        {
+          "playerKey": "boklukGMD",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 6,
+          "evidenceUrl": "https://youtu.be/tgz861b6a6w?is=4_fNrXFVffEjjXdd"
+        },
+        {
+          "playerKey": "codla",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 5,
+          "evidenceUrl": "https://www.youtube.com/watch?v=0xX_y4uO7_4"
+        },
+        {
+          "playerKey": "evelyn",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/pZzl1_LRX6I"
+        },
+        {
+          "playerKey": "gst0",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 4,
+          "evidenceUrl": "https://www.youtube.com/watch?v=1bKJz8KwkiA"
+        }
+      ]
+    },
+    {
+      "levelKey": "ragnarok",
+      "levelId": 55624478,
+      "levelTitle": "Ragnarok",
+      "status": "Level retained; all its historical records excluded pending staff confirmation of the first victor",
+      "records": [
+        {
+          "playerKey": "Martin",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/pNrojQvbZCA?si=LjGofZxejb0Va-fT"
+        },
+        {
+          "playerKey": "gdStraightfly",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/1E06CPUaqS4"
+        },
+        {
+          "playerKey": "iceblivionx",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://www.youtube.com/watch?v=oP_585QTTZw"
+        },
+        {
+          "playerKey": "koki",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 4,
+          "evidenceUrl": "https://www.youtube.com/watch?v=X0qmJNJpl1g"
+        },
+        {
+          "playerKey": "oGameplay",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://www.youtube.com/watch?v=mls1DLzTwGE"
+        }
+      ]
+    },
+    {
+      "levelKey": "reanimate",
+      "levelId": 80335620,
+      "levelTitle": "Reanimate",
+      "status": "Level retained; all its historical records excluded pending staff confirmation of the first victor",
+      "records": [
+        {
+          "playerKey": "4eath3r",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 4,
+          "evidenceUrl": "https://youtu.be/6MFsnV6BdZE"
+        },
+        {
+          "playerKey": "CaPsY",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 2,
+          "evidenceUrl": "https://www.youtube.com/watch?v=0BCPuIzYRwY"
+        },
+        {
+          "playerKey": "clnfr",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/QDec-iHa4IE?si=8uEQrGZiNk0aDt94"
+        },
+        {
+          "playerKey": "evernouu",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 3,
+          "evidenceUrl": "https://youtu.be/tlN1TkzMoU8"
+        },
+        {
+          "playerKey": "sStefanBG",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 28,
+          "evidenceUrl": "https://www.youtube.com/watch?v=G-wsnaES7ZA"
+        }
+      ]
+    }
+  ],
+  "excludedLevels": [
+    {
+      "levelKey": "horrorcore",
+      "levelId": 92788367,
+      "levelTitle": "HorrorCore",
+      "reason": "Administrator requested removal of HorrorCore; preserve its missing song metadata and original record for staff review",
+      "records": [
+        {
+          "playerKey": "MeowRa",
+          "firstVictorFlag": true,
+          "legacyRecordNumber": 0,
+          "evidenceUrl": "https://www.youtube.com/watch?v=2QgsZyd5oUk"
+        }
+      ]
+    }
+  ],
+  "difficultyPositions": [
+    {
+      "levelKey": "deimos",
+      "seedPosition": 494,
+      "originalBgdlPosition": 1,
+      "levelId": 93091893,
+      "levelTitle": "Deimos",
+      "currentIncludedPosition": 494,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "psychopath",
+      "seedPosition": 495,
+      "originalBgdlPosition": 16,
+      "levelId": 103925676,
+      "levelTitle": "PSYCHOPATH",
+      "currentIncludedPosition": 495,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "shimmer",
+      "seedPosition": 496,
+      "originalBgdlPosition": 47,
+      "levelId": 94156085,
+      "levelTitle": "shimmer",
+      "currentIncludedPosition": 496,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "diamond blade",
+      "seedPosition": 497,
+      "originalBgdlPosition": 63,
+      "levelId": 56069688,
+      "levelTitle": "DIAMOND BLADE",
+      "currentIncludedPosition": 497,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "memento",
+      "seedPosition": 498,
+      "originalBgdlPosition": 70,
+      "levelId": 95442481,
+      "levelTitle": "Memento",
+      "currentIncludedPosition": 498,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "wigglecore",
+      "seedPosition": 499,
+      "originalBgdlPosition": 71,
+      "levelId": 109920327,
+      "levelTitle": "wigglecore",
+      "currentIncludedPosition": 499,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "final destination",
+      "seedPosition": 500,
+      "originalBgdlPosition": 106,
+      "levelId": 64175406,
+      "levelTitle": "Final Destination",
+      "currentIncludedPosition": 500,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "kakol never clear",
+      "seedPosition": 501,
+      "originalBgdlPosition": 108,
+      "levelId": 130791458,
+      "levelTitle": "kakol never clear",
+      "currentIncludedPosition": 501,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "falling",
+      "seedPosition": 502,
+      "originalBgdlPosition": 109,
+      "levelId": 126084216,
+      "levelTitle": "FALLING",
+      "currentIncludedPosition": 502,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "sink",
+      "seedPosition": 503,
+      "originalBgdlPosition": 110,
+      "levelId": 77255632,
+      "levelTitle": "Sink",
+      "currentIncludedPosition": 503,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "erebus",
+      "seedPosition": 504,
+      "originalBgdlPosition": 112,
+      "levelId": 31462941,
+      "levelTitle": "Erebus",
+      "currentIncludedPosition": 504,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "area 23",
+      "seedPosition": 505,
+      "originalBgdlPosition": 127,
+      "levelId": 88679317,
+      "levelTitle": "AREA 23",
+      "currentIncludedPosition": 505,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "based gang",
+      "seedPosition": 506,
+      "originalBgdlPosition": 151,
+      "levelId": 71692057,
+      "levelTitle": "Based Gang",
+      "currentIncludedPosition": 506,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "soft machine",
+      "seedPosition": 507,
+      "originalBgdlPosition": 158,
+      "levelId": 129956714,
+      "levelTitle": "soft machine",
+      "currentIncludedPosition": 507,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "ruber cash 23",
+      "seedPosition": 508,
+      "originalBgdlPosition": 172,
+      "levelId": 78007735,
+      "levelTitle": "ruber cash 23",
+      "currentIncludedPosition": 508,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "sailor of worlds",
+      "seedPosition": 509,
+      "originalBgdlPosition": 177,
+      "levelId": 153450386,
+      "levelTitle": "Sailor of Worlds",
+      "currentIncludedPosition": 509,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "bodacious circles",
+      "seedPosition": 510,
+      "originalBgdlPosition": 190,
+      "levelId": 93915308,
+      "levelTitle": "Bodacious Circles",
+      "currentIncludedPosition": 510,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "sound wave destroyer",
+      "seedPosition": 511,
+      "originalBgdlPosition": 191,
+      "levelId": 44001872,
+      "levelTitle": "Sound wave destroyer",
+      "currentIncludedPosition": 511,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "vertigo",
+      "seedPosition": 512,
+      "originalBgdlPosition": 220,
+      "levelId": 43214204,
+      "levelTitle": "Vertigo",
+      "currentIncludedPosition": 512,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "biohazard",
+      "seedPosition": 513,
+      "originalBgdlPosition": 222,
+      "levelId": 61997741,
+      "levelTitle": "Biohazard",
+      "currentIncludedPosition": 513,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "aura",
+      "seedPosition": 514,
+      "originalBgdlPosition": 230,
+      "levelId": 73988608,
+      "levelTitle": "Aura",
+      "currentIncludedPosition": 514,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "love",
+      "seedPosition": 515,
+      "originalBgdlPosition": 231,
+      "levelId": 84805572,
+      "levelTitle": "LOVE",
+      "currentIncludedPosition": 515,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "fatal",
+      "seedPosition": 516,
+      "originalBgdlPosition": 233,
+      "levelId": 146142075,
+      "levelTitle": "FATAL",
+      "currentIncludedPosition": 516,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "showdown",
+      "seedPosition": 517,
+      "originalBgdlPosition": 235,
+      "levelId": 93799148,
+      "levelTitle": "Showdown",
+      "currentIncludedPosition": 517,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "incipient ii",
+      "seedPosition": 518,
+      "originalBgdlPosition": 239,
+      "levelId": 68873407,
+      "levelTitle": "Incipient II",
+      "currentIncludedPosition": 518,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "catharisis",
+      "seedPosition": 519,
+      "originalBgdlPosition": 240,
+      "levelId": 49197336,
+      "levelTitle": "Catharsis",
+      "currentIncludedPosition": 519,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "ecstasy",
+      "seedPosition": 520,
+      "originalBgdlPosition": 249,
+      "levelId": 78277793,
+      "levelTitle": "ECSTASY",
+      "currentIncludedPosition": 520,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "meltdonw",
+      "seedPosition": 521,
+      "originalBgdlPosition": 251,
+      "levelId": 115292722,
+      "levelTitle": "MELTDONW",
+      "currentIncludedPosition": 521,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "seraphim",
+      "seedPosition": 522,
+      "originalBgdlPosition": 258,
+      "levelId": 96311843,
+      "levelTitle": "SERAPHIM",
+      "currentIncludedPosition": 522,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "elevate this",
+      "seedPosition": 523,
+      "originalBgdlPosition": 259,
+      "levelId": 133291279,
+      "levelTitle": "Elevate This",
+      "currentIncludedPosition": 523,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "retribution",
+      "seedPosition": 524,
+      "originalBgdlPosition": 268,
+      "levelId": 73985326,
+      "levelTitle": "Retribution",
+      "currentIncludedPosition": 524,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "quaoar",
+      "seedPosition": 525,
+      "originalBgdlPosition": 294,
+      "levelId": 80177488,
+      "levelTitle": "Quaoar",
+      "currentIncludedPosition": 525,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "sl80",
+      "seedPosition": 526,
+      "originalBgdlPosition": 303,
+      "levelId": 82348741,
+      "levelTitle": "SL8O",
+      "currentIncludedPosition": 526,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "le4che",
+      "seedPosition": 527,
+      "originalBgdlPosition": 323,
+      "levelId": 94629166,
+      "levelTitle": "le4che",
+      "currentIncludedPosition": 527,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "el dorado rebirth",
+      "seedPosition": 528,
+      "originalBgdlPosition": 325,
+      "levelId": 48206486,
+      "levelTitle": "El Dorado Rebirth",
+      "currentIncludedPosition": 528,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "dismay",
+      "seedPosition": 529,
+      "originalBgdlPosition": 348,
+      "levelId": 64680297,
+      "levelTitle": "Dismay ",
+      "currentIncludedPosition": 529,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "the mines",
+      "seedPosition": 530,
+      "originalBgdlPosition": 360,
+      "levelId": 61235483,
+      "levelTitle": "The Mines",
+      "currentIncludedPosition": 530,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "four",
+      "seedPosition": 531,
+      "originalBgdlPosition": 377,
+      "levelId": 139763131,
+      "levelTitle": "Four",
+      "currentIncludedPosition": 531,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "horrorcore",
+      "seedPosition": 532,
+      "originalBgdlPosition": 402,
+      "levelId": 92788367,
+      "levelTitle": "HorrorCore",
+      "currentIncludedPosition": null,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "aether",
+      "seedPosition": 533,
+      "originalBgdlPosition": 411,
+      "levelId": 77570274,
+      "levelTitle": "aether",
+      "currentIncludedPosition": 532,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "mosi mosi",
+      "seedPosition": 534,
+      "originalBgdlPosition": 412,
+      "levelId": 145210597,
+      "levelTitle": "mosi mosi",
+      "currentIncludedPosition": 533,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "no surprises",
+      "seedPosition": 535,
+      "originalBgdlPosition": 424,
+      "levelId": 94837260,
+      "levelTitle": "No Surprises",
+      "currentIncludedPosition": 534,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "phantasmagoria",
+      "seedPosition": 536,
+      "originalBgdlPosition": 427,
+      "levelId": 76670086,
+      "levelTitle": "phantasmagoria",
+      "currentIncludedPosition": 535,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "robtop travel",
+      "seedPosition": 537,
+      "originalBgdlPosition": 443,
+      "levelId": 46658394,
+      "levelTitle": "RobTop Travel",
+      "currentIncludedPosition": 536,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "anyonecanfindlove",
+      "seedPosition": 538,
+      "originalBgdlPosition": 457,
+      "levelId": 125381828,
+      "levelTitle": "ANYONECANFINDLOVE",
+      "currentIncludedPosition": 537,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "eclipse (teamsunofficial)",
+      "seedPosition": 539,
+      "originalBgdlPosition": 463,
+      "levelId": 146527653,
+      "levelTitle": "Eclipse (TeamSunOfficial)",
+      "currentIncludedPosition": 538,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "femboy fantasy",
+      "seedPosition": 540,
+      "originalBgdlPosition": 470,
+      "levelId": 71798659,
+      "levelTitle": "Femboy Fantasy",
+      "currentIncludedPosition": 539,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "long john silver",
+      "seedPosition": 541,
+      "originalBgdlPosition": 483,
+      "levelId": 57805121,
+      "levelTitle": "Long John Silver",
+      "currentIncludedPosition": 540,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "simpson freedom",
+      "seedPosition": 542,
+      "originalBgdlPosition": 497,
+      "levelId": 69916842,
+      "levelTitle": "Simpson Freedom",
+      "currentIncludedPosition": 541,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "azurite",
+      "seedPosition": 543,
+      "originalBgdlPosition": 514,
+      "levelId": 62214792,
+      "levelTitle": "Azurite",
+      "currentIncludedPosition": 542,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "robot n ball tortury",
+      "seedPosition": 544,
+      "originalBgdlPosition": 515,
+      "levelId": 66913776,
+      "levelTitle": "Robot n ball tortury",
+      "currentIncludedPosition": 543,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "aec kozlodui",
+      "seedPosition": 545,
+      "originalBgdlPosition": 523,
+      "levelId": 80586356,
+      "levelTitle": "AEC Kozlodui",
+      "currentIncludedPosition": 544,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "bxy",
+      "seedPosition": 546,
+      "originalBgdlPosition": 524,
+      "levelId": 152210972,
+      "levelTitle": "Bxy",
+      "currentIncludedPosition": 545,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "forsaken xenon",
+      "seedPosition": 547,
+      "originalBgdlPosition": 525,
+      "levelId": 77134453,
+      "levelTitle": "Forsaken Xenon",
+      "currentIncludedPosition": 546,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "the dark triad",
+      "seedPosition": 548,
+      "originalBgdlPosition": 538,
+      "levelId": 151226305,
+      "levelTitle": "The Dark Triad",
+      "currentIncludedPosition": 547,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "espresso",
+      "seedPosition": 549,
+      "originalBgdlPosition": 548,
+      "levelId": 114059832,
+      "levelTitle": "Espresso",
+      "currentIncludedPosition": 548,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    }
+  ],
+  "acceptedUnratedLevels": [
+    {
+      "levelKey": "diamond blade",
+      "levelId": 56069688,
+      "levelTitle": "DIAMOND BLADE",
+      "included": true
+    },
+    {
+      "levelKey": "memento",
+      "levelId": 95442481,
+      "levelTitle": "Memento",
+      "included": true
+    },
+    {
+      "levelKey": "wigglecore",
+      "levelId": 109920327,
+      "levelTitle": "wigglecore",
+      "included": true
+    },
+    {
+      "levelKey": "final destination",
+      "levelId": 64175406,
+      "levelTitle": "Final Destination",
+      "included": true
+    },
+    {
+      "levelKey": "kakol never clear",
+      "levelId": 130791458,
+      "levelTitle": "kakol never clear",
+      "included": true
+    },
+    {
+      "levelKey": "falling",
+      "levelId": 126084216,
+      "levelTitle": "FALLING",
+      "included": true
+    },
+    {
+      "levelKey": "area 23",
+      "levelId": 88679317,
+      "levelTitle": "AREA 23",
+      "included": true
+    },
+    {
+      "levelKey": "soft machine",
+      "levelId": 129956714,
+      "levelTitle": "soft machine",
+      "included": true
+    },
+    {
+      "levelKey": "sailor of worlds",
+      "levelId": 153450386,
+      "levelTitle": "Sailor of Worlds",
+      "included": true
+    },
+    {
+      "levelKey": "bodacious circles",
+      "levelId": 93915308,
+      "levelTitle": "Bodacious Circles",
+      "included": true
+    },
+    {
+      "levelKey": "sound wave destroyer",
+      "levelId": 44001872,
+      "levelTitle": "Sound wave destroyer",
+      "included": true
+    },
+    {
+      "levelKey": "love",
+      "levelId": 84805572,
+      "levelTitle": "LOVE",
+      "included": true
+    },
+    {
+      "levelKey": "fatal",
+      "levelId": 146142075,
+      "levelTitle": "FATAL",
+      "included": true
+    },
+    {
+      "levelKey": "incipient ii",
+      "levelId": 68873407,
+      "levelTitle": "Incipient II",
+      "included": true
+    },
+    {
+      "levelKey": "catharisis",
+      "levelId": 49197336,
+      "levelTitle": "Catharsis",
+      "included": true
+    },
+    {
+      "levelKey": "meltdonw",
+      "levelId": 115292722,
+      "levelTitle": "MELTDONW",
+      "included": true
+    },
+    {
+      "levelKey": "seraphim",
+      "levelId": 96311843,
+      "levelTitle": "SERAPHIM",
+      "included": true
+    },
+    {
+      "levelKey": "elevate this",
+      "levelId": 133291279,
+      "levelTitle": "Elevate This",
+      "included": true
+    },
+    {
+      "levelKey": "retribution",
+      "levelId": 73985326,
+      "levelTitle": "Retribution",
+      "included": true
+    },
+    {
+      "levelKey": "le4che",
+      "levelId": 94629166,
+      "levelTitle": "le4che",
+      "included": true
+    },
+    {
+      "levelKey": "el dorado rebirth",
+      "levelId": 48206486,
+      "levelTitle": "El Dorado Rebirth",
+      "included": true
+    },
+    {
+      "levelKey": "the mines",
+      "levelId": 61235483,
+      "levelTitle": "The Mines",
+      "included": true
+    },
+    {
+      "levelKey": "horrorcore",
+      "levelId": 92788367,
+      "levelTitle": "HorrorCore",
+      "included": false
+    },
+    {
+      "levelKey": "mosi mosi",
+      "levelId": 145210597,
+      "levelTitle": "mosi mosi",
+      "included": true
+    },
+    {
+      "levelKey": "no surprises",
+      "levelId": 94837260,
+      "levelTitle": "No Surprises",
+      "included": true
+    },
+    {
+      "levelKey": "robtop travel",
+      "levelId": 46658394,
+      "levelTitle": "RobTop Travel",
+      "included": true
+    },
+    {
+      "levelKey": "anyonecanfindlove",
+      "levelId": 125381828,
+      "levelTitle": "ANYONECANFINDLOVE",
+      "included": true
+    },
+    {
+      "levelKey": "eclipse (teamsunofficial)",
+      "levelId": 146527653,
+      "levelTitle": "Eclipse (TeamSunOfficial)",
+      "included": true
+    },
+    {
+      "levelKey": "femboy fantasy",
+      "levelId": 71798659,
+      "levelTitle": "Femboy Fantasy",
+      "included": true
+    },
+    {
+      "levelKey": "long john silver",
+      "levelId": 57805121,
+      "levelTitle": "Long John Silver",
+      "included": true
+    },
+    {
+      "levelKey": "simpson freedom",
+      "levelId": 69916842,
+      "levelTitle": "Simpson Freedom",
+      "included": true
+    },
+    {
+      "levelKey": "robot n ball tortury",
+      "levelId": 66913776,
+      "levelTitle": "Robot n ball tortury",
+      "included": true
+    },
+    {
+      "levelKey": "aec kozlodui",
+      "levelId": 80586356,
+      "levelTitle": "AEC Kozlodui",
+      "included": true
+    },
+    {
+      "levelKey": "bxy",
+      "levelId": 152210972,
+      "levelTitle": "Bxy",
+      "included": true
+    },
+    {
+      "levelKey": "forsaken xenon",
+      "levelId": 77134453,
+      "levelTitle": "Forsaken Xenon",
+      "included": true
+    },
+    {
+      "levelKey": "the dark triad",
+      "levelId": 151226305,
+      "levelTitle": "The Dark Triad",
+      "included": true
+    },
+    {
+      "levelKey": "espresso",
+      "levelId": 114059832,
+      "levelTitle": "Espresso",
+      "included": true
+    }
+  ],
+  "remainingEvidenceIssues": [
+    {
+      "playerKey": "GDvladi",
+      "levelKey": "acu",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "acu",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "acu",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "artificial ascent",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "azurite",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "stefandp",
+      "levelKey": "azurite",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "blade of justice",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "bloodbath",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "evelyn",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "LSiper",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "gdStraightfly",
+      "levelKey": "devil vortex",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "gst0",
+      "levelKey": "fish fish godmode",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "zInslanex",
+      "levelKey": "forbidden isle",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "glide",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "GDvladi",
+      "levelKey": "misty mountains",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "showdown",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "clnfr",
+      "levelKey": "shukufuku",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "the ultimate phase",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    },
+    {
+      "playerKey": "ANeph",
+      "levelKey": "wasureta",
+      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+    }
+  ],
+  "restorationInstructions": "For Doradura/Ragnarok/Reanimate, staff must resolve the first victor before removing record exclusions and set exactly one first=true override. HorrorCore needs required song title/artist before removing its level exclusion. Regenerate inspection/validation after any change."
+}

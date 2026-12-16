@@ -26,6 +26,132 @@
       "action": "resolve",
       "order": 1,
       "reason": "Merge evelyn and the trailing-space evelyn entry: both reference the same completion video; retain the earlier record order"
+    },
+    {
+      "playerKey": "CawMon",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "Don",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "Eleon",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "MeowRa",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "SEX MASHINA",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "Tyulekov",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "Xyrrix",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "boklukGMD",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "codla",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "evelyn",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "gst0",
+      "levelKey": "doradura",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "ragnarok",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "gdStraightfly",
+      "levelKey": "ragnarok",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "iceblivionx",
+      "levelKey": "ragnarok",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "koki",
+      "levelKey": "ragnarok",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "oGameplay",
+      "levelKey": "ragnarok",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "4eath3r",
+      "levelKey": "reanimate",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "CaPsY",
+      "levelKey": "reanimate",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "clnfr",
+      "levelKey": "reanimate",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "evernouu",
+      "levelKey": "reanimate",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "sStefanBG",
+      "levelKey": "reanimate",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
     }
   ]
 }

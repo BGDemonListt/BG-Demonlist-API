@@ -20,10 +20,20 @@ never searches by name, guesses IDs, or assigns placeholder IDs. The two orphan
 `white album` records are explicitly excluded, not invented as a 550th level.
 
 The mapping and `demon-overrides.json` position overrides are sorted by AREDL
-position, hardest first for the original 493 unique matches. The 56 levels
-appended by the earlier match pass still need placement review; their appended
-positions are placeholders, not difficulty estimates. Keep each existing position when adding metadata
-overrides. The original export is unchanged.
+position, hardest first for the original 493 unique matches. The other 56 were
+appended in their relative order from the original export; their numeric positions
+were generated after the matched levels, without guessing relative difficulty.
+The administrator accepted this ordering. Excluding HorrorCore leaves 55 of these
+appended levels included. Keep existing sort positions when adding metadata;
+final included positions are compacted. The original export is unchanged.
+
+Current inspection prepares 548 levels, 151 players, and 1732 records. HorrorCore
+is excluded. Doradura, Ragnarok, and Reanimate remain as levels, with all 21 of
+their records excluded pending staff confirmation of their first victors. The
+only remaining blockers are 22 invalid/missing evidence URLs. See the versioned
+[staff review snapshot](reports/staff-review.json) for the excluded records,
+optional metadata gaps, accepted unrated levels, and every appended position's
+provenance. `inspect` regenerates current metadata gaps in the local metadata audit.
 
 Matching ignores case and excess whitespace. Unqualified names consider all
 AREDL entries sharing the base name, including creator and Solo/2P variants;
@@ -108,11 +118,15 @@ Metadata precedence, from lowest to highest:
 
 Only `requirement: 100` is initially configured as an explicit metadata default.
 Unknown level passwords default to null and do not block planning. Known passwords
-can be supplied as nonblank strings in metadata overrides. Missing creator ID,
-description, difficulty, and song information block planning.
-The existing proxy does not provide a level password or exact duration. Empty GD
-descriptions, official song ID 0, or non-URL song placeholders also need truthful
-explicit corrections or a separate schema decision; no values are fabricated.
+can be supplied as nonblank strings in metadata overrides. Empty descriptions
+are preserved exactly, including whitespace. Unknown music IDs and URLs default
+to null; official song ID 0 remains 0. Unavailable/invalid fetched song URLs become
+null unless a canonical Newgrounds page can be derived or an explicit per-level
+override supplies the URL. Invalid explicit overrides still fail validation.
+The existing proxy does not provide a level password or exact duration. Missing
+creator ID, description field, difficulty, song title, or song artist still blocks
+planning for included levels. `isDemon: false` is informational: unrated levels are
+allowed. Optional metadata gaps stay visible in the audit for staff follow-up.
 
 Example override structure (replace with actual reviewed values):
 
@@ -215,7 +229,7 @@ are treated as data, never executed or interpreted as instructions.
 
 For a future import, after reviewing the plan and backing up the target:
 
-1. Apply Flyway V18 through normal application deployment/startup. No migration
+1. Apply Flyway V19 through normal application deployment/startup. No migration
    is executed by the seeder itself.
 2. Stop all API instances. In `database.json`, set the intended target and
    `maintenanceModeAcknowledged: true`.
@@ -238,7 +252,7 @@ For a future import, after reviewing the plan and backing up the target:
 
 Application uses parameterized SQL in one transaction, the backend's advisory
 lock, and table locks preventing concurrent mutations. It checks the actual
-database name, public schema, and V18 before writing. The first import requires
+database name, public schema, and V19 before writing. The first import requires
 empty demons, players, records, and completion joins, including soft-deleted rows.
 Flyway-provided accounts and badge definitions may remain; no accounts are added.
 
@@ -269,8 +283,8 @@ V17 adds optional thumbnail override columns. Imported demons default to
 `overrideThumbnail: null` and `overrideThumbnailEnabled: false`. These fields can
 be supplied explicitly in demon metadata overrides; an enabled override requires
 a valid HTTP(S) URL. V18 makes unknown level passwords nullable while retaining
-validation of provided values. The database guard requires V18 before any eventual
-import.
+validation of provided values. V19 permits empty descriptions, null music IDs/URLs,
+and official song ID 0. The database guard requires V19 before any eventual import.
 
 ## Tests
 

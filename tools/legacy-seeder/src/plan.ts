@@ -45,13 +45,13 @@ export function metadataFromResponse(value: unknown, expectedId: number): Record
   // The backend accepts a song page URL; the proxy sometimes returns "0" for unavailable downloads.
   const musicUrl = downloadUrl.success ? downloadUrl.data
     : song.fromNewgrounds === true && songId.success
-      ? `https://www.newgrounds.com/audio/listen/${songId.data}` : song.downloadUrl;
+      ? `https://www.newgrounds.com/audio/listen/${songId.data}` : null;
   return {
     ...optional('levelTitle', response.name), ...optional('creatorName', response.creatorName),
     ...optional('creatorId', response.creatorPlayerId), ...optional('description', response.description),
     ...optional('levelPassword', response.levelPassword),
     ...optional('musicName', song.title), ...optional('musicId', song.id),
-    ...optional('musicCreatorName', song.artist), ...optional('musicUrl', musicUrl),
+    ...optional('musicCreatorName', song.artist), musicUrl,
     ...optional('difficulty', response.demonDifficulty), ...optional('length', response.length),
     ...optional('gameVersion', response.gameVersion),
   };
@@ -165,7 +165,7 @@ export function buildPlan(context: Context): Plan {
     }
     const data = demonData.safeParse({
       levelTitle: value.name, creatorName: value.creator, youtubeUrl: normalizeVideo(value.video) || null,
-      levelPassword: null,
+      levelPassword: null, musicId: null, musicUrl: null,
       overrideThumbnail: null, overrideThumbnailEnabled: false,
       length: null, durationLabel: null, gameVersion: null,
       ...config['demon-overrides'].defaults, ...cached,

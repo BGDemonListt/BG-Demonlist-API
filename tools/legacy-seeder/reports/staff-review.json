@@ -1,30 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T22:30:20.463081+00:00",
+  "generatedAt": "2026-12-16T22:36:11.864Z",
   "sourceSha256": "f860c990d30b40aa4d15ca4bf8cbbb4e5f0089924e0444f533a4155f37a729f7",
   "scope": "Staff review snapshot; no import has run. Original export and raw API caches remain unchanged.",
   "summary": {
     "includedLevels": 548,
     "includedPlayers": 151,
-    "includedRecords": 1710,
+    "includedRecords": 1638,
     "remainingBlockingEvidenceUrls": 0,
     "levelsWithReviewableMetadataGaps": 42,
     "includedLevelsWithReviewableMetadataGaps": 41,
     "includedEmptyDescriptions": 16,
     "includedNullMusicUrls": 28,
-    "retainedLevelsWithUnknownFirstVictor": 3,
-    "excludedRecordsOnThoseLevels": 21,
+    "retainedLevelsWithUnknownFirstVictor": 6,
     "historicalAppendedLevels": 56,
     "includedAppendedLevels": 55,
     "excludedEvidenceRecords": 22,
-    "remainingFirstVictorBlockers": 3
+    "remainingFirstVictorBlockers": 0,
+    "recordsExcludedForFirstVictorReview": 93,
+    "newlyExcludedRecordsForFirstVictorReview": 72
   },
   "decisions": {
     "description": "Empty descriptions remain empty; these are accepted values, not import blockers",
     "music": "Unknown music IDs/URLs are null; official song ID 0 is valid",
     "unrated": "isDemon=false is accepted and does not require correction or exclusion",
     "horrorcore": "Exclude the level and its record; keep its original data here for later staff review",
-    "unknownVictors": "Keep Doradura, Ragnarok, and Reanimate; exclude all 21 records instead of guessing a winner",
+    "unknownVictors": "Keep Doradura, Ragnarok, Reanimate, Acu, The Ultimate Phase, and Wasureta; exclude their 93 records pending first-victor review, in addition to the earlier evidence exclusions",
     "positions": "493 unique AREDL matches are ordered by the fetched AREDL ranking. The other 56 were appended in their relative original export order, with generated numeric positions. No relative difficulty was guessed. HorrorCore exclusion leaves 55 of these appended levels included.",
     "invalidEvidence": "Exclude all 22 missing/invalid evidence records; preserve their original evidence values and first-victor flags for staff review"
   },
@@ -618,6 +619,1079 @@
           "firstVictorFlag": false,
           "legacyRecordNumber": 28,
           "evidenceUrl": "https://www.youtube.com/watch?v=G-wsnaES7ZA"
+        }
+      ]
+    },
+    {
+      "levelKey": "acu",
+      "levelId": 61079355,
+      "levelTitle": "Acu",
+      "status": "Level retained; all remaining records excluded at administrator request pending staff review",
+      "excludedMarkedFirstVictor": {
+        "playerKey": "rozengerj",
+        "levelKey": "acu",
+        "originalFirstVictorFlag": true
+      },
+      "previouslyExcludedEvidenceRecords": [
+        {
+          "playerKey": "GDvladi",
+          "levelKey": "acu"
+        },
+        {
+          "playerKey": "Martin",
+          "levelKey": "acu"
+        },
+        {
+          "playerKey": "rozengerj",
+          "levelKey": "acu"
+        }
+      ],
+      "records": [
+        {
+          "playerKey": "iceblivionx",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/L9htIJhLtCw?si=dGxU0StqMJQOIDUN",
+          "originalUserEvidence": "https://youtu.be/L9htIJhLtCw?si=dGxU0StqMJQOIDUN",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "iceblivionx",
+              "name": "iceblivionx",
+              "recordNum": 1,
+              "video": "https://youtu.be/L9htIJhLtCw?si=dGxU0StqMJQOIDUN"
+            }
+          ]
+        },
+        {
+          "playerKey": "zInslanex",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/9zYlHtOGTpo?si=8JpD-2L5Q84ptWYo",
+          "originalUserEvidence": "https://youtu.be/9zYlHtOGTpo?si=8JpD-2L5Q84ptWYo",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "zinslanex",
+              "name": "zInslanex",
+              "recordNum": 2,
+              "video": "https://youtu.be/9zYlHtOGTpo?si=8JpD-2L5Q84ptWYo"
+            }
+          ]
+        },
+        {
+          "playerKey": "soletki",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/mqHve8QaZ3E?si=jt9oHCeyz5eSvoUB",
+          "originalUserEvidence": "https://youtu.be/mqHve8QaZ3E?si=jt9oHCeyz5eSvoUB",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "soletki",
+              "name": "soletki",
+              "recordNum": 3,
+              "video": "https://youtu.be/mqHve8QaZ3E?si=jt9oHCeyz5eSvoUB"
+            }
+          ]
+        },
+        {
+          "playerKey": "Lloyd Pro",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/kUNbgONtX7k?si=gzTONv7O8DBGwsQD",
+          "originalUserEvidence": "https://youtu.be/kUNbgONtX7k?si=gzTONv7O8DBGwsQD",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "lloyd pro",
+              "name": "Lloyd Pro",
+              "recordNum": 4,
+              "video": "https://youtu.be/kUNbgONtX7k?si=gzTONv7O8DBGwsQD"
+            }
+          ]
+        },
+        {
+          "playerKey": "Kir1lkata",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/zdAv7SsS8LA?si=aKnHljrXbj3zsedI",
+          "originalUserEvidence": "https://youtu.be/zdAv7SsS8LA?si=aKnHljrXbj3zsedI",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "kir1lkata",
+              "name": "Kir1lkata",
+              "recordNum": 5,
+              "video": "https://youtu.be/zdAv7SsS8LA?si=aKnHljrXbj3zsedI"
+            }
+          ]
+        },
+        {
+          "playerKey": "LSiper",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/rWxTDiiSoQg?si=zws625qheaIeNg-u",
+          "originalUserEvidence": "https://youtu.be/rWxTDiiSoQg?si=zws625qheaIeNg-u",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "lsiper",
+              "name": "LSiper",
+              "recordNum": 7,
+              "video": "https://youtu.be/rWxTDiiSoQg?si=zws625qheaIeNg-u"
+            }
+          ]
+        },
+        {
+          "playerKey": "oGameplay",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/AOh6pPuPYWA?si=xB-7gJ3zN_dStwXE",
+          "originalUserEvidence": "https://youtu.be/AOh6pPuPYWA?si=xB-7gJ3zN_dStwXE",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ogameplay",
+              "name": "oGameplay",
+              "recordNum": 8,
+              "video": "https://youtu.be/AOh6pPuPYWA?si=xB-7gJ3zN_dStwXE"
+            }
+          ]
+        },
+        {
+          "playerKey": "Rapatinski",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/I2wvu1UQos0?si=DCqpxTvVWGCsgg-U",
+          "originalUserEvidence": "https://youtu.be/I2wvu1UQos0?si=DCqpxTvVWGCsgg-U",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "rapatinski",
+              "name": "Rapatinski",
+              "recordNum": 9,
+              "video": "https://youtu.be/I2wvu1UQos0?si=DCqpxTvVWGCsgg-U"
+            }
+          ]
+        },
+        {
+          "playerKey": "evernouu",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/6njMRxHt_aE?si=ZE6mlgPN8i4lV0LD",
+          "originalUserEvidence": "https://youtu.be/6njMRxHt_aE?si=ZE6mlgPN8i4lV0LD",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "evernouu",
+              "name": "evernouu",
+              "recordNum": 10,
+              "video": "https://youtu.be/6njMRxHt_aE?si=ZE6mlgPN8i4lV0LD"
+            }
+          ]
+        },
+        {
+          "playerKey": "CawMon",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/MQMxqD5Hwqg?si=W0MsAcjhFCZQC4ad",
+          "originalUserEvidence": "https://youtu.be/MQMxqD5Hwqg?si=W0MsAcjhFCZQC4ad",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "cawmon",
+              "name": "CawMon",
+              "recordNum": 11,
+              "video": "https://youtu.be/MQMxqD5Hwqg?si=W0MsAcjhFCZQC4ad"
+            }
+          ]
+        },
+        {
+          "playerKey": "KokoXD7",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/sv8LnAOo3ok?si=hVbyYxpCGL8JZ6Z9",
+          "originalUserEvidence": "https://youtu.be/sv8LnAOo3ok?si=hVbyYxpCGL8JZ6Z9",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "kokoxd7",
+              "name": "KokoXD7",
+              "recordNum": 12,
+              "video": "https://youtu.be/sv8LnAOo3ok?si=hVbyYxpCGL8JZ6Z9"
+            }
+          ]
+        },
+        {
+          "playerKey": "MandyBesniq",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/BI8Jao6arxE?si=q-pzDm3AH1ryzOX4",
+          "originalUserEvidence": "https://youtu.be/BI8Jao6arxE?si=q-pzDm3AH1ryzOX4",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "mandybesniq",
+              "name": "MandyBesniq",
+              "recordNum": 13,
+              "video": "https://youtu.be/BI8Jao6arxE?si=q-pzDm3AH1ryzOX4"
+            }
+          ]
+        },
+        {
+          "playerKey": "SlowCartridge",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/7wJtcJ4TMyo?si=KWslbH4BkK5VW6QZ",
+          "originalUserEvidence": "https://youtu.be/7wJtcJ4TMyo?si=KWslbH4BkK5VW6QZ",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "slowcartridge",
+              "name": "SlowCartridge",
+              "recordNum": 14,
+              "video": "https://youtu.be/7wJtcJ4TMyo?si=KWslbH4BkK5VW6QZ"
+            }
+          ]
+        },
+        {
+          "playerKey": "ZAR0",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/Fn9K2KISjRc?si=Dx-qSWn56hlcSJgm",
+          "originalUserEvidence": "https://youtu.be/Fn9K2KISjRc?si=Dx-qSWn56hlcSJgm",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "zar0",
+              "name": "ZAR0",
+              "recordNum": 16,
+              "video": "https://youtu.be/Fn9K2KISjRc?si=Dx-qSWn56hlcSJgm"
+            }
+          ]
+        },
+        {
+          "playerKey": "codla",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/hUEMIUBzJEo?si=gOokIxzbQ3NG4GD8",
+          "originalUserEvidence": "https://youtu.be/hUEMIUBzJEo?si=gOokIxzbQ3NG4GD8",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "codla",
+              "name": "codla",
+              "recordNum": 17,
+              "video": "https://youtu.be/hUEMIUBzJEo?si=gOokIxzbQ3NG4GD8"
+            }
+          ]
+        },
+        {
+          "playerKey": "SotakKotak",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/nJ1zyZQj0ws?si=77X0qsP62bTZ3lOI",
+          "originalUserEvidence": "https://youtu.be/nJ1zyZQj0ws?si=77X0qsP62bTZ3lOI",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "sotakkotak",
+              "name": "SotakKotak",
+              "recordNum": 18,
+              "video": "https://youtu.be/nJ1zyZQj0ws?si=77X0qsP62bTZ3lOI"
+            }
+          ]
+        },
+        {
+          "playerKey": "thebrakerr",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/3GweNub73Yg?si=bp-NLRdKfy4X0R4_",
+          "originalUserEvidence": null,
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "thebrakerr",
+              "name": "thebrakerr",
+              "recordNum": 19,
+              "video": "https://youtu.be/3GweNub73Yg?si=bp-NLRdKfy4X0R4_"
+            }
+          ]
+        },
+        {
+          "playerKey": "Don",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://medal.tv/bg/games/geometry-dash/clips/iYc4PPYWDbdTduEF9?invite=cr-MSx1OUosNTY5Nzg3ODc",
+          "originalUserEvidence": "https://medal.tv/bg/games/geometry-dash/clips/iYc4PPYWDbdTduEF9?invite=cr-MSx1OUosNTY5Nzg3ODc",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "don",
+              "name": "Don",
+              "recordNum": 20,
+              "video": "https://medal.tv/bg/games/geometry-dash/clips/iYc4PPYWDbdTduEF9?invite=cr-MSx1OUosNTY5Nzg3ODc"
+            }
+          ]
+        },
+        {
+          "playerKey": "Preslav",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/fuzlaYxjbyg?si=51uBzCpFE44eLPz2",
+          "originalUserEvidence": "https://youtu.be/fuzlaYxjbyg?si=51uBzCpFE44eLPz2",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "preslav",
+              "name": "Preslav",
+              "recordNum": 21,
+              "video": "https://youtu.be/fuzlaYxjbyg?si=51uBzCpFE44eLPz2"
+            }
+          ]
+        },
+        {
+          "playerKey": "MeowRa",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/t8XaPdpxMIU?si=aaIsLhHXZw1cKMJP",
+          "originalUserEvidence": "https://youtu.be/t8XaPdpxMIU?si=aaIsLhHXZw1cKMJP",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "meowra",
+              "name": "MeowRa",
+              "recordNum": 22,
+              "video": "https://youtu.be/t8XaPdpxMIU?si=aaIsLhHXZw1cKMJP"
+            }
+          ]
+        },
+        {
+          "playerKey": "Borkata",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.tiktok.com/@borisguyidk/video/7506525204496141590",
+          "originalUserEvidence": "https://www.tiktok.com/@borisguyidk/video/7506525204496141590",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Borkata",
+              "name": "Borkata",
+              "recordNum": 23,
+              "video": "https://www.tiktok.com/@borisguyidk/video/7506525204496141590"
+            }
+          ]
+        },
+        {
+          "playerKey": "SEX MASHINA",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/9XqhrxHPJRc?si=oS09obVYqjMLMgZk",
+          "originalUserEvidence": "https://youtu.be/9XqhrxHPJRc?si=oS09obVYqjMLMgZk",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "sex mashina",
+              "name": "SEX MASHINA",
+              "recordNum": 24,
+              "video": "https://youtu.be/9XqhrxHPJRc?si=oS09obVYqjMLMgZk"
+            }
+          ]
+        },
+        {
+          "playerKey": "sStefanBG",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=3GweNub73Yg",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=3GweNub73Yg",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "sstefanbg",
+              "name": "sStefanBG",
+              "recordNum": 25,
+              "video": "https://www.youtube.com/watch?v=3GweNub73Yg"
+            }
+          ]
+        },
+        {
+          "playerKey": "ekleraaa",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/cHco_UIYS0Y?si=8ZHd9G04mOFHFnEd",
+          "originalUserEvidence": "https://youtu.be/cHco_UIYS0Y?si=8ZHd9G04mOFHFnEd",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ekleraaa",
+              "name": "ekleraaa",
+              "recordNum": 26,
+              "video": "https://youtu.be/cHco_UIYS0Y?si=8ZHd9G04mOFHFnEd"
+            }
+          ]
+        },
+        {
+          "playerKey": "Xyrrix",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/9JYNfmBm8eI?si=kHSWX7_uh2yLDYdV",
+          "originalUserEvidence": "https://youtu.be/9JYNfmBm8eI?si=kHSWX7_uh2yLDYdV",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "xyrrix",
+              "name": "Xyrrix",
+              "recordNum": 27,
+              "video": "https://youtu.be/9JYNfmBm8eI?si=kHSWX7_uh2yLDYdV"
+            }
+          ]
+        },
+        {
+          "playerKey": "AleksTendjerata",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/HYXKDhf1DfE?si=GR6ATuz9NZMD6COo",
+          "originalUserEvidence": "https://youtu.be/HYXKDhf1DfE?si=GR6ATuz9NZMD6COo",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "alekstendjerata",
+              "name": "AleksTendjerata",
+              "recordNum": 28,
+              "video": "https://youtu.be/HYXKDhf1DfE?si=GR6ATuz9NZMD6COo"
+            }
+          ]
+        },
+        {
+          "playerKey": "simoto",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/piAiFXZePCg?si=lJfMYbCQTeMdbfrp",
+          "originalUserEvidence": "https://youtu.be/piAiFXZePCg?si=lJfMYbCQTeMdbfrp",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "simoto",
+              "name": "simoto",
+              "recordNum": 29,
+              "video": "https://youtu.be/piAiFXZePCg?si=lJfMYbCQTeMdbfrp"
+            }
+          ]
+        },
+        {
+          "playerKey": "ГИЛБЪРТ ТЕМЕНУЖКОВА",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=0fnO_MqNLUU",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=0fnO_MqNLUU",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ГИЛБЪРТ ТЕМЕНУЖКОВА",
+              "name": "ГИЛБЪРТ ТЕМЕНУЖКОВА",
+              "recordNum": 30,
+              "video": "https://www.youtube.com/watch?v=0fnO_MqNLUU"
+            }
+          ]
+        },
+        {
+          "playerKey": "gniki106",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=wnXvhyBeKjM",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=wnXvhyBeKjM",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "gniki106",
+              "name": "gniki106",
+              "recordNum": 31,
+              "video": "https://www.youtube.com/watch?v=wnXvhyBeKjM"
+            }
+          ]
+        },
+        {
+          "playerKey": "yanshmek",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=fchtiuwbHjk",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=fchtiuwbHjk",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "yanshmek",
+              "name": "yanshmek",
+              "recordNum": 32,
+              "video": "https://www.youtube.com/watch?v=fchtiuwbHjk"
+            }
+          ]
+        },
+        {
+          "playerKey": "gst0",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=drwI7gVJ3bA",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=drwI7gVJ3bA",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "gst0",
+              "name": "gst0",
+              "recordNum": 33,
+              "video": "https://www.youtube.com/watch?v=drwI7gVJ3bA"
+            }
+          ]
+        },
+        {
+          "playerKey": "CaPsY",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=JYnwvIU3CqY",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=JYnwvIU3CqY",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "capsy",
+              "name": "CaPsY",
+              "recordNum": 34,
+              "video": "https://www.youtube.com/watch?v=JYnwvIU3CqY"
+            }
+          ]
+        },
+        {
+          "playerKey": "Void",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=TT9XnoRRdJo",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=TT9XnoRRdJo",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "void",
+              "name": "Void",
+              "recordNum": 35,
+              "video": "https://www.youtube.com/watch?v=TT9XnoRRdJo"
+            }
+          ]
+        },
+        {
+          "playerKey": "evelyn",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=Kg8TpD3cGLM",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=Kg8TpD3cGLM",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "evelyn",
+              "name": "evelyn",
+              "recordNum": 36,
+              "video": "https://www.youtube.com/watch?v=Kg8TpD3cGLM"
+            }
+          ]
+        },
+        {
+          "playerKey": "Terri",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=HUoGsYNZHMI",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=HUoGsYNZHMI",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "terri",
+              "name": "Terri",
+              "recordNum": 37,
+              "video": "https://www.youtube.com/watch?v=HUoGsYNZHMI"
+            }
+          ]
+        },
+        {
+          "playerKey": "Tyulekov",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/1LPLGhW1ve0?si=YxmcKVwPDZA1J6OK",
+          "originalUserEvidence": "https://youtu.be/1LPLGhW1ve0?si=YxmcKVwPDZA1J6OK",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "tyulekov",
+              "name": "Tyulekov",
+              "recordNum": 38,
+              "video": "https://youtu.be/1LPLGhW1ve0?si=YxmcKVwPDZA1J6OK"
+            }
+          ]
+        },
+        {
+          "playerKey": "boklukGMD",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=oNTDoxAHoAE",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=oNTDoxAHoAE",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "boklukgmd",
+              "name": "boklukGMD",
+              "recordNum": 39,
+              "video": "https://www.youtube.com/watch?v=oNTDoxAHoAE"
+            }
+          ]
+        },
+        {
+          "playerKey": "Sonpa69",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/D4enVLc4Qss?si=pwxqt41GIkp3ZkBl",
+          "originalUserEvidence": "https://youtu.be/D4enVLc4Qss?si=pwxqt41GIkp3ZkBl",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "sonpa69",
+              "name": "Sonpa69",
+              "recordNum": 40,
+              "video": "https://youtu.be/D4enVLc4Qss?si=pwxqt41GIkp3ZkBl"
+            }
+          ]
+        },
+        {
+          "playerKey": "roken4obg",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/XM-Nv_lDkXs?si=lzb2TvyAvY_XwWYO",
+          "originalUserEvidence": "https://youtu.be/XM-Nv_lDkXs?si=lzb2TvyAvY_XwWYO",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "roken4obg",
+              "name": "roken4obg",
+              "recordNum": 41,
+              "video": "https://youtu.be/XM-Nv_lDkXs?si=lzb2TvyAvY_XwWYO"
+            }
+          ]
+        },
+        {
+          "playerKey": "nikolov",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/GSgem1SDMK4?si=Ux6oMjkoWRFNpMz6",
+          "originalUserEvidence": "https://youtu.be/GSgem1SDMK4?si=Ux6oMjkoWRFNpMz6",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "nikolov",
+              "name": "nikolov",
+              "recordNum": 42,
+              "video": "https://youtu.be/GSgem1SDMK4?si=Ux6oMjkoWRFNpMz6"
+            }
+          ]
+        },
+        {
+          "playerKey": "stefchoigracha",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/8cA9X0x-aMg?si=5sX1dQLzvCbg7yEA",
+          "originalUserEvidence": "https://youtu.be/8cA9X0x-aMg?si=5sX1dQLzvCbg7yEA",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "stefchoigracha",
+              "name": "stefchoigracha",
+              "recordNum": 43,
+              "video": "https://youtu.be/8cA9X0x-aMg?si=5sX1dQLzvCbg7yEA"
+            }
+          ]
+        },
+        {
+          "playerKey": "Real_Mockingbird",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=9inZASqfdhw",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=9inZASqfdhw",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Real_Mockingbird",
+              "name": "Real_Mockingbird",
+              "recordNum": 44,
+              "video": "https://www.youtube.com/watch?v=9inZASqfdhw"
+            }
+          ]
+        },
+        {
+          "playerKey": "shasatow",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=uoSXPLQDf6w",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=uoSXPLQDf6w",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "shasatow",
+              "name": "shasatow",
+              "recordNum": 45,
+              "video": "https://www.youtube.com/watch?v=uoSXPLQDf6w"
+            }
+          ]
+        },
+        {
+          "playerKey": "macrodmx",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=OCsLpYfP0YE",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=OCsLpYfP0YE",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "macrodmx",
+              "name": "macrodmx",
+              "recordNum": 46,
+              "video": "https://www.youtube.com/watch?v=OCsLpYfP0YE"
+            }
+          ]
+        },
+        {
+          "playerKey": "nikcho2",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=yoOJdmmvsi0",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=yoOJdmmvsi0",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "nikcho2",
+              "name": "nikcho2",
+              "recordNum": 47,
+              "video": "https://www.youtube.com/watch?v=yoOJdmmvsi0"
+            }
+          ]
+        },
+        {
+          "playerKey": "Ted",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=OW8fNDhxHrw",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=OW8fNDhxHrw",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ted",
+              "name": "Ted",
+              "recordNum": 48,
+              "video": "https://www.youtube.com/watch?v=OW8fNDhxHrw"
+            }
+          ]
+        },
+        {
+          "playerKey": "Емил Парогенератора",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=8fqxaXMffUs",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=8fqxaXMffUs",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Емил Парогенератора",
+              "name": "Емил Парогенератора",
+              "recordNum": 49,
+              "video": "https://www.youtube.com/watch?v=8fqxaXMffUs"
+            }
+          ]
+        },
+        {
+          "playerKey": "easymod1",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/L2UTiv1rCXY?si=otlNSLM_YeyHnPOX",
+          "originalUserEvidence": "https://youtu.be/L2UTiv1rCXY?si=otlNSLM_YeyHnPOX",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "easymod1",
+              "name": "easymod1",
+              "recordNum": 50,
+              "video": "https://youtu.be/L2UTiv1rCXY?si=otlNSLM_YeyHnPOX"
+            }
+          ]
+        },
+        {
+          "playerKey": "le fih",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://medal.tv/games/imported-clips/clips/n9YDAgesES6YElv8C?invite=cr-MSxkZDgsMzc1MzY2ODQ0",
+          "originalUserEvidence": "https://medal.tv/games/imported-clips/clips/n9YDAgesES6YElv8C?invite=cr-MSxkZDgsMzc1MzY2ODQ0",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "le fih",
+              "name": "le fih",
+              "recordNum": 51,
+              "video": "https://medal.tv/games/imported-clips/clips/n9YDAgesES6YElv8C?invite=cr-MSxkZDgsMzc1MzY2ODQ0"
+            }
+          ]
+        },
+        {
+          "playerKey": "Ivan",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=98ITVbcPPSc",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=98ITVbcPPSc",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ivan",
+              "name": "Ivan",
+              "recordNum": 52,
+              "video": "https://www.youtube.com/watch?v=98ITVbcPPSc"
+            }
+          ]
+        },
+        {
+          "playerKey": "beshot",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/VkzcCE0rGoA?si=gRLB1vHRDhx3KaW9",
+          "originalUserEvidence": "https://youtu.be/VkzcCE0rGoA?si=gRLB1vHRDhx3KaW9",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "beshot",
+              "name": "beshot",
+              "recordNum": 53,
+              "video": "https://youtu.be/VkzcCE0rGoA?si=gRLB1vHRDhx3KaW9"
+            }
+          ]
+        },
+        {
+          "playerKey": "Wotera197",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=xmWPv2-elfk",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=xmWPv2-elfk",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "wotera197",
+              "name": "Wotera197",
+              "recordNum": 54,
+              "video": "https://www.youtube.com/watch?v=xmWPv2-elfk"
+            }
+          ]
+        },
+        {
+          "playerKey": "TwixieGMD",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://vm.tiktok.com/ZN8LFQ8Qw/",
+          "originalUserEvidence": "https://vm.tiktok.com/ZN8LFQ8Qw/",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "twixiegmd",
+              "name": "TwixieGMD",
+              "recordNum": 55,
+              "video": "https://vm.tiktok.com/ZN8LFQ8Qw/"
+            }
+          ]
+        },
+        {
+          "playerKey": "kalma2127",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=mqxLMxKl-2E",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=mqxLMxKl-2E",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "kalma2127",
+              "name": "kalma2127",
+              "recordNum": 56,
+              "video": "https://www.youtube.com/watch?v=mqxLMxKl-2E"
+            }
+          ]
+        },
+        {
+          "playerKey": "Momchouu",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=o7gTKmeZDS4",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=o7gTKmeZDS4",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "momchouu",
+              "name": "Momchouu",
+              "recordNum": 57,
+              "video": "https://www.youtube.com/watch?v=o7gTKmeZDS4"
+            }
+          ]
+        },
+        {
+          "playerKey": "Dinbob",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=Piyu_Kr1hx8",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=Piyu_Kr1hx8",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "dinbob",
+              "name": "Dinbob",
+              "recordNum": 58,
+              "video": "https://www.youtube.com/watch?v=Piyu_Kr1hx8"
+            }
+          ]
+        },
+        {
+          "playerKey": "toniabv69",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=53d6gALgW_w",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=53d6gALgW_w",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "toniabv69",
+              "name": "toniabv69",
+              "recordNum": 59,
+              "video": "https://www.youtube.com/watch?v=53d6gALgW_w"
+            }
+          ]
+        },
+        {
+          "playerKey": "FIGMATA",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/xTek5n_w5bE",
+          "originalUserEvidence": "https://youtu.be/xTek5n_w5bE",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "FIGMATA",
+              "name": "FIGMATA",
+              "recordNum": 60,
+              "video": "https://youtu.be/xTek5n_w5bE"
+            }
+          ]
+        },
+        {
+          "playerKey": "KolenceGMD",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/jQNKpjRWJno?si=lrzdkXkNf5AvULt1",
+          "originalUserEvidence": "https://youtu.be/jQNKpjRWJno?si=lrzdkXkNf5AvULt1",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "kolencegmd",
+              "name": "KolenceGMD",
+              "recordNum": 61,
+              "video": "https://youtu.be/jQNKpjRWJno?si=lrzdkXkNf5AvULt1"
+            }
+          ]
+        },
+        {
+          "playerKey": "Bobi",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=j2i6a4Cyr2E",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=j2i6a4Cyr2E",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Bobi",
+              "name": "Bobi",
+              "recordNum": 62,
+              "video": "https://www.youtube.com/watch?v=j2i6a4Cyr2E"
+            }
+          ]
+        },
+        {
+          "playerKey": "Gossips",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://medal.tv/games/geometry-dash/clips/nVm6JvXerMBkeNioX?invite=cr-MSxXcGIsMTA0Nzc4NzM2OQ",
+          "originalUserEvidence": "https://medal.tv/games/geometry-dash/clips/nVm6JvXerMBkeNioX?invite=cr-MSxXcGIsMTA0Nzc4NzM2OQ",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Gossips",
+              "name": "Gossips",
+              "recordNum": 63,
+              "video": "https://medal.tv/games/geometry-dash/clips/nVm6JvXerMBkeNioX?invite=cr-MSxXcGIsMTA0Nzc4NzM2OQ"
+            }
+          ]
+        },
+        {
+          "playerKey": "KaloyanGD",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://vm.tiktok.com/ZN8u9KKB2/",
+          "originalUserEvidence": "https://vm.tiktok.com/ZN8u9KKB2/",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "KaloyanGD",
+              "name": "KaloyanGD",
+              "recordNum": 64,
+              "video": "https://vm.tiktok.com/ZN8u9KKB2/"
+            }
+          ]
+        },
+        {
+          "playerKey": "Geshev",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=ajpaSw6k68Q",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=ajpaSw6k68Q",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Geshev",
+              "name": "Geshev",
+              "recordNum": 65,
+              "video": "https://www.youtube.com/watch?v=ajpaSw6k68Q"
+            }
+          ]
+        },
+        {
+          "playerKey": "NRubikk",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/fSJ00WTt-iA",
+          "originalUserEvidence": "https://youtu.be/fSJ00WTt-iA",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "NRubikk",
+              "name": "NRubikk",
+              "recordNum": 66,
+              "video": "https://youtu.be/fSJ00WTt-iA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "levelKey": "the ultimate phase",
+      "levelId": 7174110,
+      "levelTitle": "The Ultimate Phase",
+      "status": "Level retained; all remaining records excluded at administrator request pending staff review",
+      "excludedMarkedFirstVictor": {
+        "playerKey": "rozengerj",
+        "levelKey": "the ultimate phase",
+        "originalFirstVictorFlag": true
+      },
+      "previouslyExcludedEvidenceRecords": [
+        {
+          "playerKey": "rozengerj",
+          "levelKey": "the ultimate phase"
+        }
+      ],
+      "records": [
+        {
+          "playerKey": "Lloyd Pro",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/Z-o2rqtF1kw?si=uwZfiyxHuB8UPswP",
+          "originalUserEvidence": "https://youtu.be/Z-o2rqtF1kw?si=uwZfiyxHuB8UPswP",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "lloyd pro",
+              "name": "Lloyd Pro",
+              "recordNum": 1,
+              "video": "https://youtu.be/Z-o2rqtF1kw?si=uwZfiyxHuB8UPswP"
+            }
+          ]
+        },
+        {
+          "playerKey": "evernouu",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/xYtxUIEuDXo?si=70ZhSUCYKGyyo0mU",
+          "originalUserEvidence": "https://youtu.be/xYtxUIEuDXo?si=70ZhSUCYKGyyo0mU",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "evernouu",
+              "name": "evernouu",
+              "recordNum": 1,
+              "video": "https://youtu.be/xYtxUIEuDXo?si=70ZhSUCYKGyyo0mU"
+            }
+          ]
+        },
+        {
+          "playerKey": "oGameplay",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/VrdzrMC2oUs?si=iG3FQxqfq64pO0i7",
+          "originalUserEvidence": "https://youtu.be/VrdzrMC2oUs?si=iG3FQxqfq64pO0i7",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ogameplay",
+              "name": "oGameplay",
+              "recordNum": 1,
+              "video": "https://youtu.be/VrdzrMC2oUs?si=iG3FQxqfq64pO0i7"
+            }
+          ]
+        },
+        {
+          "playerKey": "Wotera197",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=Ic-sTsUugF0",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=Ic-sTsUugF0",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "wotera197",
+              "name": "Wotera197",
+              "recordNum": 4,
+              "video": "https://www.youtube.com/watch?v=Ic-sTsUugF0"
+            }
+          ]
+        },
+        {
+          "playerKey": "Borkata",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=Em7cucqWXnI",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=Em7cucqWXnI",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Borkata",
+              "name": "Borkata",
+              "recordNum": 5,
+              "video": "https://www.youtube.com/watch?v=Em7cucqWXnI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "levelKey": "wasureta",
+      "levelId": 64658786,
+      "levelTitle": "Wasureta",
+      "status": "Level retained; all remaining records excluded at administrator request pending staff review",
+      "excludedMarkedFirstVictor": {
+        "playerKey": "ANeph",
+        "levelKey": "wasureta",
+        "originalFirstVictorFlag": true
+      },
+      "previouslyExcludedEvidenceRecords": [
+        {
+          "playerKey": "ANeph",
+          "levelKey": "wasureta"
+        }
+      ],
+      "records": [
+        {
+          "playerKey": "CawMon",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/H8eVQ7H5Ia4",
+          "originalUserEvidence": "https://youtu.be/H8eVQ7H5Ia4",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "cawmon",
+              "name": "CawMon",
+              "recordNum": 1,
+              "video": "https://youtu.be/H8eVQ7H5Ia4"
+            }
+          ]
+        },
+        {
+          "playerKey": "mirkonamore",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/7fMGfkCqQCg?si=2TfJJ1BJC5SkK8Wc",
+          "originalUserEvidence": "https://youtu.be/7fMGfkCqQCg?si=2TfJJ1BJC5SkK8Wc",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "mirkonamore",
+              "name": "mirkonamore",
+              "recordNum": 2,
+              "video": "https://youtu.be/7fMGfkCqQCg?si=2TfJJ1BJC5SkK8Wc"
+            }
+          ]
+        },
+        {
+          "playerKey": "Real_Mockingbird",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=_5FxIy5eEtk",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=_5FxIy5eEtk",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Real_Mockingbird",
+              "name": "Real_Mockingbird",
+              "recordNum": 3,
+              "video": "https://www.youtube.com/watch?v=_5FxIy5eEtk"
+            }
+          ]
         }
       ]
     }
@@ -1369,7 +2443,7 @@
     }
   ],
   "remainingEvidenceIssues": [],
-  "restorationInstructions": "For Doradura/Ragnarok/Reanimate, staff must resolve the first victor before removing record exclusions and set exactly one first=true override. HorrorCore needs required song title/artist before removing its level exclusion. Regenerate inspection/validation after any change. For the 22 evidence exclusions, recover a valid evidence URL and change the matching override from exclude to resolve. If its original first flag was true, review first-victor ordering after restoring it.",
+  "restorationInstructions": "For all six levels in unknownFirstVictors, staff must resolve first-victor evidence and ordering before restoring records. Change existing exclude overrides to resolve rather than adding duplicates. The original marked first victors for Acu/The Ultimate Phase/Wasureta remain in excludedEvidenceRecords. HorrorCore needs required song title/artist before removing its level exclusion. Regenerate inspection, validation, and any offline plan after changes.",
   "excludedEvidenceRecords": [
     {
       "playerKey": "GDvladi",
@@ -1768,45 +2842,49 @@
       ]
     }
   ],
-  "firstVictorBlockers": [
+  "firstVictorBlockers": [],
+  "resolvedFirstVictorBlockers": [
     {
       "levelKey": "acu",
       "levelId": 61079355,
       "levelTitle": "Acu",
-      "remainingIncludedRecords": 64,
+      "remainingIncludedRecords": 0,
       "excludedMarkedFirstVictor": {
         "playerKey": "rozengerj",
         "levelKey": "acu",
         "originalFirstVictorFlag": true
       },
-      "status": "Blocks validation: the historical first-victor record is excluded and multiple other records remain",
-      "actionNeeded": "Recover valid evidence for the original first-victor record, or have staff decide how to handle the remaining records before import"
+      "status": "Resolved for import by excluding the remaining records while retaining the level",
+      "actionNeeded": "Optional staff follow-up: recover valid first-victor evidence before restoring the historical records",
+      "excludedRemainingRecords": 64
     },
     {
       "levelKey": "the ultimate phase",
       "levelId": 7174110,
       "levelTitle": "The Ultimate Phase",
-      "remainingIncludedRecords": 5,
+      "remainingIncludedRecords": 0,
       "excludedMarkedFirstVictor": {
         "playerKey": "rozengerj",
         "levelKey": "the ultimate phase",
         "originalFirstVictorFlag": true
       },
-      "status": "Blocks validation: the historical first-victor record is excluded and multiple other records remain",
-      "actionNeeded": "Recover valid evidence for the original first-victor record, or have staff decide how to handle the remaining records before import"
+      "status": "Resolved for import by excluding the remaining records while retaining the level",
+      "actionNeeded": "Optional staff follow-up: recover valid first-victor evidence before restoring the historical records",
+      "excludedRemainingRecords": 5
     },
     {
       "levelKey": "wasureta",
       "levelId": 64658786,
       "levelTitle": "Wasureta",
-      "remainingIncludedRecords": 3,
+      "remainingIncludedRecords": 0,
       "excludedMarkedFirstVictor": {
         "playerKey": "ANeph",
         "levelKey": "wasureta",
         "originalFirstVictorFlag": true
       },
-      "status": "Blocks validation: the historical first-victor record is excluded and multiple other records remain",
-      "actionNeeded": "Recover valid evidence for the original first-victor record, or have staff decide how to handle the remaining records before import"
+      "status": "Resolved for import by excluding the remaining records while retaining the level",
+      "actionNeeded": "Optional staff follow-up: recover valid first-victor evidence before restoring the historical records",
+      "excludedRemainingRecords": 3
     }
   ]
 }

@@ -17,15 +17,15 @@
       "playerKey": "nebes",
       "levelKey": "bloodbath",
       "action": "resolve",
-      "youtubeUrl": "https://youtu.be/t1xLRXrBXOw",
-      "reason": "Extract the existing evidence URL from the legacy note and remove tracking parameters"
+      "reason": "Extract the existing evidence URL from the legacy note and remove tracking parameters",
+      "youtubeUrl": "https://youtu.be/t1xLRXrBXOw"
     },
     {
       "playerKey": "evelyn",
       "levelKey": "shatter",
       "action": "resolve",
-      "order": 1,
-      "reason": "Merge evelyn and the trailing-space evelyn entry: both reference the same completion video; retain the earlier record order"
+      "reason": "Merge evelyn and the trailing-space evelyn entry: both reference the same completion video; retain the earlier record order",
+      "order": 1
     },
     {
       "playerKey": "CawMon",
@@ -284,6 +284,438 @@
       "levelKey": "wasureta",
       "action": "exclude",
       "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "iceblivionx",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "zInslanex",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Lloyd Pro",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Kir1lkata",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "LSiper",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "oGameplay",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Rapatinski",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "evernouu",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "CawMon",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "KokoXD7",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "MandyBesniq",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "SlowCartridge",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "ZAR0",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "codla",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "SotakKotak",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "thebrakerr",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Don",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Preslav",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "MeowRa",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Borkata",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "SEX MASHINA",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "sStefanBG",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "ekleraaa",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Xyrrix",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "AleksTendjerata",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "simoto",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "ГИЛБЪРТ ТЕМЕНУЖКОВА",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "gniki106",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "yanshmek",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "gst0",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "CaPsY",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Void",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "evelyn",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Terri",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Tyulekov",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "boklukGMD",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Sonpa69",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "roken4obg",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "nikolov",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "stefchoigracha",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Real_Mockingbird",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "shasatow",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "macrodmx",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "nikcho2",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Ted",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Емил Парогенератора",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "easymod1",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "le fih",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Ivan",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "beshot",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Wotera197",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "TwixieGMD",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "kalma2127",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Momchouu",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Dinbob",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "toniabv69",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "FIGMATA",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "KolenceGMD",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Bobi",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Gossips",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "KaloyanGD",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Geshev",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "NRubikk",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Lloyd Pro",
+      "levelKey": "the ultimate phase",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "evernouu",
+      "levelKey": "the ultimate phase",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "oGameplay",
+      "levelKey": "the ultimate phase",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Wotera197",
+      "levelKey": "the ultimate phase",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Borkata",
+      "levelKey": "the ultimate phase",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "CawMon",
+      "levelKey": "wasureta",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "mirkonamore",
+      "levelKey": "wasureta",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
+    },
+    {
+      "playerKey": "Real_Mockingbird",
+      "levelKey": "wasureta",
+      "action": "exclude",
+      "reason": "Keep the level but exclude its remaining historical records pending staff review of the excluded first-victor record"
     }
   ]
 }

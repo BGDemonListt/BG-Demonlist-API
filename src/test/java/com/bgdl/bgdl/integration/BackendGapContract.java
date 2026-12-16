@@ -168,6 +168,41 @@ abstract class BackendGapContract {
     }
 
     @Test
+    void emptyDescriptionOfficialSongAndUnknownMusicRoundTripWithoutInventedValues() {
+        DemonRequest request = demonRequest(91301L);
+        request.setDescription("");
+        request.setMusicId(0L);
+        request.setMusicUrl(null);
+        demons.createDemon(request);
+        entityManager.flush();
+        entityManager.clear();
+
+        var loaded = demons.getDemonByLevelId(91301L);
+        assertEquals("", loaded.getDescription());
+        assertEquals(0L, loaded.getMusicId());
+        assertNull(loaded.getMusicUrl());
+
+        request.setMusicId(123L);
+        request.setMusicUrl("https://example.com/song");
+        demons.update(91301L, request);
+        entityManager.flush();
+        entityManager.clear();
+        loaded = demons.getDemonByLevelId(91301L);
+        assertEquals(123L, loaded.getMusicId());
+        assertEquals("https://example.com/song", loaded.getMusicUrl());
+
+        request.setMusicId(null);
+        request.setMusicUrl(null);
+        demons.update(91301L, request);
+        entityManager.flush();
+        entityManager.clear();
+        loaded = demons.getDemonByLevelId(91301L);
+        assertEquals("", loaded.getDescription());
+        assertNull(loaded.getMusicId());
+        assertNull(loaded.getMusicUrl());
+    }
+
+    @Test
     void thumbnailOverridePersistsAcrossReadsAndToggleRetainsConfiguredUrl() {
         DemonRequest request = demonRequest(91501L);
         request.setOverrideThumbnail("https://example.com/level-thumbnail.png");

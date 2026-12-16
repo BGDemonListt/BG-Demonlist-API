@@ -238,7 +238,7 @@ For a future import, after reviewing the plan and backing up the target:
 
 Application uses parameterized SQL in one transaction, the backend's advisory
 lock, and table locks preventing concurrent mutations. It checks the actual
-database name, public schema, and V16 before writing. The first import requires
+database name, public schema, and V18 before writing. The first import requires
 empty demons, players, records, and completion joins, including soft-deleted rows.
 Flyway-provided accounts and badge definitions may remain; no accounts are added.
 
@@ -247,7 +247,9 @@ An identical rerun validates existing business fields and returns unchanged.
 Different imports, extra rows, changed imported fields, and soft-deleted matches
 fail; nothing is overwritten, deleted, resurrected, or merged into a live catalog.
 `legacy_seed_runs` records the successful plan digest in the same transaction.
-Any failed insertion or verification rolls everything back.
+Any failed insertion or verification within the import transaction rolls it back.
+The separate post-startup `verify` command is read-only and cannot undo a committed
+import; investigate any failure before reopening normal writes.
 
 Demon points use the current 323-point formula. Player points, ranks, hardest
 demons, and completion joins are initially empty and rebuilt by the Java backend,

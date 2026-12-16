@@ -20,7 +20,7 @@ public class DemonDTO extends DemonBaseDTO{
     private String overrideThumbnail;
     private boolean overrideThumbnailEnabled;
     private String musicName;
-    private long musicId;
+    private Long musicId;
     private String musicCreatorName;
     private String musicUrl;
     private int requirement;

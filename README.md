@@ -37,6 +37,7 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 - Shared per-instance limits are `3000/min` for general endpoints, `100/min` for sensitive endpoints, and `600/min` for admin record moderation.
 - Legacy imports can retain missing raw footage; new HTTP submissions still require it. Private record responses may contain `rawFootageUrl: null` for imported history.
 - Demons support an optional HTTP(S) `overrideThumbnail` URL and an admin-controlled `overrideThumbnailEnabled` flag. Clients can use the enabled override when a YouTube thumbnail fails to load.
+- Demon `levelPassword` is optional: omitted or null means unavailable. A provided value must be nonblank and at most 255 characters.
 
 ## Legacy Database Seeder
 

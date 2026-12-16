@@ -44,6 +44,11 @@ demon create/full PUT, then toggle it with `PATCH /api/v1/demons/{levelId}/thumb
 and `{"enabled":true}` or `{"enabled":false}`. Disabling preserves the URL.
 Only admins can change these settings; enabling without a URL returns 400.
 
+Demon details may return `levelPassword: null`. Admin create/edit forms may omit
+it or send null when unavailable; hide the password display/copy action for null.
+Provided passwords remain nonblank and limited to 255 characters. Full PUT
+omission clears a previously stored level password.
+
 The public record response intentionally omits raw footage and notes. Partial
 accepted runs appear in the record rows, but only 100% runs count as victors.
 First Victor uses the earliest submission timestamp, with a record UUID

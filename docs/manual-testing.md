@@ -134,6 +134,11 @@ the plan, and follow the guide's explicit apply command. Then:
 
 ## Demon Management, Tags, And Recalculation
 
+Create a demon with `levelPassword` omitted or null and verify it persists as
+null in detail reads. Set a known value through full PUT, then omit/send null to
+clear it. Empty, whitespace-only, and over-255-character provided passwords must
+return 400. Existing nonblank passwords must survive the V18 migration.
+
 For thumbnail fallback, create/update a demon with a valid `overrideThumbnail`
 HTTP(S) URL and `overrideThumbnailEnabled: false`. Verify details, list cards,
 and nested player/event summaries expose both values. Run the Postman enable and

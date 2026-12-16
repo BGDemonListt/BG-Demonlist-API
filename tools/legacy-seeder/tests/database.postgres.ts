@@ -24,7 +24,7 @@ test('PostgreSQL import, constraints, idempotency, derived verification, and rol
     for (const file of files) await client.query(await readFile(resolve(migrations, file), 'utf8'));
     // The SQL is applied above; Java integration tests separately exercise actual Flyway validation.
     await client.query('CREATE TABLE flyway_schema_history (version VARCHAR(50), success BOOLEAN)');
-    await client.query("INSERT INTO flyway_schema_history VALUES ('16', TRUE)");
+    await client.query("INSERT INTO flyway_schema_history VALUES ('16', TRUE), ('17', TRUE)");
     const context = fixture();
     context.config.database.database = database;
     context.config.database.host = url.hostname;

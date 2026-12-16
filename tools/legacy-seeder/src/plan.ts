@@ -3,7 +3,7 @@ import { demonData, hash, httpUrl, region } from './config.ts';
 import { normalize, pairKey, stableUuid } from './source.ts';
 import type { Context, Fingerprints } from './source.ts';
 
-export type Issue = { code: string; key: string; message: string };
+export type Issue = { code: string; key: string; message: string; fields?: string[] };
 export type Row = Record<string, string | number | boolean | null>;
 export type Plan = {
   schemaVersion: 1;
@@ -36,15 +36,22 @@ export function demonPoints(position: number, total: number): number {
   return position === 1 || total === 1 ? 323 : 1 + 322 * Math.exp(-Math.log(322) / (total - 1) * (position - 1));
 }
 
-function cachedMetadata(value: unknown, expectedId: number): Record<string, unknown> {
+export function metadataFromResponse(value: unknown, expectedId: number): Record<string, unknown> {
   const response = z.object({ id: z.literal(expectedId) }).passthrough().parse(value);
   const song = response.song == null ? {} : z.record(z.string(), z.unknown()).parse(response.song);
   const optional = (key: string, item: unknown) => item == null ? {} : { [key]: item };
+  const downloadUrl = httpUrl.max(255).safeParse(song.downloadUrl);
+  const songId = z.number().int().positive().max(Number.MAX_SAFE_INTEGER).safeParse(song.id);
+  // The backend accepts a song page URL; the proxy sometimes returns "0" for unavailable downloads.
+  const musicUrl = downloadUrl.success ? downloadUrl.data
+    : song.fromNewgrounds === true && songId.success
+      ? `https://www.newgrounds.com/audio/listen/${songId.data}` : song.downloadUrl;
   return {
     ...optional('levelTitle', response.name), ...optional('creatorName', response.creatorName),
     ...optional('creatorId', response.creatorPlayerId), ...optional('description', response.description),
+    ...optional('levelPassword', response.levelPassword),
     ...optional('musicName', song.title), ...optional('musicId', song.id),
-    ...optional('musicCreatorName', song.artist), ...optional('musicUrl', song.downloadUrl),
+    ...optional('musicCreatorName', song.artist), ...optional('musicUrl', musicUrl),
     ...optional('difficulty', response.demonDifficulty), ...optional('length', response.length),
     ...optional('gameVersion', response.gameVersion),
   };
@@ -53,7 +60,8 @@ function cachedMetadata(value: unknown, expectedId: number): Record<string, unkn
 export function buildPlan(context: Context): Plan {
   const { config, source } = context;
   const errors: Issue[] = [], warnings: Issue[] = [], exclusions: Issue[] = [];
-  const add = (code: string, key: string, message: string) => errors.push({ code, key, message });
+  const add = (code: string, key: string, message: string, fields?: string[]) =>
+    errors.push({ code, key, message, ...(fields ? { fields } : {}) });
   const namespace = config['import-policy'].uuidNamespace;
   const uuid = (kind: string, ...keys: string[]) => stableUuid(namespace, [config['import-policy'].importId, kind, ...keys]);
   const baseTime = config['import-policy'].syntheticTimestamp;
@@ -153,15 +161,20 @@ export function buildPlan(context: Context): Plan {
     usedIds.add(levelId);
     let cached: Record<string, unknown> = {};
     if (own(context.cache, String(levelId))) {
-      cached = cachedMetadata(context.cache[String(levelId)], levelId);
+      cached = metadataFromResponse(context.cache[String(levelId)], levelId);
     }
     const data = demonData.safeParse({
       levelTitle: value.name, creatorName: value.creator, youtubeUrl: normalizeVideo(value.video) || null,
+      overrideThumbnail: null, overrideThumbnailEnabled: false,
       length: null, durationLabel: null, gameVersion: null,
       ...config['demon-overrides'].defaults, ...cached,
       ...config['demon-overrides'].levels[key]?.metadata,
     });
-    if (!data.success) { add('MISSING_OR_INVALID_METADATA', key, z.prettifyError(data.error)); continue; }
+    if (!data.success) {
+      add('MISSING_OR_INVALID_METADATA', key, z.prettifyError(data.error),
+        [...new Set(data.error.issues.map(issue => issue.path.join('.')))]);
+      continue;
+    }
     demons.push({
       ...baseRow(uuid('demon', key)), level_id: levelId, position, points: demonPoints(position, orderedLevels.length),
       ...Object.fromEntries(Object.entries(data.data).map(([field, item]) => [field.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`), item])),

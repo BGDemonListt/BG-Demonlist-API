@@ -7,21 +7,22 @@ metadata enrichment, validation, or plan generation.
 
 See [the configuration checklist](CONFIGURATION.md) for the exact fields and
 current export issues that need review before a future import.
+See [the fetch/resume procedure](FETCHING.md) for durable metadata collection,
+rate-limit handling, and the checkpoint used by `npm run enrich`.
 
 ## Current preparation
 
-`config/level-ids.json` contains all **549 original level keys**. The AREDL lookup
-on December 14, 2026 filled **493 unique matches**; **56 IDs remain null**:
-17 ambiguous names and 39 names not found. See the complete
-[match report](reports/aredl-match-report.json) for names, candidate IDs, ranks,
-and source provenance. Resolve the remaining IDs manually; the seeder itself
+`config/level-ids.json` currently contains IDs for **all 549 original level keys**.
+The December 14 AREDL lookup found 493 unique name matches and left 56 unresolved;
+its [match report](reports/aredl-match-report.json) remains the historical audit
+of that lookup rather than the current ID completion status. The seeder itself
 never searches by name, guesses IDs, or assigns placeholder IDs. The two orphan
-`white album` record references are not invented as a 550th level.
+`white album` records are explicitly excluded, not invented as a 550th level.
 
 The mapping and `demon-overrides.json` position overrides are sorted by AREDL
-position, hardest first. Unresolved levels follow in their original BGDL order;
-their appended positions are placeholders, not difficulty estimates. Review their
-positions when filling their IDs. Keep each existing position when adding metadata
+position, hardest first for the original 493 unique matches. The 56 levels
+appended by the earlier match pass still need placement review; their appended
+positions are placeholders, not difficulty estimates. Keep each existing position when adding metadata
 overrides. The original export is unchanged.
 
 Matching ignores case and excess whitespace. Unqualified names consider all
@@ -86,8 +87,17 @@ After filling some IDs, `npm run enrich` fetches only those IDs through
 are immediately cached as `cache/<id>.json`; reruns reuse caches. Use
 `npm run enrich -- --refresh` to refetch. Only transient network failures, HTTP 429,
 and HTTP 5xx are retried, within the configured maximum attempts. Wrong returned
-IDs and other HTTP failures stop the command. No database connection is made by
+IDs and invalid responses are recorded as failures; other levels continue unless
+the batch is paused for limits or repeated systemic failures. No database connection is made by
 the seeder during enrichment; the configured backend proxy must already be running.
+
+Fetch progress is saved atomically in `cache/enrichment-progress.json`, including
+processed, failed, and pending IDs, unresolved source keys, attempts, errors, and
+retry deadlines. Repeating `npm run enrich` skips completed caches and retries
+unfinished IDs. HTTP 429 honors `Retry-After` seconds or HTTP dates; persistent
+rate limits, HTTP 403, long cooldowns, or repeated systemic failures pause safely.
+Individual invalid/missing level responses are recorded while other IDs continue.
+Exit code 2 reports incomplete work. See FETCHING.md for exact resume steps.
 
 Metadata precedence, from lowest to highest:
 
@@ -127,21 +137,21 @@ No authentication accounts, emails, passwords, sessions, or ownership links are
 created. Missing names fall back to their original source key. Unicode display
 names are retained. The source remains archived unchanged.
 
-Unambiguous case differences match automatically. `Koki` and `koki` are ambiguous
-in this export. To keep them separate while assigning the lower-case level-side
-reference to `koki`, an explicit decision would look like:
+Unambiguous case differences match automatically. The list administrator confirmed
+that `Koki` and `koki` are the same player; the configured merge uses `koki` as the
+canonical destination and retains its region and complete evidence:
 
 ```json
 {
   "schemaVersion": 1,
   "aliases": {
-    "koki": { "playerKey": "koki", "reason": "Reviewed identity; keep Koki separate" }
+    "Koki": { "playerKey": "koki", "reason": "Administrator confirmed duplicate identity" },
+    "koki": { "playerKey": "koki", "reason": "Canonical identity" }
   }
 }
 ```
 
-This example is intentionally not prefilled. A reviewed merge would additionally
-map `Koki` to `koki`. Aliases must point directly to final source player keys;
+The merge is already configured. Aliases must point directly to final source player keys;
 alias chains are rejected. Player overrides apply to the canonical destination.
 
 Both record branches are reconciled into one completion per canonical player and
@@ -199,7 +209,7 @@ are treated as data, never executed or interpreted as instructions.
 
 For a future import, after reviewing the plan and backing up the target:
 
-1. Apply Flyway V16 through normal application deployment/startup. No migration
+1. Apply Flyway V17 through normal application deployment/startup. No migration
    is executed by the seeder itself.
 2. Stop all API instances. In `database.json`, set the intended target and
    `maintenanceModeAcknowledged: true`.
@@ -246,6 +256,11 @@ request/response field. New user and admin HTTP submissions still require raw
 footage. Private record responses may now contain null raw footage for imported
 history; public records still omit it entirely. Automatic badges remain computed
 by the backend rather than inserted as manual awards.
+
+V17 adds optional thumbnail override columns. Imported demons default to
+`overrideThumbnail: null` and `overrideThumbnailEnabled: false`. These fields can
+be supplied explicitly in demon metadata overrides; an enabled override requires
+a valid HTTP(S) URL. The database guard requires V17 before any eventual import.
 
 ## Tests
 

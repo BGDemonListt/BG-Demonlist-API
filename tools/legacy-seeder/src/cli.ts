@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { canonical, readJson, toolRoot, writeJson, writeSchemas } from './config.ts';
 import { enrich } from './enrich.ts';
 import { buildPlan } from './plan.ts';
+import { metadataAudit } from './metadata-audit.ts';
 import { loadContext } from './source.ts';
 
 async function main(): Promise<void> {
@@ -25,7 +26,14 @@ async function main(): Promise<void> {
   const configDirectory = resolve(values.config ?? resolve(toolRoot, 'config'));
   const context = await loadContext(configDirectory, values.source);
   if (command === 'enrich') {
-    console.log(`Fetched ${await enrich(context, values.refresh)} metadata responses. No database connection was made.`);
+    const result = await enrich(context, values.refresh);
+    console.log(JSON.stringify(result, null, 2));
+    console.log('Metadata progress saved. No database connection was made.');
+    const report = buildPlan(context).report;
+    const output = resolve(configDirectory, context.config.source.outputDirectory);
+    await writeJson(resolve(output, 'inspection-report.json'), report);
+    await writeJson(resolve(output, 'metadata-audit.json'), metadataAudit(context, report));
+    if (result.failed || result.pending || result.paused) process.exitCode = 2;
     return;
   }
   const plan = buildPlan(context);
@@ -37,6 +45,7 @@ async function main(): Promise<void> {
   };
   if (command === 'inspect') {
     await save('inspection-report.json', plan.report);
+    await save('metadata-audit.json', metadataAudit(context, plan.report));
     await save('level-ids.template.json', {
       schemaVersion: 1,
       levels: Object.fromEntries(Object.keys(context.source.levels).sort().map(key => [key, null])),

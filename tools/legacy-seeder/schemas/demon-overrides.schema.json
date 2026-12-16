@@ -45,6 +45,21 @@
             }
           ]
         },
+        "overrideThumbnail": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overrideThumbnailEnabled": {
+          "type": "boolean"
+        },
         "musicName": {
           "type": "string",
           "minLength": 1,
@@ -181,6 +196,21 @@
                     "type": "null"
                   }
                 ]
+              },
+              "overrideThumbnail": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "overrideThumbnailEnabled": {
+                "type": "boolean"
               },
               "musicName": {
                 "type": "string",

@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
@@ -29,6 +29,8 @@ const metadataFields = {
   description: nonblank.optional(),
   levelPassword: dbText.optional(),
   youtubeUrl: url.nullable().optional(),
+  overrideThumbnail: httpUrl.max(2048).nullable().optional(),
+  overrideThumbnailEnabled: z.boolean().optional(),
   musicName: dbText.optional(),
   musicId: positiveId.optional(),
   musicCreatorName: dbText.optional(),
@@ -48,6 +50,8 @@ export const demonData = z.strictObject({
   description: nonblank,
   levelPassword: dbText,
   youtubeUrl: url.nullable(),
+  overrideThumbnail: httpUrl.max(2048).nullable(),
+  overrideThumbnailEnabled: z.boolean(),
   musicName: dbText,
   musicId: positiveId,
   musicCreatorName: dbText,
@@ -57,6 +61,8 @@ export const demonData = z.strictObject({
   length: metadataFields.length.unwrap(),
   durationLabel: metadataFields.durationLabel.unwrap(),
   gameVersion: metadataFields.gameVersion.unwrap(),
+}).refine(value => !value.overrideThumbnailEnabled || value.overrideThumbnail !== null, {
+  path: ['overrideThumbnail'], message: 'An enabled thumbnail override requires a URL',
 });
 const timestamp = z.iso.datetime({ precision: 3 });
 const sourceKey = z.string().min(1);
@@ -80,6 +86,8 @@ export const configSchemas = {
     schemaVersion: version, apiBaseUrl: httpUrl, cacheDirectory: nonblank,
     requestDelayMs: z.number().int().min(0), timeoutMs: positiveId,
     maxAttempts: positiveId.max(10), retryDelayMs: positiveId,
+    rateLimitDelayMs: positiveId,
+    maxConsecutiveFailures: positiveId,
   }),
   'demon-overrides': z.strictObject({
     schemaVersion: version, defaults: metadataPatch,
@@ -139,7 +147,13 @@ export async function readJson(path: string): Promise<unknown> {
 }
 export async function writeJson(path: string, value: unknown): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
+  const temporary = `${path}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600, flag: 'wx' });
+    await rename(temporary, path);
+  } finally {
+    await rm(temporary, { force: true });
+  }
 }
 export async function loadConfig(directory: string): Promise<Config> {
   const values = await Promise.all(configNames.map(async name => {

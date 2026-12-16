@@ -135,12 +135,34 @@ test('scoring and tie-breaking match Java endpoint and leaderboard conventions',
   assert.ok(javaCompareUuid('ffffffff-ffff-ffff-ffff-ffffffffffff', '00000000-0000-0000-0000-000000000001') < 0);
 });
 
+test('Newgrounds placeholders use the fetched song ID without inventing official song URLs', () => {
+  const context = fixture();
+  context.cache['101'] = { id: 101, name: 'Alpha', song: {
+    id: 945695, title: 'Track', artist: 'Artist', downloadUrl: '0', fromNewgrounds: true,
+  } };
+  const valid = buildPlan(context);
+  assert.deepEqual(valid.report.errors, []);
+  assert.equal(valid.demons.find(d => d.level_id === 101)?.music_url, 'https://www.newgrounds.com/audio/listen/945695');
+  context.cache['101'] = { id: 101, song: { id: 1, downloadUrl: '0', fromNewgrounds: false } };
+  assert.ok(buildPlan(context).report.errors.some(e => e.fields?.includes('musicUrl')));
+});
+
+test('thumbnail metadata defaults to disabled and enabled overrides require a valid URL', () => {
+  const context = fixture();
+  const initial = buildPlan(context);
+  assert.ok(initial.demons.every(d => d.override_thumbnail === null && d.override_thumbnail_enabled === false));
+  context.config['demon-overrides'].defaults.overrideThumbnailEnabled = true;
+  assert.ok(buildPlan(context).report.errors.some(e => e.fields?.includes('overrideThumbnail')));
+  context.config['demon-overrides'].defaults.overrideThumbnail = 'https://example.com/image.png';
+  assert.deepEqual(buildPlan(context).report.errors, []);
+});
+
 test('metadata fetch retries transient failures and rejects the wrong level ID', async () => {
   const context = fixture();
   context.config['metadata-policy'].retryDelayMs = 1;
   let attempts = 0;
-  const fetcher: typeof fetch = async () => ++attempts === 1 ? new Response('', { status: 503 }) : Response.json({ id: 101 });
-  assert.deepEqual(await fetchMetadata(101, context, fetcher), { id: 101 });
+  const fetcher: typeof fetch = async () => ++attempts === 1 ? new Response('', { status: 503 }) : Response.json({ id: 101, name: 'Alpha' });
+  assert.deepEqual(await fetchMetadata(101, context, fetcher), { id: 101, name: 'Alpha' });
   assert.equal(attempts, 2);
   await assert.rejects(fetchMetadata(101, context, async () => Response.json({ id: 999 })));
   attempts = 0;

@@ -1,0 +1,3078 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-16T23:12:17.087910+00:00",
+  "sourceSha256": "f860c990d30b40aa4d15ca4bf8cbbb4e5f0089924e0444f533a4155f37a729f7",
+  "scope": "Post-import staff review snapshot. The import completed and passed database and public API verification; original export and raw API caches remain unchanged.",
+  "summary": {
+    "includedLevels": 548,
+    "includedPlayers": 151,
+    "includedRecords": 1638,
+    "remainingBlockingEvidenceUrls": 0,
+    "levelsWithReviewableMetadataGaps": 42,
+    "includedLevelsWithReviewableMetadataGaps": 41,
+    "includedEmptyDescriptions": 16,
+    "includedNullMusicUrls": 28,
+    "retainedLevelsWithUnknownFirstVictor": 6,
+    "historicalAppendedLevels": 56,
+    "includedAppendedLevels": 55,
+    "excludedEvidenceRecords": 22,
+    "remainingFirstVictorBlockers": 0,
+    "recordsExcludedForFirstVictorReview": 93,
+    "newlyExcludedRecordsForFirstVictorReview": 72,
+    "distinctExcludedCompletions": 118,
+    "retainedLevelsWithoutRecords": 7
+  },
+  "decisions": {
+    "description": "Empty descriptions remain empty; these are accepted values, not import blockers",
+    "music": "Unknown music IDs/URLs are null; official song ID 0 is valid",
+    "unrated": "isDemon=false is accepted and does not require correction or exclusion",
+    "horrorcore": "Exclude the level and its record; keep its original data here for later staff review",
+    "unknownVictors": "Keep Doradura, Ragnarok, Reanimate, Acu, The Ultimate Phase, and Wasureta; exclude their 93 records pending first-victor review, in addition to the earlier evidence exclusions",
+    "positions": "493 unique AREDL matches are ordered by the fetched AREDL ranking. The other 56 were appended in their relative original export order, with generated numeric positions. No relative difficulty was guessed. HorrorCore exclusion leaves 55 of these appended levels included.",
+    "invalidEvidence": "Exclude all 22 missing/invalid evidence records; preserve their original evidence values and first-victor flags for staff review"
+  },
+  "metadataGaps": [
+    {
+      "levelKey": "poocubed",
+      "levelId": 85133223,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "poocubed",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "minusdry",
+      "levelId": 89414220,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "MINUSdry",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "tartarus",
+      "levelId": 59075347,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Tartarus",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "bpata mpaka",
+      "levelId": 109947627,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "BPATA MPAKA",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "hard machine",
+      "levelId": 72744364,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Hard Machine",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "citra",
+      "levelId": 80966089,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "CITRA",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "calamity",
+      "levelId": 64766514,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Calamity",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "necromancer",
+      "levelId": 53443974,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Necromancer",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "quantum theory",
+      "levelId": 78232736,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Quantum Theory",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "delta interface",
+      "levelId": 45094581,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Delta Interface",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "stereo extremeness",
+      "levelId": 85383554,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Stereo Extremeness",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "quantum processing",
+      "levelId": 38235367,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Quantum Processing",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "dusker processing",
+      "levelId": 91509581,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Dusker Processing",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "silentium gradas",
+      "levelId": 45626173,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Silentium Gradas",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "game over",
+      "levelId": 43357575,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "Game Over",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "a bizarre phantasm",
+      "levelId": 16023141,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "A Bizarre Phantasm",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "conical depression",
+      "levelId": 17711004,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Conical Depression",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "eternal",
+      "levelId": 86996130,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "ETERNAL",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "ch1ll puddy",
+      "levelId": 93971978,
+      "included": true,
+      "fields": [
+        "description",
+        "musicUrl"
+      ],
+      "levelTitle": "Ch1ll Puddy",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "laranja azul rosa",
+      "levelId": 92287510,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "laranja azul rosa",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "to the stars ii",
+      "levelId": 66807123,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "To The Stars II",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "necropolix",
+      "levelId": 36449129,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "NecropoliX",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "quadratic function",
+      "levelId": 105290756,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Quadratic Function",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "plus ultra",
+      "levelId": 60512120,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "PLUS ULTRA",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "red world rebirth",
+      "levelId": 20077821,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Red World Rebirth",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "elite z rebirth",
+      "levelId": 26157409,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Elite Z Rebirth",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "polish alphabet",
+      "levelId": 48765988,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Polish Alphabet",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "cicada3302",
+      "levelId": 96036893,
+      "included": true,
+      "fields": [
+        "description",
+        "musicUrl"
+      ],
+      "levelTitle": "CICADA3302",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "pointiercrate",
+      "levelId": 123066284,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "POINTIERCRATE",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "violetwall",
+      "levelId": 127661518,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "violetwall",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "brimtanic paradise",
+      "levelId": 59535791,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "Brimtanic Paradise",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "snowdrift",
+      "levelId": 88017017,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "Snowdrift",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "eclipse",
+      "levelId": 123344470,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "eclipse",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "dragonlocked",
+      "levelId": 72211008,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Dragonlocked",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "troll level",
+      "levelId": 76196489,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "troll level",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "red world",
+      "levelId": 2374518,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "Red World",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "soft machine",
+      "levelId": 129956714,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "soft machine",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "catharisis",
+      "levelId": 49197336,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "Catharsis",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "le4che",
+      "levelId": 94629166,
+      "included": true,
+      "fields": [
+        "musicUrl"
+      ],
+      "levelTitle": "le4che",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "the mines",
+      "levelId": 61235483,
+      "included": true,
+      "fields": [
+        "description"
+      ],
+      "levelTitle": "The Mines",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    },
+    {
+      "levelKey": "horrorcore",
+      "levelId": 92788367,
+      "included": false,
+      "fields": [
+        "musicName",
+        "musicCreatorName",
+        "musicId",
+        "musicUrl"
+      ],
+      "levelTitle": "HorrorCore",
+      "reviewStatus": "Excluded level; staff review before any restoration"
+    },
+    {
+      "levelKey": "aec kozlodui",
+      "levelId": 80586356,
+      "included": true,
+      "fields": [
+        "description",
+        "musicUrl"
+      ],
+      "levelTitle": "AEC Kozlodui",
+      "reviewStatus": "Optional staff follow-up; accepted empty/null values"
+    }
+  ],
+  "officialSongZero": [
+    {
+      "levelKey": "stereo extremeness",
+      "levelId": 85383554,
+      "musicId": 0,
+      "status": "Supported by backend V19; not missing metadata"
+    },
+    {
+      "levelKey": "conical depression",
+      "levelId": 17711004,
+      "musicId": 0,
+      "status": "Supported by backend V19; not missing metadata"
+    }
+  ],
+  "unknownFirstVictors": [
+    {
+      "levelKey": "doradura",
+      "levelId": 77114615,
+      "levelTitle": "doradura",
+      "status": "Level retained; all its historical records excluded pending staff confirmation of the first victor",
+      "records": [
+        {
+          "playerKey": "CawMon",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/AiPzplEwee8"
+        },
+        {
+          "playerKey": "Don",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 9,
+          "evidenceUrl": "https://medal.tv/games/geometry-dash/clips/mXGfUTuIqfKE3iiSt?invite=cr-MSxnaXcsNTY5Nzg3ODc&v=170"
+        },
+        {
+          "playerKey": "Eleon",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 3,
+          "evidenceUrl": "https://www.youtube.com/watch?v=GOidAYpnqfo"
+        },
+        {
+          "playerKey": "MeowRa",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 7,
+          "evidenceUrl": "https://youtu.be/e9TwpcgM25A?is=bwmUxHn5xWY3Snv7"
+        },
+        {
+          "playerKey": "SEX MASHINA",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/hnnHVNdEFEQ?si=-dnpkLrjxJ8ScDKo"
+        },
+        {
+          "playerKey": "Tyulekov",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 10,
+          "evidenceUrl": "https://www.youtube.com/watch?v=kSSSzx325jk"
+        },
+        {
+          "playerKey": "Xyrrix",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 8,
+          "evidenceUrl": "https://www.youtube.com/watch?v=palgaMspPm8"
+        },
+        {
+          "playerKey": "boklukGMD",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 6,
+          "evidenceUrl": "https://youtu.be/tgz861b6a6w?is=4_fNrXFVffEjjXdd"
+        },
+        {
+          "playerKey": "codla",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 5,
+          "evidenceUrl": "https://www.youtube.com/watch?v=0xX_y4uO7_4"
+        },
+        {
+          "playerKey": "evelyn",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/pZzl1_LRX6I"
+        },
+        {
+          "playerKey": "gst0",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 4,
+          "evidenceUrl": "https://www.youtube.com/watch?v=1bKJz8KwkiA"
+        }
+      ]
+    },
+    {
+      "levelKey": "ragnarok",
+      "levelId": 55624478,
+      "levelTitle": "Ragnarok",
+      "status": "Level retained; all its historical records excluded pending staff confirmation of the first victor",
+      "records": [
+        {
+          "playerKey": "Martin",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/pNrojQvbZCA?si=LjGofZxejb0Va-fT"
+        },
+        {
+          "playerKey": "gdStraightfly",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/1E06CPUaqS4"
+        },
+        {
+          "playerKey": "iceblivionx",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://www.youtube.com/watch?v=oP_585QTTZw"
+        },
+        {
+          "playerKey": "koki",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 4,
+          "evidenceUrl": "https://www.youtube.com/watch?v=X0qmJNJpl1g"
+        },
+        {
+          "playerKey": "oGameplay",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://www.youtube.com/watch?v=mls1DLzTwGE"
+        }
+      ]
+    },
+    {
+      "levelKey": "reanimate",
+      "levelId": 80335620,
+      "levelTitle": "Reanimate",
+      "status": "Level retained; all its historical records excluded pending staff confirmation of the first victor",
+      "records": [
+        {
+          "playerKey": "4eath3r",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 4,
+          "evidenceUrl": "https://youtu.be/6MFsnV6BdZE"
+        },
+        {
+          "playerKey": "CaPsY",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 2,
+          "evidenceUrl": "https://www.youtube.com/watch?v=0BCPuIzYRwY"
+        },
+        {
+          "playerKey": "clnfr",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 1,
+          "evidenceUrl": "https://youtu.be/QDec-iHa4IE?si=8uEQrGZiNk0aDt94"
+        },
+        {
+          "playerKey": "evernouu",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 3,
+          "evidenceUrl": "https://youtu.be/tlN1TkzMoU8"
+        },
+        {
+          "playerKey": "sStefanBG",
+          "firstVictorFlag": false,
+          "legacyRecordNumber": 28,
+          "evidenceUrl": "https://www.youtube.com/watch?v=G-wsnaES7ZA"
+        }
+      ]
+    },
+    {
+      "levelKey": "acu",
+      "levelId": 61079355,
+      "levelTitle": "Acu",
+      "status": "Level retained; all remaining records excluded at administrator request pending staff review",
+      "excludedMarkedFirstVictor": {
+        "playerKey": "rozengerj",
+        "levelKey": "acu",
+        "originalFirstVictorFlag": true
+      },
+      "previouslyExcludedEvidenceRecords": [
+        {
+          "playerKey": "GDvladi",
+          "levelKey": "acu"
+        },
+        {
+          "playerKey": "Martin",
+          "levelKey": "acu"
+        },
+        {
+          "playerKey": "rozengerj",
+          "levelKey": "acu"
+        }
+      ],
+      "records": [
+        {
+          "playerKey": "iceblivionx",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/L9htIJhLtCw?si=dGxU0StqMJQOIDUN",
+          "originalUserEvidence": "https://youtu.be/L9htIJhLtCw?si=dGxU0StqMJQOIDUN",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "iceblivionx",
+              "name": "iceblivionx",
+              "recordNum": 1,
+              "video": "https://youtu.be/L9htIJhLtCw?si=dGxU0StqMJQOIDUN"
+            }
+          ]
+        },
+        {
+          "playerKey": "zInslanex",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/9zYlHtOGTpo?si=8JpD-2L5Q84ptWYo",
+          "originalUserEvidence": "https://youtu.be/9zYlHtOGTpo?si=8JpD-2L5Q84ptWYo",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "zinslanex",
+              "name": "zInslanex",
+              "recordNum": 2,
+              "video": "https://youtu.be/9zYlHtOGTpo?si=8JpD-2L5Q84ptWYo"
+            }
+          ]
+        },
+        {
+          "playerKey": "soletki",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/mqHve8QaZ3E?si=jt9oHCeyz5eSvoUB",
+          "originalUserEvidence": "https://youtu.be/mqHve8QaZ3E?si=jt9oHCeyz5eSvoUB",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "soletki",
+              "name": "soletki",
+              "recordNum": 3,
+              "video": "https://youtu.be/mqHve8QaZ3E?si=jt9oHCeyz5eSvoUB"
+            }
+          ]
+        },
+        {
+          "playerKey": "Lloyd Pro",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/kUNbgONtX7k?si=gzTONv7O8DBGwsQD",
+          "originalUserEvidence": "https://youtu.be/kUNbgONtX7k?si=gzTONv7O8DBGwsQD",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "lloyd pro",
+              "name": "Lloyd Pro",
+              "recordNum": 4,
+              "video": "https://youtu.be/kUNbgONtX7k?si=gzTONv7O8DBGwsQD"
+            }
+          ]
+        },
+        {
+          "playerKey": "Kir1lkata",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/zdAv7SsS8LA?si=aKnHljrXbj3zsedI",
+          "originalUserEvidence": "https://youtu.be/zdAv7SsS8LA?si=aKnHljrXbj3zsedI",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "kir1lkata",
+              "name": "Kir1lkata",
+              "recordNum": 5,
+              "video": "https://youtu.be/zdAv7SsS8LA?si=aKnHljrXbj3zsedI"
+            }
+          ]
+        },
+        {
+          "playerKey": "LSiper",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/rWxTDiiSoQg?si=zws625qheaIeNg-u",
+          "originalUserEvidence": "https://youtu.be/rWxTDiiSoQg?si=zws625qheaIeNg-u",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "lsiper",
+              "name": "LSiper",
+              "recordNum": 7,
+              "video": "https://youtu.be/rWxTDiiSoQg?si=zws625qheaIeNg-u"
+            }
+          ]
+        },
+        {
+          "playerKey": "oGameplay",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/AOh6pPuPYWA?si=xB-7gJ3zN_dStwXE",
+          "originalUserEvidence": "https://youtu.be/AOh6pPuPYWA?si=xB-7gJ3zN_dStwXE",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ogameplay",
+              "name": "oGameplay",
+              "recordNum": 8,
+              "video": "https://youtu.be/AOh6pPuPYWA?si=xB-7gJ3zN_dStwXE"
+            }
+          ]
+        },
+        {
+          "playerKey": "Rapatinski",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/I2wvu1UQos0?si=DCqpxTvVWGCsgg-U",
+          "originalUserEvidence": "https://youtu.be/I2wvu1UQos0?si=DCqpxTvVWGCsgg-U",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "rapatinski",
+              "name": "Rapatinski",
+              "recordNum": 9,
+              "video": "https://youtu.be/I2wvu1UQos0?si=DCqpxTvVWGCsgg-U"
+            }
+          ]
+        },
+        {
+          "playerKey": "evernouu",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/6njMRxHt_aE?si=ZE6mlgPN8i4lV0LD",
+          "originalUserEvidence": "https://youtu.be/6njMRxHt_aE?si=ZE6mlgPN8i4lV0LD",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "evernouu",
+              "name": "evernouu",
+              "recordNum": 10,
+              "video": "https://youtu.be/6njMRxHt_aE?si=ZE6mlgPN8i4lV0LD"
+            }
+          ]
+        },
+        {
+          "playerKey": "CawMon",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/MQMxqD5Hwqg?si=W0MsAcjhFCZQC4ad",
+          "originalUserEvidence": "https://youtu.be/MQMxqD5Hwqg?si=W0MsAcjhFCZQC4ad",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "cawmon",
+              "name": "CawMon",
+              "recordNum": 11,
+              "video": "https://youtu.be/MQMxqD5Hwqg?si=W0MsAcjhFCZQC4ad"
+            }
+          ]
+        },
+        {
+          "playerKey": "KokoXD7",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/sv8LnAOo3ok?si=hVbyYxpCGL8JZ6Z9",
+          "originalUserEvidence": "https://youtu.be/sv8LnAOo3ok?si=hVbyYxpCGL8JZ6Z9",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "kokoxd7",
+              "name": "KokoXD7",
+              "recordNum": 12,
+              "video": "https://youtu.be/sv8LnAOo3ok?si=hVbyYxpCGL8JZ6Z9"
+            }
+          ]
+        },
+        {
+          "playerKey": "MandyBesniq",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/BI8Jao6arxE?si=q-pzDm3AH1ryzOX4",
+          "originalUserEvidence": "https://youtu.be/BI8Jao6arxE?si=q-pzDm3AH1ryzOX4",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "mandybesniq",
+              "name": "MandyBesniq",
+              "recordNum": 13,
+              "video": "https://youtu.be/BI8Jao6arxE?si=q-pzDm3AH1ryzOX4"
+            }
+          ]
+        },
+        {
+          "playerKey": "SlowCartridge",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/7wJtcJ4TMyo?si=KWslbH4BkK5VW6QZ",
+          "originalUserEvidence": "https://youtu.be/7wJtcJ4TMyo?si=KWslbH4BkK5VW6QZ",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "slowcartridge",
+              "name": "SlowCartridge",
+              "recordNum": 14,
+              "video": "https://youtu.be/7wJtcJ4TMyo?si=KWslbH4BkK5VW6QZ"
+            }
+          ]
+        },
+        {
+          "playerKey": "ZAR0",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/Fn9K2KISjRc?si=Dx-qSWn56hlcSJgm",
+          "originalUserEvidence": "https://youtu.be/Fn9K2KISjRc?si=Dx-qSWn56hlcSJgm",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "zar0",
+              "name": "ZAR0",
+              "recordNum": 16,
+              "video": "https://youtu.be/Fn9K2KISjRc?si=Dx-qSWn56hlcSJgm"
+            }
+          ]
+        },
+        {
+          "playerKey": "codla",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/hUEMIUBzJEo?si=gOokIxzbQ3NG4GD8",
+          "originalUserEvidence": "https://youtu.be/hUEMIUBzJEo?si=gOokIxzbQ3NG4GD8",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "codla",
+              "name": "codla",
+              "recordNum": 17,
+              "video": "https://youtu.be/hUEMIUBzJEo?si=gOokIxzbQ3NG4GD8"
+            }
+          ]
+        },
+        {
+          "playerKey": "SotakKotak",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/nJ1zyZQj0ws?si=77X0qsP62bTZ3lOI",
+          "originalUserEvidence": "https://youtu.be/nJ1zyZQj0ws?si=77X0qsP62bTZ3lOI",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "sotakkotak",
+              "name": "SotakKotak",
+              "recordNum": 18,
+              "video": "https://youtu.be/nJ1zyZQj0ws?si=77X0qsP62bTZ3lOI"
+            }
+          ]
+        },
+        {
+          "playerKey": "thebrakerr",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/3GweNub73Yg?si=bp-NLRdKfy4X0R4_",
+          "originalUserEvidence": null,
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "thebrakerr",
+              "name": "thebrakerr",
+              "recordNum": 19,
+              "video": "https://youtu.be/3GweNub73Yg?si=bp-NLRdKfy4X0R4_"
+            }
+          ]
+        },
+        {
+          "playerKey": "Don",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://medal.tv/bg/games/geometry-dash/clips/iYc4PPYWDbdTduEF9?invite=cr-MSx1OUosNTY5Nzg3ODc",
+          "originalUserEvidence": "https://medal.tv/bg/games/geometry-dash/clips/iYc4PPYWDbdTduEF9?invite=cr-MSx1OUosNTY5Nzg3ODc",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "don",
+              "name": "Don",
+              "recordNum": 20,
+              "video": "https://medal.tv/bg/games/geometry-dash/clips/iYc4PPYWDbdTduEF9?invite=cr-MSx1OUosNTY5Nzg3ODc"
+            }
+          ]
+        },
+        {
+          "playerKey": "Preslav",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/fuzlaYxjbyg?si=51uBzCpFE44eLPz2",
+          "originalUserEvidence": "https://youtu.be/fuzlaYxjbyg?si=51uBzCpFE44eLPz2",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "preslav",
+              "name": "Preslav",
+              "recordNum": 21,
+              "video": "https://youtu.be/fuzlaYxjbyg?si=51uBzCpFE44eLPz2"
+            }
+          ]
+        },
+        {
+          "playerKey": "MeowRa",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/t8XaPdpxMIU?si=aaIsLhHXZw1cKMJP",
+          "originalUserEvidence": "https://youtu.be/t8XaPdpxMIU?si=aaIsLhHXZw1cKMJP",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "meowra",
+              "name": "MeowRa",
+              "recordNum": 22,
+              "video": "https://youtu.be/t8XaPdpxMIU?si=aaIsLhHXZw1cKMJP"
+            }
+          ]
+        },
+        {
+          "playerKey": "Borkata",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.tiktok.com/@borisguyidk/video/7506525204496141590",
+          "originalUserEvidence": "https://www.tiktok.com/@borisguyidk/video/7506525204496141590",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Borkata",
+              "name": "Borkata",
+              "recordNum": 23,
+              "video": "https://www.tiktok.com/@borisguyidk/video/7506525204496141590"
+            }
+          ]
+        },
+        {
+          "playerKey": "SEX MASHINA",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/9XqhrxHPJRc?si=oS09obVYqjMLMgZk",
+          "originalUserEvidence": "https://youtu.be/9XqhrxHPJRc?si=oS09obVYqjMLMgZk",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "sex mashina",
+              "name": "SEX MASHINA",
+              "recordNum": 24,
+              "video": "https://youtu.be/9XqhrxHPJRc?si=oS09obVYqjMLMgZk"
+            }
+          ]
+        },
+        {
+          "playerKey": "sStefanBG",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=3GweNub73Yg",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=3GweNub73Yg",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "sstefanbg",
+              "name": "sStefanBG",
+              "recordNum": 25,
+              "video": "https://www.youtube.com/watch?v=3GweNub73Yg"
+            }
+          ]
+        },
+        {
+          "playerKey": "ekleraaa",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/cHco_UIYS0Y?si=8ZHd9G04mOFHFnEd",
+          "originalUserEvidence": "https://youtu.be/cHco_UIYS0Y?si=8ZHd9G04mOFHFnEd",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ekleraaa",
+              "name": "ekleraaa",
+              "recordNum": 26,
+              "video": "https://youtu.be/cHco_UIYS0Y?si=8ZHd9G04mOFHFnEd"
+            }
+          ]
+        },
+        {
+          "playerKey": "Xyrrix",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/9JYNfmBm8eI?si=kHSWX7_uh2yLDYdV",
+          "originalUserEvidence": "https://youtu.be/9JYNfmBm8eI?si=kHSWX7_uh2yLDYdV",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "xyrrix",
+              "name": "Xyrrix",
+              "recordNum": 27,
+              "video": "https://youtu.be/9JYNfmBm8eI?si=kHSWX7_uh2yLDYdV"
+            }
+          ]
+        },
+        {
+          "playerKey": "AleksTendjerata",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/HYXKDhf1DfE?si=GR6ATuz9NZMD6COo",
+          "originalUserEvidence": "https://youtu.be/HYXKDhf1DfE?si=GR6ATuz9NZMD6COo",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "alekstendjerata",
+              "name": "AleksTendjerata",
+              "recordNum": 28,
+              "video": "https://youtu.be/HYXKDhf1DfE?si=GR6ATuz9NZMD6COo"
+            }
+          ]
+        },
+        {
+          "playerKey": "simoto",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/piAiFXZePCg?si=lJfMYbCQTeMdbfrp",
+          "originalUserEvidence": "https://youtu.be/piAiFXZePCg?si=lJfMYbCQTeMdbfrp",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "simoto",
+              "name": "simoto",
+              "recordNum": 29,
+              "video": "https://youtu.be/piAiFXZePCg?si=lJfMYbCQTeMdbfrp"
+            }
+          ]
+        },
+        {
+          "playerKey": "ГИЛБЪРТ ТЕМЕНУЖКОВА",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=0fnO_MqNLUU",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=0fnO_MqNLUU",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ГИЛБЪРТ ТЕМЕНУЖКОВА",
+              "name": "ГИЛБЪРТ ТЕМЕНУЖКОВА",
+              "recordNum": 30,
+              "video": "https://www.youtube.com/watch?v=0fnO_MqNLUU"
+            }
+          ]
+        },
+        {
+          "playerKey": "gniki106",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=wnXvhyBeKjM",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=wnXvhyBeKjM",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "gniki106",
+              "name": "gniki106",
+              "recordNum": 31,
+              "video": "https://www.youtube.com/watch?v=wnXvhyBeKjM"
+            }
+          ]
+        },
+        {
+          "playerKey": "yanshmek",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=fchtiuwbHjk",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=fchtiuwbHjk",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "yanshmek",
+              "name": "yanshmek",
+              "recordNum": 32,
+              "video": "https://www.youtube.com/watch?v=fchtiuwbHjk"
+            }
+          ]
+        },
+        {
+          "playerKey": "gst0",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=drwI7gVJ3bA",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=drwI7gVJ3bA",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "gst0",
+              "name": "gst0",
+              "recordNum": 33,
+              "video": "https://www.youtube.com/watch?v=drwI7gVJ3bA"
+            }
+          ]
+        },
+        {
+          "playerKey": "CaPsY",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=JYnwvIU3CqY",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=JYnwvIU3CqY",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "capsy",
+              "name": "CaPsY",
+              "recordNum": 34,
+              "video": "https://www.youtube.com/watch?v=JYnwvIU3CqY"
+            }
+          ]
+        },
+        {
+          "playerKey": "Void",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=TT9XnoRRdJo",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=TT9XnoRRdJo",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "void",
+              "name": "Void",
+              "recordNum": 35,
+              "video": "https://www.youtube.com/watch?v=TT9XnoRRdJo"
+            }
+          ]
+        },
+        {
+          "playerKey": "evelyn",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=Kg8TpD3cGLM",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=Kg8TpD3cGLM",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "evelyn",
+              "name": "evelyn",
+              "recordNum": 36,
+              "video": "https://www.youtube.com/watch?v=Kg8TpD3cGLM"
+            }
+          ]
+        },
+        {
+          "playerKey": "Terri",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=HUoGsYNZHMI",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=HUoGsYNZHMI",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "terri",
+              "name": "Terri",
+              "recordNum": 37,
+              "video": "https://www.youtube.com/watch?v=HUoGsYNZHMI"
+            }
+          ]
+        },
+        {
+          "playerKey": "Tyulekov",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/1LPLGhW1ve0?si=YxmcKVwPDZA1J6OK",
+          "originalUserEvidence": "https://youtu.be/1LPLGhW1ve0?si=YxmcKVwPDZA1J6OK",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "tyulekov",
+              "name": "Tyulekov",
+              "recordNum": 38,
+              "video": "https://youtu.be/1LPLGhW1ve0?si=YxmcKVwPDZA1J6OK"
+            }
+          ]
+        },
+        {
+          "playerKey": "boklukGMD",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=oNTDoxAHoAE",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=oNTDoxAHoAE",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "boklukgmd",
+              "name": "boklukGMD",
+              "recordNum": 39,
+              "video": "https://www.youtube.com/watch?v=oNTDoxAHoAE"
+            }
+          ]
+        },
+        {
+          "playerKey": "Sonpa69",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/D4enVLc4Qss?si=pwxqt41GIkp3ZkBl",
+          "originalUserEvidence": "https://youtu.be/D4enVLc4Qss?si=pwxqt41GIkp3ZkBl",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "sonpa69",
+              "name": "Sonpa69",
+              "recordNum": 40,
+              "video": "https://youtu.be/D4enVLc4Qss?si=pwxqt41GIkp3ZkBl"
+            }
+          ]
+        },
+        {
+          "playerKey": "roken4obg",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/XM-Nv_lDkXs?si=lzb2TvyAvY_XwWYO",
+          "originalUserEvidence": "https://youtu.be/XM-Nv_lDkXs?si=lzb2TvyAvY_XwWYO",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "roken4obg",
+              "name": "roken4obg",
+              "recordNum": 41,
+              "video": "https://youtu.be/XM-Nv_lDkXs?si=lzb2TvyAvY_XwWYO"
+            }
+          ]
+        },
+        {
+          "playerKey": "nikolov",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/GSgem1SDMK4?si=Ux6oMjkoWRFNpMz6",
+          "originalUserEvidence": "https://youtu.be/GSgem1SDMK4?si=Ux6oMjkoWRFNpMz6",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "nikolov",
+              "name": "nikolov",
+              "recordNum": 42,
+              "video": "https://youtu.be/GSgem1SDMK4?si=Ux6oMjkoWRFNpMz6"
+            }
+          ]
+        },
+        {
+          "playerKey": "stefchoigracha",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/8cA9X0x-aMg?si=5sX1dQLzvCbg7yEA",
+          "originalUserEvidence": "https://youtu.be/8cA9X0x-aMg?si=5sX1dQLzvCbg7yEA",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "stefchoigracha",
+              "name": "stefchoigracha",
+              "recordNum": 43,
+              "video": "https://youtu.be/8cA9X0x-aMg?si=5sX1dQLzvCbg7yEA"
+            }
+          ]
+        },
+        {
+          "playerKey": "Real_Mockingbird",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=9inZASqfdhw",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=9inZASqfdhw",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Real_Mockingbird",
+              "name": "Real_Mockingbird",
+              "recordNum": 44,
+              "video": "https://www.youtube.com/watch?v=9inZASqfdhw"
+            }
+          ]
+        },
+        {
+          "playerKey": "shasatow",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=uoSXPLQDf6w",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=uoSXPLQDf6w",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "shasatow",
+              "name": "shasatow",
+              "recordNum": 45,
+              "video": "https://www.youtube.com/watch?v=uoSXPLQDf6w"
+            }
+          ]
+        },
+        {
+          "playerKey": "macrodmx",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=OCsLpYfP0YE",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=OCsLpYfP0YE",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "macrodmx",
+              "name": "macrodmx",
+              "recordNum": 46,
+              "video": "https://www.youtube.com/watch?v=OCsLpYfP0YE"
+            }
+          ]
+        },
+        {
+          "playerKey": "nikcho2",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=yoOJdmmvsi0",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=yoOJdmmvsi0",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "nikcho2",
+              "name": "nikcho2",
+              "recordNum": 47,
+              "video": "https://www.youtube.com/watch?v=yoOJdmmvsi0"
+            }
+          ]
+        },
+        {
+          "playerKey": "Ted",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=OW8fNDhxHrw",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=OW8fNDhxHrw",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ted",
+              "name": "Ted",
+              "recordNum": 48,
+              "video": "https://www.youtube.com/watch?v=OW8fNDhxHrw"
+            }
+          ]
+        },
+        {
+          "playerKey": "Емил Парогенератора",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=8fqxaXMffUs",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=8fqxaXMffUs",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Емил Парогенератора",
+              "name": "Емил Парогенератора",
+              "recordNum": 49,
+              "video": "https://www.youtube.com/watch?v=8fqxaXMffUs"
+            }
+          ]
+        },
+        {
+          "playerKey": "easymod1",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/L2UTiv1rCXY?si=otlNSLM_YeyHnPOX",
+          "originalUserEvidence": "https://youtu.be/L2UTiv1rCXY?si=otlNSLM_YeyHnPOX",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "easymod1",
+              "name": "easymod1",
+              "recordNum": 50,
+              "video": "https://youtu.be/L2UTiv1rCXY?si=otlNSLM_YeyHnPOX"
+            }
+          ]
+        },
+        {
+          "playerKey": "le fih",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://medal.tv/games/imported-clips/clips/n9YDAgesES6YElv8C?invite=cr-MSxkZDgsMzc1MzY2ODQ0",
+          "originalUserEvidence": "https://medal.tv/games/imported-clips/clips/n9YDAgesES6YElv8C?invite=cr-MSxkZDgsMzc1MzY2ODQ0",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "le fih",
+              "name": "le fih",
+              "recordNum": 51,
+              "video": "https://medal.tv/games/imported-clips/clips/n9YDAgesES6YElv8C?invite=cr-MSxkZDgsMzc1MzY2ODQ0"
+            }
+          ]
+        },
+        {
+          "playerKey": "Ivan",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=98ITVbcPPSc",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=98ITVbcPPSc",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ivan",
+              "name": "Ivan",
+              "recordNum": 52,
+              "video": "https://www.youtube.com/watch?v=98ITVbcPPSc"
+            }
+          ]
+        },
+        {
+          "playerKey": "beshot",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/VkzcCE0rGoA?si=gRLB1vHRDhx3KaW9",
+          "originalUserEvidence": "https://youtu.be/VkzcCE0rGoA?si=gRLB1vHRDhx3KaW9",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "beshot",
+              "name": "beshot",
+              "recordNum": 53,
+              "video": "https://youtu.be/VkzcCE0rGoA?si=gRLB1vHRDhx3KaW9"
+            }
+          ]
+        },
+        {
+          "playerKey": "Wotera197",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=xmWPv2-elfk",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=xmWPv2-elfk",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "wotera197",
+              "name": "Wotera197",
+              "recordNum": 54,
+              "video": "https://www.youtube.com/watch?v=xmWPv2-elfk"
+            }
+          ]
+        },
+        {
+          "playerKey": "TwixieGMD",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://vm.tiktok.com/ZN8LFQ8Qw/",
+          "originalUserEvidence": "https://vm.tiktok.com/ZN8LFQ8Qw/",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "twixiegmd",
+              "name": "TwixieGMD",
+              "recordNum": 55,
+              "video": "https://vm.tiktok.com/ZN8LFQ8Qw/"
+            }
+          ]
+        },
+        {
+          "playerKey": "kalma2127",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=mqxLMxKl-2E",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=mqxLMxKl-2E",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "kalma2127",
+              "name": "kalma2127",
+              "recordNum": 56,
+              "video": "https://www.youtube.com/watch?v=mqxLMxKl-2E"
+            }
+          ]
+        },
+        {
+          "playerKey": "Momchouu",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=o7gTKmeZDS4",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=o7gTKmeZDS4",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "momchouu",
+              "name": "Momchouu",
+              "recordNum": 57,
+              "video": "https://www.youtube.com/watch?v=o7gTKmeZDS4"
+            }
+          ]
+        },
+        {
+          "playerKey": "Dinbob",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=Piyu_Kr1hx8",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=Piyu_Kr1hx8",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "dinbob",
+              "name": "Dinbob",
+              "recordNum": 58,
+              "video": "https://www.youtube.com/watch?v=Piyu_Kr1hx8"
+            }
+          ]
+        },
+        {
+          "playerKey": "toniabv69",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=53d6gALgW_w",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=53d6gALgW_w",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "toniabv69",
+              "name": "toniabv69",
+              "recordNum": 59,
+              "video": "https://www.youtube.com/watch?v=53d6gALgW_w"
+            }
+          ]
+        },
+        {
+          "playerKey": "FIGMATA",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/xTek5n_w5bE",
+          "originalUserEvidence": "https://youtu.be/xTek5n_w5bE",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "FIGMATA",
+              "name": "FIGMATA",
+              "recordNum": 60,
+              "video": "https://youtu.be/xTek5n_w5bE"
+            }
+          ]
+        },
+        {
+          "playerKey": "KolenceGMD",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/jQNKpjRWJno?si=lrzdkXkNf5AvULt1",
+          "originalUserEvidence": "https://youtu.be/jQNKpjRWJno?si=lrzdkXkNf5AvULt1",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "kolencegmd",
+              "name": "KolenceGMD",
+              "recordNum": 61,
+              "video": "https://youtu.be/jQNKpjRWJno?si=lrzdkXkNf5AvULt1"
+            }
+          ]
+        },
+        {
+          "playerKey": "Bobi",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=j2i6a4Cyr2E",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=j2i6a4Cyr2E",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Bobi",
+              "name": "Bobi",
+              "recordNum": 62,
+              "video": "https://www.youtube.com/watch?v=j2i6a4Cyr2E"
+            }
+          ]
+        },
+        {
+          "playerKey": "Gossips",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://medal.tv/games/geometry-dash/clips/nVm6JvXerMBkeNioX?invite=cr-MSxXcGIsMTA0Nzc4NzM2OQ",
+          "originalUserEvidence": "https://medal.tv/games/geometry-dash/clips/nVm6JvXerMBkeNioX?invite=cr-MSxXcGIsMTA0Nzc4NzM2OQ",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Gossips",
+              "name": "Gossips",
+              "recordNum": 63,
+              "video": "https://medal.tv/games/geometry-dash/clips/nVm6JvXerMBkeNioX?invite=cr-MSxXcGIsMTA0Nzc4NzM2OQ"
+            }
+          ]
+        },
+        {
+          "playerKey": "KaloyanGD",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://vm.tiktok.com/ZN8u9KKB2/",
+          "originalUserEvidence": "https://vm.tiktok.com/ZN8u9KKB2/",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "KaloyanGD",
+              "name": "KaloyanGD",
+              "recordNum": 64,
+              "video": "https://vm.tiktok.com/ZN8u9KKB2/"
+            }
+          ]
+        },
+        {
+          "playerKey": "Geshev",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=ajpaSw6k68Q",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=ajpaSw6k68Q",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Geshev",
+              "name": "Geshev",
+              "recordNum": 65,
+              "video": "https://www.youtube.com/watch?v=ajpaSw6k68Q"
+            }
+          ]
+        },
+        {
+          "playerKey": "NRubikk",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/fSJ00WTt-iA",
+          "originalUserEvidence": "https://youtu.be/fSJ00WTt-iA",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "NRubikk",
+              "name": "NRubikk",
+              "recordNum": 66,
+              "video": "https://youtu.be/fSJ00WTt-iA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "levelKey": "the ultimate phase",
+      "levelId": 7174110,
+      "levelTitle": "The Ultimate Phase",
+      "status": "Level retained; all remaining records excluded at administrator request pending staff review",
+      "excludedMarkedFirstVictor": {
+        "playerKey": "rozengerj",
+        "levelKey": "the ultimate phase",
+        "originalFirstVictorFlag": true
+      },
+      "previouslyExcludedEvidenceRecords": [
+        {
+          "playerKey": "rozengerj",
+          "levelKey": "the ultimate phase"
+        }
+      ],
+      "records": [
+        {
+          "playerKey": "Lloyd Pro",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/Z-o2rqtF1kw?si=uwZfiyxHuB8UPswP",
+          "originalUserEvidence": "https://youtu.be/Z-o2rqtF1kw?si=uwZfiyxHuB8UPswP",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "lloyd pro",
+              "name": "Lloyd Pro",
+              "recordNum": 1,
+              "video": "https://youtu.be/Z-o2rqtF1kw?si=uwZfiyxHuB8UPswP"
+            }
+          ]
+        },
+        {
+          "playerKey": "evernouu",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/xYtxUIEuDXo?si=70ZhSUCYKGyyo0mU",
+          "originalUserEvidence": "https://youtu.be/xYtxUIEuDXo?si=70ZhSUCYKGyyo0mU",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "evernouu",
+              "name": "evernouu",
+              "recordNum": 1,
+              "video": "https://youtu.be/xYtxUIEuDXo?si=70ZhSUCYKGyyo0mU"
+            }
+          ]
+        },
+        {
+          "playerKey": "oGameplay",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/VrdzrMC2oUs?si=iG3FQxqfq64pO0i7",
+          "originalUserEvidence": "https://youtu.be/VrdzrMC2oUs?si=iG3FQxqfq64pO0i7",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "ogameplay",
+              "name": "oGameplay",
+              "recordNum": 1,
+              "video": "https://youtu.be/VrdzrMC2oUs?si=iG3FQxqfq64pO0i7"
+            }
+          ]
+        },
+        {
+          "playerKey": "Wotera197",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=Ic-sTsUugF0",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=Ic-sTsUugF0",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "wotera197",
+              "name": "Wotera197",
+              "recordNum": 4,
+              "video": "https://www.youtube.com/watch?v=Ic-sTsUugF0"
+            }
+          ]
+        },
+        {
+          "playerKey": "Borkata",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=Em7cucqWXnI",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=Em7cucqWXnI",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Borkata",
+              "name": "Borkata",
+              "recordNum": 5,
+              "video": "https://www.youtube.com/watch?v=Em7cucqWXnI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "levelKey": "wasureta",
+      "levelId": 64658786,
+      "levelTitle": "Wasureta",
+      "status": "Level retained; all remaining records excluded at administrator request pending staff review",
+      "excludedMarkedFirstVictor": {
+        "playerKey": "ANeph",
+        "levelKey": "wasureta",
+        "originalFirstVictorFlag": true
+      },
+      "previouslyExcludedEvidenceRecords": [
+        {
+          "playerKey": "ANeph",
+          "levelKey": "wasureta"
+        }
+      ],
+      "records": [
+        {
+          "playerKey": "CawMon",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/H8eVQ7H5Ia4",
+          "originalUserEvidence": "https://youtu.be/H8eVQ7H5Ia4",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "cawmon",
+              "name": "CawMon",
+              "recordNum": 1,
+              "video": "https://youtu.be/H8eVQ7H5Ia4"
+            }
+          ]
+        },
+        {
+          "playerKey": "mirkonamore",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://youtu.be/7fMGfkCqQCg?si=2TfJJ1BJC5SkK8Wc",
+          "originalUserEvidence": "https://youtu.be/7fMGfkCqQCg?si=2TfJJ1BJC5SkK8Wc",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "mirkonamore",
+              "name": "mirkonamore",
+              "recordNum": 2,
+              "video": "https://youtu.be/7fMGfkCqQCg?si=2TfJJ1BJC5SkK8Wc"
+            }
+          ]
+        },
+        {
+          "playerKey": "Real_Mockingbird",
+          "firstVictorFlag": false,
+          "evidenceUrl": "https://www.youtube.com/watch?v=_5FxIy5eEtk",
+          "originalUserEvidence": "https://www.youtube.com/watch?v=_5FxIy5eEtk",
+          "originalLevelRecords": [
+            {
+              "playerSourceKey": "Real_Mockingbird",
+              "name": "Real_Mockingbird",
+              "recordNum": 3,
+              "video": "https://www.youtube.com/watch?v=_5FxIy5eEtk"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "excludedLevels": [
+    {
+      "levelKey": "horrorcore",
+      "levelId": 92788367,
+      "levelTitle": "HorrorCore",
+      "reason": "Administrator requested removal of HorrorCore; preserve its missing song metadata and original record for staff review",
+      "records": [
+        {
+          "playerKey": "MeowRa",
+          "firstVictorFlag": true,
+          "legacyRecordNumber": 0,
+          "evidenceUrl": "https://www.youtube.com/watch?v=2QgsZyd5oUk"
+        }
+      ]
+    }
+  ],
+  "difficultyPositions": [
+    {
+      "levelKey": "deimos",
+      "seedPosition": 494,
+      "originalBgdlPosition": 1,
+      "levelId": 93091893,
+      "levelTitle": "Deimos",
+      "currentIncludedPosition": 494,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "psychopath",
+      "seedPosition": 495,
+      "originalBgdlPosition": 16,
+      "levelId": 103925676,
+      "levelTitle": "PSYCHOPATH",
+      "currentIncludedPosition": 495,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "shimmer",
+      "seedPosition": 496,
+      "originalBgdlPosition": 47,
+      "levelId": 94156085,
+      "levelTitle": "shimmer",
+      "currentIncludedPosition": 496,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "diamond blade",
+      "seedPosition": 497,
+      "originalBgdlPosition": 63,
+      "levelId": 56069688,
+      "levelTitle": "DIAMOND BLADE",
+      "currentIncludedPosition": 497,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "memento",
+      "seedPosition": 498,
+      "originalBgdlPosition": 70,
+      "levelId": 95442481,
+      "levelTitle": "Memento",
+      "currentIncludedPosition": 498,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "wigglecore",
+      "seedPosition": 499,
+      "originalBgdlPosition": 71,
+      "levelId": 109920327,
+      "levelTitle": "wigglecore",
+      "currentIncludedPosition": 499,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "final destination",
+      "seedPosition": 500,
+      "originalBgdlPosition": 106,
+      "levelId": 64175406,
+      "levelTitle": "Final Destination",
+      "currentIncludedPosition": 500,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "kakol never clear",
+      "seedPosition": 501,
+      "originalBgdlPosition": 108,
+      "levelId": 130791458,
+      "levelTitle": "kakol never clear",
+      "currentIncludedPosition": 501,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "falling",
+      "seedPosition": 502,
+      "originalBgdlPosition": 109,
+      "levelId": 126084216,
+      "levelTitle": "FALLING",
+      "currentIncludedPosition": 502,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "sink",
+      "seedPosition": 503,
+      "originalBgdlPosition": 110,
+      "levelId": 77255632,
+      "levelTitle": "Sink",
+      "currentIncludedPosition": 503,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "erebus",
+      "seedPosition": 504,
+      "originalBgdlPosition": 112,
+      "levelId": 31462941,
+      "levelTitle": "Erebus",
+      "currentIncludedPosition": 504,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "area 23",
+      "seedPosition": 505,
+      "originalBgdlPosition": 127,
+      "levelId": 88679317,
+      "levelTitle": "AREA 23",
+      "currentIncludedPosition": 505,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "based gang",
+      "seedPosition": 506,
+      "originalBgdlPosition": 151,
+      "levelId": 71692057,
+      "levelTitle": "Based Gang",
+      "currentIncludedPosition": 506,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "soft machine",
+      "seedPosition": 507,
+      "originalBgdlPosition": 158,
+      "levelId": 129956714,
+      "levelTitle": "soft machine",
+      "currentIncludedPosition": 507,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "ruber cash 23",
+      "seedPosition": 508,
+      "originalBgdlPosition": 172,
+      "levelId": 78007735,
+      "levelTitle": "ruber cash 23",
+      "currentIncludedPosition": 508,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "sailor of worlds",
+      "seedPosition": 509,
+      "originalBgdlPosition": 177,
+      "levelId": 153450386,
+      "levelTitle": "Sailor of Worlds",
+      "currentIncludedPosition": 509,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "bodacious circles",
+      "seedPosition": 510,
+      "originalBgdlPosition": 190,
+      "levelId": 93915308,
+      "levelTitle": "Bodacious Circles",
+      "currentIncludedPosition": 510,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "sound wave destroyer",
+      "seedPosition": 511,
+      "originalBgdlPosition": 191,
+      "levelId": 44001872,
+      "levelTitle": "Sound wave destroyer",
+      "currentIncludedPosition": 511,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "vertigo",
+      "seedPosition": 512,
+      "originalBgdlPosition": 220,
+      "levelId": 43214204,
+      "levelTitle": "Vertigo",
+      "currentIncludedPosition": 512,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "biohazard",
+      "seedPosition": 513,
+      "originalBgdlPosition": 222,
+      "levelId": 61997741,
+      "levelTitle": "Biohazard",
+      "currentIncludedPosition": 513,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "aura",
+      "seedPosition": 514,
+      "originalBgdlPosition": 230,
+      "levelId": 73988608,
+      "levelTitle": "Aura",
+      "currentIncludedPosition": 514,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "love",
+      "seedPosition": 515,
+      "originalBgdlPosition": 231,
+      "levelId": 84805572,
+      "levelTitle": "LOVE",
+      "currentIncludedPosition": 515,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "fatal",
+      "seedPosition": 516,
+      "originalBgdlPosition": 233,
+      "levelId": 146142075,
+      "levelTitle": "FATAL",
+      "currentIncludedPosition": 516,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "showdown",
+      "seedPosition": 517,
+      "originalBgdlPosition": 235,
+      "levelId": 93799148,
+      "levelTitle": "Showdown",
+      "currentIncludedPosition": 517,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "incipient ii",
+      "seedPosition": 518,
+      "originalBgdlPosition": 239,
+      "levelId": 68873407,
+      "levelTitle": "Incipient II",
+      "currentIncludedPosition": 518,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "catharisis",
+      "seedPosition": 519,
+      "originalBgdlPosition": 240,
+      "levelId": 49197336,
+      "levelTitle": "Catharsis",
+      "currentIncludedPosition": 519,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "ecstasy",
+      "seedPosition": 520,
+      "originalBgdlPosition": 249,
+      "levelId": 78277793,
+      "levelTitle": "ECSTASY",
+      "currentIncludedPosition": 520,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "meltdonw",
+      "seedPosition": 521,
+      "originalBgdlPosition": 251,
+      "levelId": 115292722,
+      "levelTitle": "MELTDONW",
+      "currentIncludedPosition": 521,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "seraphim",
+      "seedPosition": 522,
+      "originalBgdlPosition": 258,
+      "levelId": 96311843,
+      "levelTitle": "SERAPHIM",
+      "currentIncludedPosition": 522,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "elevate this",
+      "seedPosition": 523,
+      "originalBgdlPosition": 259,
+      "levelId": 133291279,
+      "levelTitle": "Elevate This",
+      "currentIncludedPosition": 523,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "retribution",
+      "seedPosition": 524,
+      "originalBgdlPosition": 268,
+      "levelId": 73985326,
+      "levelTitle": "Retribution",
+      "currentIncludedPosition": 524,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "quaoar",
+      "seedPosition": 525,
+      "originalBgdlPosition": 294,
+      "levelId": 80177488,
+      "levelTitle": "Quaoar",
+      "currentIncludedPosition": 525,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "sl80",
+      "seedPosition": 526,
+      "originalBgdlPosition": 303,
+      "levelId": 82348741,
+      "levelTitle": "SL8O",
+      "currentIncludedPosition": 526,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "le4che",
+      "seedPosition": 527,
+      "originalBgdlPosition": 323,
+      "levelId": 94629166,
+      "levelTitle": "le4che",
+      "currentIncludedPosition": 527,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "el dorado rebirth",
+      "seedPosition": 528,
+      "originalBgdlPosition": 325,
+      "levelId": 48206486,
+      "levelTitle": "El Dorado Rebirth",
+      "currentIncludedPosition": 528,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "dismay",
+      "seedPosition": 529,
+      "originalBgdlPosition": 348,
+      "levelId": 64680297,
+      "levelTitle": "Dismay ",
+      "currentIncludedPosition": 529,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "the mines",
+      "seedPosition": 530,
+      "originalBgdlPosition": 360,
+      "levelId": 61235483,
+      "levelTitle": "The Mines",
+      "currentIncludedPosition": 530,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "four",
+      "seedPosition": 531,
+      "originalBgdlPosition": 377,
+      "levelId": 139763131,
+      "levelTitle": "Four",
+      "currentIncludedPosition": 531,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "horrorcore",
+      "seedPosition": 532,
+      "originalBgdlPosition": 402,
+      "levelId": 92788367,
+      "levelTitle": "HorrorCore",
+      "currentIncludedPosition": null,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "aether",
+      "seedPosition": 533,
+      "originalBgdlPosition": 411,
+      "levelId": 77570274,
+      "levelTitle": "aether",
+      "currentIncludedPosition": 532,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "mosi mosi",
+      "seedPosition": 534,
+      "originalBgdlPosition": 412,
+      "levelId": 145210597,
+      "levelTitle": "mosi mosi",
+      "currentIncludedPosition": 533,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "no surprises",
+      "seedPosition": 535,
+      "originalBgdlPosition": 424,
+      "levelId": 94837260,
+      "levelTitle": "No Surprises",
+      "currentIncludedPosition": 534,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "phantasmagoria",
+      "seedPosition": 536,
+      "originalBgdlPosition": 427,
+      "levelId": 76670086,
+      "levelTitle": "phantasmagoria",
+      "currentIncludedPosition": 535,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "robtop travel",
+      "seedPosition": 537,
+      "originalBgdlPosition": 443,
+      "levelId": 46658394,
+      "levelTitle": "RobTop Travel",
+      "currentIncludedPosition": 536,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "anyonecanfindlove",
+      "seedPosition": 538,
+      "originalBgdlPosition": 457,
+      "levelId": 125381828,
+      "levelTitle": "ANYONECANFINDLOVE",
+      "currentIncludedPosition": 537,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "eclipse (teamsunofficial)",
+      "seedPosition": 539,
+      "originalBgdlPosition": 463,
+      "levelId": 146527653,
+      "levelTitle": "Eclipse (TeamSunOfficial)",
+      "currentIncludedPosition": 538,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "femboy fantasy",
+      "seedPosition": 540,
+      "originalBgdlPosition": 470,
+      "levelId": 71798659,
+      "levelTitle": "Femboy Fantasy",
+      "currentIncludedPosition": 539,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "long john silver",
+      "seedPosition": 541,
+      "originalBgdlPosition": 483,
+      "levelId": 57805121,
+      "levelTitle": "Long John Silver",
+      "currentIncludedPosition": 540,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "simpson freedom",
+      "seedPosition": 542,
+      "originalBgdlPosition": 497,
+      "levelId": 69916842,
+      "levelTitle": "Simpson Freedom",
+      "currentIncludedPosition": 541,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "azurite",
+      "seedPosition": 543,
+      "originalBgdlPosition": 514,
+      "levelId": 62214792,
+      "levelTitle": "Azurite",
+      "currentIncludedPosition": 542,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "robot n ball tortury",
+      "seedPosition": 544,
+      "originalBgdlPosition": 515,
+      "levelId": 66913776,
+      "levelTitle": "Robot n ball tortury",
+      "currentIncludedPosition": 543,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "aec kozlodui",
+      "seedPosition": 545,
+      "originalBgdlPosition": 523,
+      "levelId": 80586356,
+      "levelTitle": "AEC Kozlodui",
+      "currentIncludedPosition": 544,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "bxy",
+      "seedPosition": 546,
+      "originalBgdlPosition": 524,
+      "levelId": 152210972,
+      "levelTitle": "Bxy",
+      "currentIncludedPosition": 545,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "forsaken xenon",
+      "seedPosition": 547,
+      "originalBgdlPosition": 525,
+      "levelId": 77134453,
+      "levelTitle": "Forsaken Xenon",
+      "currentIncludedPosition": 546,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "the dark triad",
+      "seedPosition": 548,
+      "originalBgdlPosition": 538,
+      "levelId": 151226305,
+      "levelTitle": "The Dark Triad",
+      "currentIncludedPosition": 547,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    },
+    {
+      "levelKey": "espresso",
+      "seedPosition": 549,
+      "originalBgdlPosition": 548,
+      "levelId": 114059832,
+      "levelTitle": "Espresso",
+      "currentIncludedPosition": 548,
+      "origin": "Relative order from original BGDL export; numeric position generated after AREDL-matched levels"
+    }
+  ],
+  "acceptedUnratedLevels": [
+    {
+      "levelKey": "diamond blade",
+      "levelId": 56069688,
+      "levelTitle": "DIAMOND BLADE",
+      "included": true
+    },
+    {
+      "levelKey": "memento",
+      "levelId": 95442481,
+      "levelTitle": "Memento",
+      "included": true
+    },
+    {
+      "levelKey": "wigglecore",
+      "levelId": 109920327,
+      "levelTitle": "wigglecore",
+      "included": true
+    },
+    {
+      "levelKey": "final destination",
+      "levelId": 64175406,
+      "levelTitle": "Final Destination",
+      "included": true
+    },
+    {
+      "levelKey": "kakol never clear",
+      "levelId": 130791458,
+      "levelTitle": "kakol never clear",
+      "included": true
+    },
+    {
+      "levelKey": "falling",
+      "levelId": 126084216,
+      "levelTitle": "FALLING",
+      "included": true
+    },
+    {
+      "levelKey": "area 23",
+      "levelId": 88679317,
+      "levelTitle": "AREA 23",
+      "included": true
+    },
+    {
+      "levelKey": "soft machine",
+      "levelId": 129956714,
+      "levelTitle": "soft machine",
+      "included": true
+    },
+    {
+      "levelKey": "sailor of worlds",
+      "levelId": 153450386,
+      "levelTitle": "Sailor of Worlds",
+      "included": true
+    },
+    {
+      "levelKey": "bodacious circles",
+      "levelId": 93915308,
+      "levelTitle": "Bodacious Circles",
+      "included": true
+    },
+    {
+      "levelKey": "sound wave destroyer",
+      "levelId": 44001872,
+      "levelTitle": "Sound wave destroyer",
+      "included": true
+    },
+    {
+      "levelKey": "love",
+      "levelId": 84805572,
+      "levelTitle": "LOVE",
+      "included": true
+    },
+    {
+      "levelKey": "fatal",
+      "levelId": 146142075,
+      "levelTitle": "FATAL",
+      "included": true
+    },
+    {
+      "levelKey": "incipient ii",
+      "levelId": 68873407,
+      "levelTitle": "Incipient II",
+      "included": true
+    },
+    {
+      "levelKey": "catharisis",
+      "levelId": 49197336,
+      "levelTitle": "Catharsis",
+      "included": true
+    },
+    {
+      "levelKey": "meltdonw",
+      "levelId": 115292722,
+      "levelTitle": "MELTDONW",
+      "included": true
+    },
+    {
+      "levelKey": "seraphim",
+      "levelId": 96311843,
+      "levelTitle": "SERAPHIM",
+      "included": true
+    },
+    {
+      "levelKey": "elevate this",
+      "levelId": 133291279,
+      "levelTitle": "Elevate This",
+      "included": true
+    },
+    {
+      "levelKey": "retribution",
+      "levelId": 73985326,
+      "levelTitle": "Retribution",
+      "included": true
+    },
+    {
+      "levelKey": "le4che",
+      "levelId": 94629166,
+      "levelTitle": "le4che",
+      "included": true
+    },
+    {
+      "levelKey": "el dorado rebirth",
+      "levelId": 48206486,
+      "levelTitle": "El Dorado Rebirth",
+      "included": true
+    },
+    {
+      "levelKey": "the mines",
+      "levelId": 61235483,
+      "levelTitle": "The Mines",
+      "included": true
+    },
+    {
+      "levelKey": "horrorcore",
+      "levelId": 92788367,
+      "levelTitle": "HorrorCore",
+      "included": false
+    },
+    {
+      "levelKey": "mosi mosi",
+      "levelId": 145210597,
+      "levelTitle": "mosi mosi",
+      "included": true
+    },
+    {
+      "levelKey": "no surprises",
+      "levelId": 94837260,
+      "levelTitle": "No Surprises",
+      "included": true
+    },
+    {
+      "levelKey": "robtop travel",
+      "levelId": 46658394,
+      "levelTitle": "RobTop Travel",
+      "included": true
+    },
+    {
+      "levelKey": "anyonecanfindlove",
+      "levelId": 125381828,
+      "levelTitle": "ANYONECANFINDLOVE",
+      "included": true
+    },
+    {
+      "levelKey": "eclipse (teamsunofficial)",
+      "levelId": 146527653,
+      "levelTitle": "Eclipse (TeamSunOfficial)",
+      "included": true
+    },
+    {
+      "levelKey": "femboy fantasy",
+      "levelId": 71798659,
+      "levelTitle": "Femboy Fantasy",
+      "included": true
+    },
+    {
+      "levelKey": "long john silver",
+      "levelId": 57805121,
+      "levelTitle": "Long John Silver",
+      "included": true
+    },
+    {
+      "levelKey": "simpson freedom",
+      "levelId": 69916842,
+      "levelTitle": "Simpson Freedom",
+      "included": true
+    },
+    {
+      "levelKey": "robot n ball tortury",
+      "levelId": 66913776,
+      "levelTitle": "Robot n ball tortury",
+      "included": true
+    },
+    {
+      "levelKey": "aec kozlodui",
+      "levelId": 80586356,
+      "levelTitle": "AEC Kozlodui",
+      "included": true
+    },
+    {
+      "levelKey": "bxy",
+      "levelId": 152210972,
+      "levelTitle": "Bxy",
+      "included": true
+    },
+    {
+      "levelKey": "forsaken xenon",
+      "levelId": 77134453,
+      "levelTitle": "Forsaken Xenon",
+      "included": true
+    },
+    {
+      "levelKey": "the dark triad",
+      "levelId": 151226305,
+      "levelTitle": "The Dark Triad",
+      "included": true
+    },
+    {
+      "levelKey": "espresso",
+      "levelId": 114059832,
+      "levelTitle": "Espresso",
+      "included": true
+    }
+  ],
+  "remainingEvidenceIssues": [],
+  "restorationInstructions": "The initial import is complete. These files are a staff audit and do not update live data. Recover valid evidence and resolve first-victor ordering before a separately reviewed restoration. The initial seeder is not a patch tool for the populated database; do not rerun it to apply review decisions. HorrorCore and the White Album records remain intentionally excluded unless staff explicitly approves a later correction.",
+  "excludedEvidenceRecords": [
+    {
+      "playerKey": "GDvladi",
+      "levelKey": "acu",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 61079355,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "GDvladi",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "gdvladi",
+          "name": "GDvladi",
+          "recordNum": 15,
+          "video": "GDvladi"
+        }
+      ]
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "acu",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 61079355,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "1",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 6,
+          "video": "1"
+        }
+      ]
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "acu",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 61079355,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": true,
+      "originalUserEvidence": "penis",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "rozengerj",
+          "name": "rozengerj",
+          "recordNum": 0,
+          "video": "penis"
+        }
+      ]
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "artificial ascent",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 27122654,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "ne go e kachil grrr",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 1,
+          "video": "ne go e kachil grrr"
+        }
+      ]
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "azurite",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 62214792,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "soletki",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "soletki",
+          "name": "soletki",
+          "recordNum": 28,
+          "video": "soletki"
+        }
+      ]
+    },
+    {
+      "playerKey": "stefandp",
+      "levelKey": "azurite",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 62214792,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "ima video ama e unlisted i me murzi da go pitam",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "stefandp",
+          "name": "stefandp",
+          "recordNum": 1,
+          "video": "ima video ama e unlisted i me murzi da go pitam"
+        }
+      ]
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "blade of justice",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 35448603,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "nqq video grr",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 1,
+          "video": "nqq video grr"
+        }
+      ]
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "bloodbath",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 10565740,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "imam video",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 9,
+          "video": "imam video"
+        }
+      ]
+    },
+    {
+      "playerKey": "evelyn",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "evelyn",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "evelyn",
+          "name": "evelyn",
+          "recordNum": 2,
+          "video": "evelyn"
+        }
+      ]
+    },
+    {
+      "playerKey": "LSiper",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "da",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "lsiper",
+          "name": "LSiper",
+          "recordNum": 9,
+          "video": "da"
+        }
+      ]
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "pak nqq video gei",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 10,
+          "video": "pak nqq video gei"
+        }
+      ]
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "minal go e na stream sus sando mai idk",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "rozengerj",
+          "name": "rozengerj",
+          "recordNum": 15,
+          "video": "minal go e na stream sus sando mai idk"
+        }
+      ]
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "cataclysm",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "soletki",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "soletki",
+          "name": "soletki",
+          "recordNum": 28,
+          "video": "soletki"
+        }
+      ]
+    },
+    {
+      "playerKey": "gdStraightfly",
+      "levelKey": "devil vortex",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 32969607,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": true,
+      "originalUserEvidence": "",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "gdstraightfly",
+          "name": "gdStraightfly",
+          "recordNum": 0,
+          "video": ""
+        }
+      ]
+    },
+    {
+      "playerKey": "gst0",
+      "levelKey": "fish fish godmode",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 89807521,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "gst0",
+          "name": "gst0",
+          "recordNum": 4,
+          "video": ""
+        }
+      ]
+    },
+    {
+      "playerKey": "zInslanex",
+      "levelKey": "forbidden isle",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 63775846,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "pishka",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "zinslanex",
+          "name": "zInslanex",
+          "recordNum": 4,
+          "video": "pishka"
+        }
+      ]
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "glide",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 55184818,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "vidqh mu tvato na stream s klikove tei che vaji :D",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 3,
+          "video": "vidqh mu tvato na stream s klikove tei che vaji :D"
+        }
+      ]
+    },
+    {
+      "playerKey": "GDvladi",
+      "levelKey": "misty mountains",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 60708767,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "da",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "gdvladi",
+          "name": "GDvladi",
+          "recordNum": 1,
+          "video": "da"
+        }
+      ]
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "showdown",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 93799148,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "1",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "soletki",
+          "name": "soletki",
+          "recordNum": 1,
+          "video": "1"
+        }
+      ]
+    },
+    {
+      "playerKey": "clnfr",
+      "levelKey": "shukufuku",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 93916671,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "clnfr",
+          "name": "clnfr",
+          "recordNum": 1,
+          "video": ""
+        }
+      ]
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "the ultimate phase",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 7174110,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": true,
+      "originalUserEvidence": "1",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "rozengerj",
+          "name": "rozengerj",
+          "recordNum": 0,
+          "video": "1"
+        }
+      ]
+    },
+    {
+      "playerKey": "ANeph",
+      "levelKey": "wasureta",
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 64658786,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": true,
+      "originalUserEvidence": "sex",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "aneph",
+          "name": "ANeph",
+          "recordNum": 0,
+          "video": "sex"
+        }
+      ]
+    }
+  ],
+  "firstVictorBlockers": [],
+  "resolvedFirstVictorBlockers": [
+    {
+      "levelKey": "acu",
+      "levelId": 61079355,
+      "levelTitle": "Acu",
+      "remainingIncludedRecords": 0,
+      "excludedMarkedFirstVictor": {
+        "playerKey": "rozengerj",
+        "levelKey": "acu",
+        "originalFirstVictorFlag": true
+      },
+      "status": "Resolved for import by excluding the remaining records while retaining the level",
+      "actionNeeded": "Optional staff follow-up: recover valid first-victor evidence before restoring the historical records",
+      "excludedRemainingRecords": 64
+    },
+    {
+      "levelKey": "the ultimate phase",
+      "levelId": 7174110,
+      "levelTitle": "The Ultimate Phase",
+      "remainingIncludedRecords": 0,
+      "excludedMarkedFirstVictor": {
+        "playerKey": "rozengerj",
+        "levelKey": "the ultimate phase",
+        "originalFirstVictorFlag": true
+      },
+      "status": "Resolved for import by excluding the remaining records while retaining the level",
+      "actionNeeded": "Optional staff follow-up: recover valid first-victor evidence before restoring the historical records",
+      "excludedRemainingRecords": 5
+    },
+    {
+      "levelKey": "wasureta",
+      "levelId": 64658786,
+      "levelTitle": "Wasureta",
+      "remainingIncludedRecords": 0,
+      "excludedMarkedFirstVictor": {
+        "playerKey": "ANeph",
+        "levelKey": "wasureta",
+        "originalFirstVictorFlag": true
+      },
+      "status": "Resolved for import by excluding the remaining records while retaining the level",
+      "actionNeeded": "Optional staff follow-up: recover valid first-victor evidence before restoring the historical records",
+      "excludedRemainingRecords": 3
+    }
+  ],
+  "intentionalRecordRemovals": [
+    {
+      "playerKey": "ekleraaa",
+      "levelKey": "white album",
+      "firstVictorFlag": false,
+      "evidenceUrl": "https://youtu.be/KbHQKuHcK8k",
+      "reason": "Explicit administrator removal; White Album has no level entry or mapped GD ID in the source export"
+    },
+    {
+      "playerKey": "rekt",
+      "levelKey": "white album",
+      "firstVictorFlag": true,
+      "evidenceUrl": "https://www.youtube.com/watch?v=B18Q-1Mjs80",
+      "reason": "Explicit administrator removal; White Album has no level entry or mapped GD ID in the source export"
+    }
+  ],
+  "importStatus": {
+    "completed": true,
+    "verificationPassed": true,
+    "verifiedAt": "2026-12-16T22:52:43.340Z",
+    "counts": {
+      "levels": 548,
+      "players": 151,
+      "records": 1638
+    },
+    "note": "Execution receipts, original runtime configs, metadata caches and database backups remain local and ignored by Git."
+  },
+  "levelsWithoutRecords": [
+    {
+      "levelKey": "ragnarok",
+      "levelId": 55624478,
+      "levelTitle": "Ragnarok",
+      "excludedCompletions": 5,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "wasureta",
+      "levelId": 64658786,
+      "levelTitle": "Wasureta",
+      "excludedCompletions": 4,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "devil vortex",
+      "levelId": 32969607,
+      "levelTitle": "Devil Vortex",
+      "excludedCompletions": 1,
+      "reason": "The only original record, gdStraightfly, was excluded for missing evidence"
+    },
+    {
+      "levelKey": "the ultimate phase",
+      "levelId": 7174110,
+      "levelTitle": "The Ultimate Phase",
+      "excludedCompletions": 6,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "doradura",
+      "levelId": 77114615,
+      "levelTitle": "doradura",
+      "excludedCompletions": 11,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "reanimate",
+      "levelId": 80335620,
+      "levelTitle": "Reanimate",
+      "excludedCompletions": 5,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "acu",
+      "levelId": 61079355,
+      "levelTitle": "Acu",
+      "excludedCompletions": 67,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    }
+  ],
+  "acceptedMetadataGaps": {
+    "unknownLevelPasswords": 548,
+    "unknownExactDurationLabels": 548,
+    "note": "Accepted optional gaps, not import defects. Do not invent passwords or measured durations."
+  },
+  "optionalProfileReview": {
+    "missingRegions": [
+      {
+        "id": "875743ba-4e5a-571d-95d5-276e8ca73b0c",
+        "name": "AleksTendjerata"
+      },
+      {
+        "id": "4bbaa194-20eb-5108-8f93-74ad850056e8",
+        "name": "Eleon"
+      },
+      {
+        "id": "42006708-d318-5099-a22e-8cb64837eb41",
+        "name": "Evernou"
+      },
+      {
+        "id": "52d8eb46-e90d-5aed-86f3-0a5e70d7550f",
+        "name": "KrischoBG"
+      },
+      {
+        "id": "435f89d4-c36f-5401-83a1-0cf2d6c6ed2a",
+        "name": "MartiRex"
+      },
+      {
+        "id": "07a3b674-83db-572a-8c22-2de38e355d80",
+        "name": "Pashkyl"
+      },
+      {
+        "id": "afcdb8a3-c0d6-58d0-b029-697adc32d1c4",
+        "name": "WaiDude"
+      },
+      {
+        "id": "f86e4e59-a425-54eb-8f1f-d3b915a8e54d",
+        "name": "bell"
+      },
+      {
+        "id": "0fdcb5d1-979a-56e5-98ca-d694f822af10",
+        "name": "codla"
+      },
+      {
+        "id": "eb95fe79-3363-5313-b7c7-b35189f3cd43",
+        "name": "emil parogeneratora"
+      },
+      {
+        "id": "67cb2766-4e43-594b-8fae-acdf66611394",
+        "name": "kostadil kostilkata"
+      },
+      {
+        "id": "e439db8b-af2f-5603-9a04-49c96057c006",
+        "name": "nexvynx"
+      },
+      {
+        "id": "44023215-2c2d-5d6d-ac40-27293e384753",
+        "name": "pashkyl"
+      },
+      {
+        "id": "332ef016-672c-52a3-a2f1-815c4cea942e",
+        "name": "thebrakerr"
+      }
+    ],
+    "sourceNameFallbacks": [
+      "thebrakerr"
+    ],
+    "note": "Optional profile enrichment only. Missing regions stay null; do not infer them."
+  },
+  "historicalOrderingReview": {
+    "tiedRecordNumberLevels": [
+      "acropolix",
+      "allegiance",
+      "artificial ascent",
+      "athanatos",
+      "azurite",
+      "black blizzard",
+      "bloodlust",
+      "catalyze",
+      "cobwebs",
+      "crimson planet",
+      "darkened",
+      "digital descent",
+      "distraught",
+      "fish fish godmode",
+      "infernal abyss",
+      "misfire",
+      "niwa",
+      "oblivion",
+      "rust",
+      "tech manifestation",
+      "the flawless",
+      "the yandere",
+      "torsion",
+      "zodiac"
+    ],
+    "inferredSoleFirstVictors": [
+      {
+        "playerKey": "evernouu",
+        "levelKey": "chopstep"
+      },
+      {
+        "playerKey": "mirkonamore",
+        "levelKey": "worse trip"
+      }
+    ],
+    "note": "Approved import ordering is synthetic, not recovered completion dates. Sole-record first victors were explicitly authorized. Review original evidence only if staff wants to reconstruct historical order."
+  }
+}

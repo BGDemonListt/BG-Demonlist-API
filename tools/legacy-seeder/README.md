@@ -12,6 +12,13 @@ rate-limit handling, and the checkpoint used by `npm run enrich`.
 
 ## Current preparation
 
+The initial import completed and passed full database and public API verification
+on December 17, 2026. See the [complete staff checklist](reports/STAFF_REVIEW.md)
+for every excluded record, optional metadata gap, and all seven imported levels
+with no records. Execution inputs and receipts remain local under the ignored
+`output/import-execution-20261217/` archive. The shared database config defaults
+to `maintenanceModeAcknowledged: false` again after the completed import.
+
 `config/level-ids.json` currently contains IDs for **all 549 original level keys**.
 The December 14 AREDL lookup found 493 unique name matches and left 56 unresolved;
 its [match report](reports/aredl-match-report.json) remains the historical audit

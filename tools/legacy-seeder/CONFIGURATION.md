@@ -1,7 +1,9 @@
 # What remains to configure
 
 This checklist describes the supplied export and configs as of December 17, 2026.
-It prepares an import; it does not authorize or execute one. Keep
+The initial import is complete and verified. See [STAFF_REVIEW.md](reports/STAFF_REVIEW.md)
+for the post-import staff checklist. This document describes the reusable tool's
+configuration; it does not authorize another import. Keep
 `database.json`'s `maintenanceModeAcknowledged` set to `false` during preparation.
 
 The Spring Boot compatibility changes, Flyway V16-V19, backend tests, and API docs

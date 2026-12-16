@@ -2,7 +2,7 @@
 
 ## Rollout and consumer changes
 
-Apply Flyway V12-V16 through normal application startup. Hibernate remains in
+Apply Flyway V12-V17 through normal application startup. Hibernate remains in
 `validate` mode. Existing migration files are unchanged. V12 removes the record
 notes non-null and non-blank constraints; V13 adds nullable demon metadata and
 read indexes; V14 creates badges, manual player awards, and community events.
@@ -10,6 +10,8 @@ V15 extends the existing player-region check constraint to accept `SOFIA_CITY`.
 V16 adds the internal `legacy_imported` record marker and the `legacy_seed_runs`
 audit table. Only marked legacy records may have null raw footage; non-null
 footage remains nonblank. The marker is absent from HTTP request/response models.
+V17 adds nullable `demons.override_thumbnail` and a non-null
+`override_thumbnail_enabled` flag defaulting to false for existing rows.
 Existing demons retain null metadata until an admin updates them.
 
 Two response changes require frontend updates:
@@ -96,6 +98,28 @@ or invented metadata backfill.
 The existing 323-point formula and raw-footage requirement for new submissions
 are unchanged. Legacy import timestamps are synthetic ordering values rather
 than recovered completion dates; imported private notes document this provenance.
+
+## Demon thumbnail fallback
+
+Admin demon creation and full PUT replacement accept `overrideThumbnail` (null
+or an absolute HTTP(S) URL of at most 2048 characters, without credentials) and
+`overrideThumbnailEnabled` (boolean, default false). Enabling requires a URL.
+Malformed URLs, empty strings, and enabled overrides without URLs return 400.
+Omitting both fields on full PUT clears the URL and disables the override, matching
+the replacement semantics of other optional demon metadata.
+
+`PATCH /api/v1/demons/{levelId}/thumbnail` requires ADMIN and accepts
+`{"enabled":true}` or `{"enabled":false}`. It returns the updated demon detail
+with status 200. Missing/null `enabled` returns 400, an unknown/deleted demon
+returns 404, and enabling without a configured URL returns 400. Disabling retains
+the stored URL; the toggle does not reorder demons or request a leaderboard rebuild.
+
+Demon details and summaries expose both fields, including summaries nested in
+player histories and events. The stored URL is returned even while disabled.
+Clients should attempt their normal YouTube thumbnail first and use the override
+on image-load failure only when `overrideThumbnailEnabled` is true and the URL is
+present. Use a placeholder if neither image loads and avoid recursive error
+fallbacks. The API does not fetch image URLs or detect browser image-load errors.
 
 ## Players, claims, and admin searches
 

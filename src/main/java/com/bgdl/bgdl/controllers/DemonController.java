@@ -3,6 +3,7 @@ package com.bgdl.bgdl.controllers;
 import com.bgdl.bgdl.enums.DemonSort;
 import com.bgdl.bgdl.enums.TagMatch;
 import com.bgdl.bgdl.models.request.DemonRequest;
+import com.bgdl.bgdl.models.request.ThumbnailOverrideToggleRequest;
 import com.bgdl.bgdl.models.response.DemonOptionResponse;
 import com.bgdl.bgdl.models.response.DemonRecordsResponse;
 import com.bgdl.bgdl.models.response.DemonResponse;
@@ -79,6 +80,14 @@ public class DemonController {
             @Valid @RequestBody DemonRequest demonRequest) {
         DemonResponse demon = demonService.update(levelId, demonRequest);
         return ResponseEntity.ok(demon);
+    }
+
+    @PatchMapping("/{levelId}/thumbnail")
+    @PreAuthorize("hasRole('ADMIN')")
+    @RateLimiter(name = "general_api_rate_limiter")
+    public ResponseEntity<DemonResponse> toggleThumbnail(
+            @PathVariable long levelId, @Valid @RequestBody ThumbnailOverrideToggleRequest request) {
+        return ResponseEntity.ok(demonService.setThumbnailOverrideEnabled(levelId, request.enabled()));
     }
 
     @DeleteMapping("/{id}")

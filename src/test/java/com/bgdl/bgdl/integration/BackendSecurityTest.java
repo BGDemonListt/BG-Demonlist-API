@@ -171,11 +171,43 @@ class BackendSecurityTest {
 
     static Stream<MockHttpServletRequestBuilder> adminWrites() {
         return Stream.of(request(HttpMethod.POST, "/api/v1/badges").content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
+                request(HttpMethod.PATCH, "/api/v1/demons/123/thumbnail").content("{\"enabled\":true}"),
                 request(HttpMethod.PUT, "/api/v1/badges/" + ID).content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
                 request(HttpMethod.DELETE, "/api/v1/badges/" + ID),
                 request(HttpMethod.PUT, "/api/v1/badges/" + ID + "/players/" + ID),
                 request(HttpMethod.DELETE, "/api/v1/badges/" + ID + "/players/" + ID),
                 request(HttpMethod.DELETE, "/api/v1/events/" + ID));
+    }
+
+    @Test
+    void anonymousCannotToggleThumbnailOverride() throws Exception {
+        mvc.perform(request(HttpMethod.PATCH, "/api/v1/demons/123/thumbnail")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":true}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(demonService);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminCanToggleThumbnailAndMissingToggleValueIsRejected() throws Exception {
+        mvc.perform(request(HttpMethod.PATCH, "/api/v1/demons/123/thumbnail")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":true}"))
+                .andExpect(status().isOk());
+        verify(demonService).setThumbnailOverrideEnabled(123L, true);
+        mvc.perform(request(HttpMethod.PATCH, "/api/v1/demons/123/thumbnail")
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void malformedThumbnailUrlsAndEnablingWithoutUrlFailBeforePersistence() throws Exception {
+        for (String body : new String[]{"{\"overrideThumbnail\":\"javascript:alert(1)\"}",
+                "{\"overrideThumbnailEnabled\":true}"}) {
+            mvc.perform(post("/api/v1/demons").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(demonService);
     }
 
     @Test

@@ -9,6 +9,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -47,8 +48,8 @@ public class Demon extends BaseEntity {
     @Column(columnDefinition = "text")
     private String description;
 
-    @NotNull
-    @NotBlank(message = "Паролата на нивото е задължителна")
+    @Size(max = 255)
+    @Pattern(regexp = "(?s).*[^\\p{javaWhitespace}].*", message = "Level password must be null or nonblank")
     private String levelPassword;
 
     @Column(name = "youtube_url")

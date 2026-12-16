@@ -24,7 +24,7 @@ test('PostgreSQL import, constraints, idempotency, derived verification, and rol
     for (const file of files) await client.query(await readFile(resolve(migrations, file), 'utf8'));
     // The SQL is applied above; Java integration tests separately exercise actual Flyway validation.
     await client.query('CREATE TABLE flyway_schema_history (version VARCHAR(50), success BOOLEAN)');
-    await client.query("INSERT INTO flyway_schema_history VALUES ('16', TRUE), ('17', TRUE), ('18', TRUE)");
+    await client.query("INSERT INTO flyway_schema_history VALUES ('16', TRUE), ('17', TRUE), ('18', TRUE), ('19', TRUE)");
     const context = fixture();
     context.config.database.database = database;
     context.config.database.host = url.hostname;
@@ -64,6 +64,30 @@ test('PostgreSQL import, constraints, idempotency, derived verification, and rol
         await applyInTransaction(client, nullable, nullablePlan);
         await verifyRows(client, nullablePlan, true);
         assert.equal((await client.query('SELECT COUNT(*)::int AS count FROM demons WHERE level_password IS NULL')).rows[0].count, 2);
+      } finally { await client.query('ROLLBACK'); }
+    });
+
+    await t.test('V19 preserves empty descriptions, null music fields, and official song zero', async () => {
+      const nullable = fixture();
+      nullable.config.database.database = database;
+      nullable.config['demon-overrides'].defaults.description = '';
+      nullable.config['demon-overrides'].defaults.musicId = null;
+      nullable.config['demon-overrides'].defaults.musicUrl = null;
+      nullable.config['demon-overrides'].levels.alpha = { metadata: { musicId: 0 } };
+      const nullablePlan = buildPlan(nullable);
+      assert.deepEqual(nullablePlan.report.errors, []);
+      await client.query('BEGIN');
+      try {
+        await applyInTransaction(client, nullable, nullablePlan);
+        await verifyRows(client, nullablePlan, true);
+        const rows = await client.query('SELECT level_id::int, description, music_id::int, music_url FROM demons ORDER BY level_id');
+        assert.deepEqual(rows.rows, [
+          { level_id: 101, description: '', music_id: 0, music_url: null },
+          { level_id: 102, description: '', music_id: null, music_url: null },
+        ]);
+        await client.query('SAVEPOINT negative_song');
+        await assert.rejects(client.query('UPDATE demons SET music_id = -1'), /demons_music_id_check/);
+        await client.query('ROLLBACK TO SAVEPOINT negative_song');
       } finally { await client.query('ROLLBACK'); }
     });
 

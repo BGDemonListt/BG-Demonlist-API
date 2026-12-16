@@ -2136,7 +2136,8 @@
     },
     "horrorcore": {
       "position": 532,
-      "metadata": {}
+      "metadata": {},
+      "excludeReason": "Administrator requested removal of HorrorCore; preserve its missing song metadata and original record for staff review"
     },
     "aether": {
       "position": 533,

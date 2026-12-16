@@ -5,13 +5,15 @@ migration. Keep `database.json`'s maintenance acknowledgement false.
 
 1. Apply the Java changes first. They are pushed to `main` and include Flyway V17
    for optional thumbnail URLs and the admin toggle, plus V18 for optional level
-   passwords. The seeder branch includes those backend changes. Metadata reads use
+   passwords, and V19 for empty descriptions, null music IDs/URLs, and official
+   song ID 0. The seeder branch includes those backend changes. Metadata reads use
    the already running server; they do not deploy, restart, or migrate the
    application database.
 2. The current committed `level-ids.json` supplies IDs for all 549 levels. Preserve
    original source keys. The earlier AREDL report's 56 unresolved matches are a
-   historical snapshot; those levels still need a review of their appended
-   difficulty positions. Any future null mappings are reported and not queried.
+   historical snapshot. Their appended order follows the original export's
+   relative order, with generated numeric positions; the administrator accepted
+   that ordering. Any future null mappings are reported and not queried.
 3. Use `metadata-policy.json` to select `http://localhost:8080/gd/api`. The current
    settings space requests by two seconds, limit each request to 15 seconds, and
    make at most three attempts. Credentials and alternate client-IP headers are
@@ -39,12 +41,15 @@ migration. Keep `database.json`'s maintenance acknowledgement false.
    response was collected; it does not mean every database-required field exists.
    Metadata validation errors include structured field names for follow-up.
    `output/metadata-audit.json` summarizes collected/missing responses, required
-   fields, source/API name differences, and levels not reported as classic demons.
+   fields, optional metadata gaps (including excluded levels), source/API name
+   differences, and unrated levels. `isDemon: false` is accepted, not a blocker.
 9. Fill only the still-missing truthful values in `demon-overrides.json`, then
    inspect again. The current `/gd/api/{levelID}` payload has no password field;
    unknown passwords now remain null and require no manual input.
-   Empty descriptions, missing song details, official song ID 0, or non-URL song
-   placeholders may also require manual review. Preserve raw responses for audit.
+   Empty descriptions remain unchanged; unknown music IDs/URLs remain null and
+   official song ID 0 is valid. Missing song names/artists still block included
+   levels. HorrorCore is excluded rather than given invented song metadata.
+   Preserve raw responses for audit.
    If a fetched song is explicitly marked as Newgrounds and its download URL is
    absent/invalid, the seeder derives its canonical Newgrounds song-page URL from
    the fetched song ID. Official/library song URLs are not invented. Every such
@@ -64,16 +69,19 @@ configs, and this procedure are versioned on `codex/legacy-seeder`.
 - Merge the trailing-space `evelyn ` SHATTER entry with `evelyn`; retain order 1
   for their identical completion video.
 
-After those corrections, the export yields 151 players and 1754 reconciled
-records. The sole-record policy marks `evernouu / chopstep` and
-`mirkonamore / worse trip` as first victors. The remaining record issues are 22
-invalid/empty public evidence URLs and three unresolved first victors: doradura,
-ragnarok, and reanimate. Raw footage stays optional specifically for imported
-legacy history.
+The current configs yield 548 levels, 151 players, and 1732 reconciled records.
+HorrorCore and its record are excluded. Doradura, Ragnarok, and Reanimate remain
+as levels, with all 21 records excluded pending staff confirmation of their first
+victors. The sole-record policy marks `evernouu / chopstep` and
+`mirkonamore / worse trip` as first victors. The only remaining blockers are 22
+invalid/empty public evidence URLs. Raw footage stays optional specifically for
+imported legacy history.
 
 All 549 API responses have been collected and their IDs verified. The API still
-leaves required metadata gaps on 42 levels: 16 descriptions, 29 song URLs, three
-song IDs, and HorrorCore's song title and artist. Unknown passwords are not gaps.
+leaves optional staff follow-up on 41 included levels: 16 empty descriptions and
+28 null song URLs. Excluded HorrorCore has no song metadata and is separately
+archived for review, making 42 levels in the full gap list. These are not blockers.
 The name decisions are explicit overrides: preserve `ruber cash 23`, and use
 `Catharsis` and `SL8O` from the API. Raw responses and original source keys remain
-unchanged. See CONFIGURATION.md and the generated metadata audit for exact lists.
+unchanged. See CONFIGURATION.md, `reports/staff-review.json`, and the generated
+metadata audit for exact lists.

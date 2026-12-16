@@ -15,8 +15,23 @@ test('audit separates fetched responses from missing database fields and flags n
   assert.equal(audit.summary.metadataFieldIssues.description, 2);
   assert.equal(audit.summary.metadataFieldIssues.levelPassword, undefined);
   assert.equal(audit.nameDifferences[0]?.levelKey, 'alpha');
-  assert.equal(audit.nonClassicDemons[0]?.levelId, 101);
+  assert.equal(audit.unratedLevels[0]?.levelId, 101);
+  assert.equal(audit.platformerLevels[0]?.levelId, 101);
   assert.deepEqual(audit.unprocessed, [{ levelKey: 'beta', levelId: 102 }]);
+});
+
+test('optional metadata gaps remain available to staff even on excluded levels; unrated levels are informational', () => {
+  const context = fixture();
+  context.cache['101'] = { id: 101, name: 'Alpha', description: '', isDemon: false,
+    song: { id: 0, title: 'Official track', artist: 'Artist', downloadUrl: '0', fromNewgrounds: false } };
+  context.config['demon-overrides'].levels.alpha = { metadata: {}, excludeReason: 'Administrator exclusion' };
+  const plan = buildPlan(context);
+  const audit = metadataAudit(context, plan.report);
+  assert.deepEqual(plan.report.errors, []);
+  assert.deepEqual(audit.metadataGaps, [{ levelKey: 'alpha', levelId: 101, included: false, fields: ['description', 'musicUrl'] }]);
+  assert.equal(audit.summary.levelsNeedingMetadata, 0);
+  assert.equal(audit.summary.reviewableFieldGaps.musicId, undefined);
+  assert.equal(audit.unratedLevels.length, 1);
 });
 
 test('explicit title decisions resolve name differences while preserving API provenance', () => {

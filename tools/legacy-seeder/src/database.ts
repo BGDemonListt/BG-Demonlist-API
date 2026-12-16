@@ -37,8 +37,8 @@ async function checkDatabase(db: Database, context: Context): Promise<void> {
   if (identity.rows[0]?.database !== context.config.database.database || identity.rows[0]?.schema !== 'public') {
     throw new Error('Connected database/schema does not match database.json');
   }
-  const migration = await db.query("SELECT version FROM flyway_schema_history WHERE success AND version = '18'");
-  if (migration.rowCount !== 1) throw new Error('Apply Flyway V18 with the application before using the seeder');
+  const migration = await db.query("SELECT version FROM flyway_schema_history WHERE success AND version = '19'");
+  if (migration.rowCount !== 1) throw new Error('Apply Flyway V19 with the application before using the seeder');
 }
 
 function normalizedDbValue(key: string, value: unknown): unknown {

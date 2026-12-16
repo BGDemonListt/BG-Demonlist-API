@@ -25,8 +25,7 @@
           "maximum": 9007199254740991
         },
         "description": {
-          "type": "string",
-          "minLength": 1
+          "type": "string"
         },
         "levelPassword": {
           "anyOf": [
@@ -73,9 +72,16 @@
           "maxLength": 255
         },
         "musicId": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 9007199254740991
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "musicCreatorName": {
           "type": "string",
@@ -83,9 +89,16 @@
           "maxLength": 255
         },
         "musicUrl": {
-          "type": "string",
-          "maxLength": 255,
-          "format": "uri"
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255,
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "requirement": {
           "type": "integer",
@@ -184,8 +197,7 @@
                 "maximum": 9007199254740991
               },
               "description": {
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               },
               "levelPassword": {
                 "anyOf": [
@@ -232,9 +244,16 @@
                 "maxLength": 255
               },
               "musicId": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "musicCreatorName": {
                 "type": "string",
@@ -242,9 +261,16 @@
                 "maxLength": 255
               },
               "musicUrl": {
-                "type": "string",
-                "maxLength": 255,
-                "format": "uri"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 255,
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "requirement": {
                 "type": "integer",

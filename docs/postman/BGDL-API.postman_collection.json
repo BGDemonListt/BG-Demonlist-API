@@ -578,7 +578,7 @@
                 }
               ]
             },
-            "description": "Public. Filter by name, repeated tagIds and optional inclusive minPosition/maxPosition. MAIN: 1-50; EXTENDED: 51-150; BEGINNER: 151+. sort=POSITION (default) or NEWEST; tagMatch=ANY (default OR) or ALL (AND). size=1-100, default 20. Summaries contain non-null levelId, region-independent card data and tags."
+            "description": "Public. Filter by name, repeated tagIds and optional inclusive minPosition/maxPosition. MAIN: 1-50; EXTENDED: 51-150; BEGINNER: 151+. sort=POSITION (default) or NEWEST; tagMatch=ANY (default OR) or ALL (AND). size=1-100, default 20. Summaries contain non-null levelId, region-independent card data and tags. Demon details/summaries expose overrideThumbnail and overrideThumbnailEnabled. On YouTube thumbnail failure, the client may use the configured override only when enabled."
           },
           "event": [
             {
@@ -599,7 +599,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}",
-            "description": "Public. Returns persisted length, durationLabel and numeric gameVersion; legacy/unknown metadata is null. No GD request is made on public reads."
+            "description": "Public. Returns persisted length, durationLabel and numeric gameVersion; legacy/unknown metadata is null. No GD request is made on public reads. Demon details/summaries expose overrideThumbnail and overrideThumbnailEnabled. On YouTube thumbnail failure, the client may use the configured override only when enabled."
           }
         },
         {
@@ -614,10 +614,10 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"levelTitle\": \"New Extreme\",\n  \"levelId\": 12345678,\n  \"creatorName\": \"Creator\",\n  \"creatorId\": 54321,\n  \"description\": \"Fresh addition to the list\",\n  \"levelPassword\": \"copyable\",\n  \"youtubeUrl\": \"https://youtube.com/watch?v=new-extreme\",\n  \"musicName\": \"Song Name\",\n  \"musicId\": 456789,\n  \"musicCreatorName\": \"Artist\",\n  \"musicUrl\": \"https://example.com/song\",\n  \"requirement\": 100,\n  \"position\": 1,\n  \"difficulty\": \"EXTREME\",\n  \"skillsetTagIds\": [\n    \"{{skillsetTagId}}\",\n    \"{{skillsetTagIdSecond}}\"\n  ],\n  \"length\": \"XL\",\n  \"durationLabel\": \"2m:43s\",\n  \"gameVersion\": 21\n}"
+              "raw": "{\n  \"levelTitle\": \"New Extreme\",\n  \"levelId\": 12345678,\n  \"creatorName\": \"Creator\",\n  \"creatorId\": 54321,\n  \"description\": \"Fresh addition to the list\",\n  \"levelPassword\": \"copyable\",\n  \"youtubeUrl\": \"https://youtube.com/watch?v=new-extreme\",\n  \"musicName\": \"Song Name\",\n  \"musicId\": 456789,\n  \"musicCreatorName\": \"Artist\",\n  \"musicUrl\": \"https://example.com/song\",\n  \"requirement\": 100,\n  \"position\": 1,\n  \"difficulty\": \"EXTREME\",\n  \"skillsetTagIds\": [\n    \"{{skillsetTagId}}\",\n    \"{{skillsetTagIdSecond}}\"\n  ],\n  \"length\": \"XL\",\n  \"durationLabel\": \"2m:43s\",\n  \"gameVersion\": 21,\n  \"overrideThumbnail\": \"https://example.com/level-thumbnail.png\",\n  \"overrideThumbnailEnabled\": false\n}"
             },
             "url": "{{baseUrl}}/api/v1/demons",
-            "description": "ADMIN only. Forward length and numeric gameVersion from the admin GD lookup; durationLabel is an optional measured time (GD lookup provides only a length category). Nullable metadata is stored for public detail views. PUT is a full replacement: omitted metadata becomes null."
+            "description": "ADMIN only. Forward length and numeric gameVersion from the admin GD lookup; durationLabel is an optional measured time (GD lookup provides only a length category). Nullable metadata is stored for public detail views. PUT is a full replacement: omitted metadata becomes null. Optional overrideThumbnail accepts an absolute HTTP(S) URL without credentials, maximum 2048 characters; overrideThumbnailEnabled defaults false and requires a URL when true. Full PUT omission clears/disables the override."
           }
         },
         {
@@ -632,10 +632,10 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"levelTitle\": \"Updated Extreme\",\n  \"levelId\": 12345678,\n  \"creatorName\": \"Creator\",\n  \"creatorId\": 54321,\n  \"description\": \"Updated list placement\",\n  \"levelPassword\": \"copyable\",\n  \"youtubeUrl\": \"https://youtube.com/watch?v=updated-extreme\",\n  \"musicName\": \"Song Name\",\n  \"musicId\": 456789,\n  \"musicCreatorName\": \"Artist\",\n  \"musicUrl\": \"https://example.com/song\",\n  \"requirement\": 100,\n  \"position\": 2,\n  \"difficulty\": \"EXTREME\",\n  \"skillsetTagIds\": [\n    \"{{skillsetTagId}}\"\n  ],\n  \"length\": \"XL\",\n  \"durationLabel\": \"2m:43s\",\n  \"gameVersion\": 21\n}"
+              "raw": "{\n  \"levelTitle\": \"Updated Extreme\",\n  \"levelId\": 12345678,\n  \"creatorName\": \"Creator\",\n  \"creatorId\": 54321,\n  \"description\": \"Updated list placement\",\n  \"levelPassword\": \"copyable\",\n  \"youtubeUrl\": \"https://youtube.com/watch?v=updated-extreme\",\n  \"musicName\": \"Song Name\",\n  \"musicId\": 456789,\n  \"musicCreatorName\": \"Artist\",\n  \"musicUrl\": \"https://example.com/song\",\n  \"requirement\": 100,\n  \"position\": 2,\n  \"difficulty\": \"EXTREME\",\n  \"skillsetTagIds\": [\n    \"{{skillsetTagId}}\"\n  ],\n  \"length\": \"XL\",\n  \"durationLabel\": \"2m:43s\",\n  \"gameVersion\": 21,\n  \"overrideThumbnail\": \"https://example.com/level-thumbnail.png\",\n  \"overrideThumbnailEnabled\": false\n}"
             },
             "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}",
-            "description": "ADMIN only. Forward length and numeric gameVersion from the admin GD lookup; durationLabel is an optional measured time (GD lookup provides only a length category). Nullable metadata is stored for public detail views. PUT is a full replacement: omitted metadata becomes null."
+            "description": "ADMIN only. Forward length and numeric gameVersion from the admin GD lookup; durationLabel is an optional measured time (GD lookup provides only a length category). Nullable metadata is stored for public detail views. PUT is a full replacement: omitted metadata becomes null. Optional overrideThumbnail accepts an absolute HTTP(S) URL without credentials, maximum 2048 characters; overrideThumbnailEnabled defaults false and requires a URL when true. Full PUT omission clears/disables the override."
           }
         },
         {
@@ -696,7 +696,7 @@
                 }
               ]
             },
-            "description": "Public five most recently created active demons."
+            "description": "Public five most recently created active demons. Demon details/summaries expose overrideThumbnail and overrideThumbnailEnabled. On YouTube thumbnail failure, the client may use the configured override only when enabled."
           },
           "event": [
             {
@@ -751,6 +751,80 @@
                   "pm.test('Expected status', () => pm.response.to.have.status(200));",
                   "const result = pm.response.json();",
                   "pm.test('Public records omit private submission fields', () => result.records.content.forEach(r => { pm.expect(r).not.to.have.property('rawFootageUrl'); pm.expect(r).not.to.have.property('description'); pm.expect(r.holder.badges).to.be.an('array'); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enable Thumbnail Override",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}/thumbnail",
+            "description": "ADMIN only. Toggle a previously configured thumbnail fallback without changing its URL, demon ordering, or points. Returns 200 detail; missing/null enabled or enabling without a URL returns 400; unknown/deleted demon returns 404. The client handles image-load failure."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const demon = pm.response.json();",
+                  "pm.test('Thumbnail flag matches requested state', () => pm.expect(demon.overrideThumbnailEnabled).to.eql(true));",
+                  "pm.test('Stored thumbnail URL remains available', () => pm.expect(demon.overrideThumbnail).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disable Thumbnail Override",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}/thumbnail",
+            "description": "ADMIN only. Toggle a previously configured thumbnail fallback without changing its URL, demon ordering, or points. Returns 200 detail; missing/null enabled or enabling without a URL returns 400; unknown/deleted demon returns 404. The client handles image-load failure."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const demon = pm.response.json();",
+                  "pm.test('Thumbnail flag matches requested state', () => pm.expect(demon.overrideThumbnailEnabled).to.eql(false));",
+                  "pm.test('Stored thumbnail is nullable while disabled', () => { pm.expect(demon).to.have.property('overrideThumbnail'); if (demon.overrideThumbnail !== null) pm.expect(demon.overrideThumbnail).to.be.a('string'); });"
                 ]
               }
             }

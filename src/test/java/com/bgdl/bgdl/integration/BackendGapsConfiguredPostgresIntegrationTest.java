@@ -11,13 +11,16 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @EnabledIfSystemProperty(named = "bgdl.test.postgres.url", matches = "jdbc:postgresql:.*")
 @DataJpaTest(showSql = false, properties = {
@@ -75,6 +78,11 @@ class BackendGapsConfiguredPostgresIntegrationTest extends BackendGapContract {
                 assertEquals("Existing notes", jdbc.queryForObject(
                         "SELECT description FROM record_submissions WHERE id = ?", String.class, recordId));
                 assertNull(jdbc.queryForObject("SELECT game_version FROM demons WHERE id = ?", Integer.class, demonId));
+                assertNull(jdbc.queryForObject("SELECT override_thumbnail FROM demons WHERE id = ?", String.class, demonId));
+                assertFalse(Boolean.TRUE.equals(jdbc.queryForObject(
+                        "SELECT override_thumbnail_enabled FROM demons WHERE id = ?", Boolean.class, demonId)));
+                assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                        "UPDATE demons SET override_thumbnail_enabled = TRUE WHERE id = ?", demonId));
                 jdbc.update("UPDATE record_submissions SET description = NULL WHERE id = ?", recordId);
                 jdbc.update("UPDATE record_submissions SET description = '' WHERE id = ?", recordId);
                 jdbc.update("UPDATE players SET region = 'SOFIA_CITY' WHERE id = ?", playerId);

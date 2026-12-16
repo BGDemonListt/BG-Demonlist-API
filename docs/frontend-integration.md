@@ -36,6 +36,14 @@ history. Keep raw footage required in both normal and admin creation forms; the
 internal import marker is not a request or response field. Legacy `createdAt`
 values preserve ordering synthetically rather than representing completion dates.
 
+Demon details and summaries also include nullable `overrideThumbnail` and boolean
+`overrideThumbnailEnabled`. Attempt the YouTube thumbnail first. On image-load
+failure, use the configured override only when enabled; if it also fails, show a
+placeholder and stop retrying. Admin forms can save the optional URL through
+demon create/full PUT, then toggle it with `PATCH /api/v1/demons/{levelId}/thumbnail`
+and `{"enabled":true}` or `{"enabled":false}`. Disabling preserves the URL.
+Only admins can change these settings; enabling without a URL returns 400.
+
 The public record response intentionally omits raw footage and notes. Partial
 accepted runs appear in the record rows, but only 100% runs count as victors.
 First Victor uses the earliest submission timestamp, with a record UUID

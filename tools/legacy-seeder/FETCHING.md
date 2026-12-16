@@ -69,13 +69,15 @@ configs, and this procedure are versioned on `codex/legacy-seeder`.
 - Merge the trailing-space `evelyn ` SHATTER entry with `evelyn`; retain order 1
   for their identical completion video.
 
-The current configs yield 548 levels, 151 players, and 1732 reconciled records.
+The current configs yield 548 levels, 151 players, and 1710 reconciled records.
 HorrorCore and its record are excluded. Doradura, Ragnarok, and Reanimate remain
 as levels, with all 21 records excluded pending staff confirmation of their first
 victors. The sole-record policy marks `evernouu / chopstep` and
-`mirkonamore / worse trip` as first victors. The only remaining blockers are 22
-invalid/empty public evidence URLs. Raw footage stays optional specifically for
-imported legacy history.
+`mirkonamore / worse trip` as first victors. The 22 invalid/empty public evidence
+records are excluded and preserved with their original evidence and first flags
+in the staff snapshot. Acu, The Ultimate Phase, and Wasureta still block validation
+because their marked first-victor records are among those exclusions while other
+records remain. Raw footage stays optional specifically for imported legacy history.
 
 All 549 API responses have been collected and their IDs verified. The API still
 leaves optional staff follow-up on 41 included levels: 16 empty descriptions and

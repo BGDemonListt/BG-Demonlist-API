@@ -82,6 +82,22 @@ test('orphan records can be excluded with a reason without creating a fake level
   assert.equal(result.demons.length, 2);
 });
 
+test('excluding an invalid first-victor record keeps valid records but blocks an invented replacement victor', () => {
+  const context = fixture();
+  context.source.users.Alice!.records.alpha!.video = 'Missing evidence';
+  context.source.levels.alpha!.records.alice!.video = 'Missing evidence';
+  context.source.users.Empty!.records = { alpha: { first: false, video: 'https://youtu.be/run-d' } };
+  context.source.levels.alpha!.records.empty = { name: 'Empty', recordNum: 2, video: 'https://youtu.be/run-d' };
+  context.config['record-overrides'].records = [{
+    playerKey: 'Alice', levelKey: 'alpha', action: 'exclude', reason: 'Missing evidence; preserved for staff review',
+  }];
+  const plan = buildPlan(context);
+  assert.deepEqual(plan.report.errors.map(issue => [issue.code, issue.key]), [['UNKNOWN_FIRST_VICTOR', 'alpha']]);
+  const alpha = plan.demons.find(demon => demon.level_id === 101)!;
+  assert.equal(plan.records.filter(record => record.demon_id === alpha.id).length, 2);
+  assert.ok(plan.report.exclusions.some(issue => issue.key === pairKey('Alice', 'alpha')));
+});
+
 test('first-victor decisions control synthetic timestamps even when record numbers tie', () => {
   const context = fixture();
   context.source.levels.alpha!.records.bob!.recordNum = 0;

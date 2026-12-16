@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T22:36:11.864Z",
+  "generatedAt": "2026-12-16T23:12:17.087910+00:00",
   "sourceSha256": "f860c990d30b40aa4d15ca4bf8cbbb4e5f0089924e0444f533a4155f37a729f7",
-  "scope": "Staff review snapshot; no import has run. Original export and raw API caches remain unchanged.",
+  "scope": "Post-import staff review snapshot. The import completed and passed database and public API verification; original export and raw API caches remain unchanged.",
   "summary": {
     "includedLevels": 548,
     "includedPlayers": 151,
@@ -18,7 +18,9 @@
     "excludedEvidenceRecords": 22,
     "remainingFirstVictorBlockers": 0,
     "recordsExcludedForFirstVictorReview": 93,
-    "newlyExcludedRecordsForFirstVictorReview": 72
+    "newlyExcludedRecordsForFirstVictorReview": 72,
+    "distinctExcludedCompletions": 118,
+    "retainedLevelsWithoutRecords": 7
   },
   "decisions": {
     "description": "Empty descriptions remain empty; these are accepted values, not import blockers",
@@ -2443,7 +2445,7 @@
     }
   ],
   "remainingEvidenceIssues": [],
-  "restorationInstructions": "For all six levels in unknownFirstVictors, staff must resolve first-victor evidence and ordering before restoring records. Change existing exclude overrides to resolve rather than adding duplicates. The original marked first victors for Acu/The Ultimate Phase/Wasureta remain in excludedEvidenceRecords. HorrorCore needs required song title/artist before removing its level exclusion. Regenerate inspection, validation, and any offline plan after changes.",
+  "restorationInstructions": "The initial import is complete. These files are a staff audit and do not update live data. Recover valid evidence and resolve first-victor ordering before a separately reviewed restoration. The initial seeder is not a patch tool for the populated database; do not rerun it to apply review decisions. HorrorCore and the White Album records remain intentionally excluded unless staff explicitly approves a later correction.",
   "excludedEvidenceRecords": [
     {
       "playerKey": "GDvladi",
@@ -2886,5 +2888,191 @@
       "actionNeeded": "Optional staff follow-up: recover valid first-victor evidence before restoring the historical records",
       "excludedRemainingRecords": 3
     }
-  ]
+  ],
+  "intentionalRecordRemovals": [
+    {
+      "playerKey": "ekleraaa",
+      "levelKey": "white album",
+      "firstVictorFlag": false,
+      "evidenceUrl": "https://youtu.be/KbHQKuHcK8k",
+      "reason": "Explicit administrator removal; White Album has no level entry or mapped GD ID in the source export"
+    },
+    {
+      "playerKey": "rekt",
+      "levelKey": "white album",
+      "firstVictorFlag": true,
+      "evidenceUrl": "https://www.youtube.com/watch?v=B18Q-1Mjs80",
+      "reason": "Explicit administrator removal; White Album has no level entry or mapped GD ID in the source export"
+    }
+  ],
+  "importStatus": {
+    "completed": true,
+    "verificationPassed": true,
+    "verifiedAt": "2026-12-16T22:52:43.340Z",
+    "counts": {
+      "levels": 548,
+      "players": 151,
+      "records": 1638
+    },
+    "note": "Execution receipts, original runtime configs, metadata caches and database backups remain local and ignored by Git."
+  },
+  "levelsWithoutRecords": [
+    {
+      "levelKey": "ragnarok",
+      "levelId": 55624478,
+      "levelTitle": "Ragnarok",
+      "excludedCompletions": 5,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "wasureta",
+      "levelId": 64658786,
+      "levelTitle": "Wasureta",
+      "excludedCompletions": 4,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "devil vortex",
+      "levelId": 32969607,
+      "levelTitle": "Devil Vortex",
+      "excludedCompletions": 1,
+      "reason": "The only original record, gdStraightfly, was excluded for missing evidence"
+    },
+    {
+      "levelKey": "the ultimate phase",
+      "levelId": 7174110,
+      "levelTitle": "The Ultimate Phase",
+      "excludedCompletions": 6,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "doradura",
+      "levelId": 77114615,
+      "levelTitle": "doradura",
+      "excludedCompletions": 11,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "reanimate",
+      "levelId": 80335620,
+      "levelTitle": "Reanimate",
+      "excludedCompletions": 5,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    },
+    {
+      "levelKey": "acu",
+      "levelId": 61079355,
+      "levelTitle": "Acu",
+      "excludedCompletions": 67,
+      "reason": "All records withheld for first-victor review, including any earlier evidence exclusions"
+    }
+  ],
+  "acceptedMetadataGaps": {
+    "unknownLevelPasswords": 548,
+    "unknownExactDurationLabels": 548,
+    "note": "Accepted optional gaps, not import defects. Do not invent passwords or measured durations."
+  },
+  "optionalProfileReview": {
+    "missingRegions": [
+      {
+        "id": "875743ba-4e5a-571d-95d5-276e8ca73b0c",
+        "name": "AleksTendjerata"
+      },
+      {
+        "id": "4bbaa194-20eb-5108-8f93-74ad850056e8",
+        "name": "Eleon"
+      },
+      {
+        "id": "42006708-d318-5099-a22e-8cb64837eb41",
+        "name": "Evernou"
+      },
+      {
+        "id": "52d8eb46-e90d-5aed-86f3-0a5e70d7550f",
+        "name": "KrischoBG"
+      },
+      {
+        "id": "435f89d4-c36f-5401-83a1-0cf2d6c6ed2a",
+        "name": "MartiRex"
+      },
+      {
+        "id": "07a3b674-83db-572a-8c22-2de38e355d80",
+        "name": "Pashkyl"
+      },
+      {
+        "id": "afcdb8a3-c0d6-58d0-b029-697adc32d1c4",
+        "name": "WaiDude"
+      },
+      {
+        "id": "f86e4e59-a425-54eb-8f1f-d3b915a8e54d",
+        "name": "bell"
+      },
+      {
+        "id": "0fdcb5d1-979a-56e5-98ca-d694f822af10",
+        "name": "codla"
+      },
+      {
+        "id": "eb95fe79-3363-5313-b7c7-b35189f3cd43",
+        "name": "emil parogeneratora"
+      },
+      {
+        "id": "67cb2766-4e43-594b-8fae-acdf66611394",
+        "name": "kostadil kostilkata"
+      },
+      {
+        "id": "e439db8b-af2f-5603-9a04-49c96057c006",
+        "name": "nexvynx"
+      },
+      {
+        "id": "44023215-2c2d-5d6d-ac40-27293e384753",
+        "name": "pashkyl"
+      },
+      {
+        "id": "332ef016-672c-52a3-a2f1-815c4cea942e",
+        "name": "thebrakerr"
+      }
+    ],
+    "sourceNameFallbacks": [
+      "thebrakerr"
+    ],
+    "note": "Optional profile enrichment only. Missing regions stay null; do not infer them."
+  },
+  "historicalOrderingReview": {
+    "tiedRecordNumberLevels": [
+      "acropolix",
+      "allegiance",
+      "artificial ascent",
+      "athanatos",
+      "azurite",
+      "black blizzard",
+      "bloodlust",
+      "catalyze",
+      "cobwebs",
+      "crimson planet",
+      "darkened",
+      "digital descent",
+      "distraught",
+      "fish fish godmode",
+      "infernal abyss",
+      "misfire",
+      "niwa",
+      "oblivion",
+      "rust",
+      "tech manifestation",
+      "the flawless",
+      "the yandere",
+      "torsion",
+      "zodiac"
+    ],
+    "inferredSoleFirstVictors": [
+      {
+        "playerKey": "evernouu",
+        "levelKey": "chopstep"
+      },
+      {
+        "playerKey": "mirkonamore",
+        "levelKey": "worse trip"
+      }
+    ],
+    "note": "Approved import ordering is synthetic, not recovered completion dates. Sole-record first victors were explicitly authorized. Review original evidence only if staff wants to reconstruct historical order."
+  }
 }

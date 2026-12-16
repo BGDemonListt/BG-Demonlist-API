@@ -7,5 +7,5 @@
   "passwordEnvironmentVariable": "BGDL_SEED_DB_PASSWORD",
   "ssl": "disable",
   "caFile": null,
-  "maintenanceModeAcknowledged": true
+  "maintenanceModeAcknowledged": false
 }

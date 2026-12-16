@@ -20,6 +20,7 @@ export function fixture(): Context {
     'metadata-policy': {
       schemaVersion: 1, apiBaseUrl: 'http://localhost:8080/gd/api', cacheDirectory: '../cache',
       requestDelayMs: 1, timeoutMs: 1000, maxAttempts: 3, retryDelayMs: 1,
+      rateLimitDelayMs: 1, maxConsecutiveFailures: 5,
     },
     'demon-overrides': { schemaVersion: 1, levels: {}, defaults: {
       creatorId: 7, description: 'Fixture metadata', levelPassword: 'copyable',

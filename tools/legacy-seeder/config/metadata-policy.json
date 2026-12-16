@@ -2,8 +2,10 @@
   "schemaVersion": 1,
   "apiBaseUrl": "http://localhost:8080/gd/api",
   "cacheDirectory": "../cache",
-  "requestDelayMs": 1000,
+  "requestDelayMs": 2000,
   "timeoutMs": 15000,
   "maxAttempts": 3,
-  "retryDelayMs": 15000
+  "retryDelayMs": 15000,
+  "rateLimitDelayMs": 60000,
+  "maxConsecutiveFailures": 2
 }

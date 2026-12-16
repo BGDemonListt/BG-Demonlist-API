@@ -43,7 +43,7 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 The standalone [TypeScript seeder](tools/legacy-seeder/README.md) provides separate
 JSON configurations, a 549-entry level ID mapping with unresolved IDs left null, offline
 inspection/validation, metadata caching, reviewable import plans, transactional
-application, and read-only verification. It requires Node.js 24+ and Flyway V16.
+application, and read-only verification. It requires Node.js 24+ and Flyway V17.
 Only its explicit `apply` command imports data; no import runs during installation
 or inspection. The supplied export remains in an ignored local input directory.
 

@@ -1,4 +1,31 @@
 {
   "schemaVersion": 1,
-  "records": []
+  "records": [
+    {
+      "playerKey": "ekleraaa",
+      "levelKey": "white album",
+      "action": "exclude",
+      "reason": "Remove White Album records as requested by the list administrator"
+    },
+    {
+      "playerKey": "rekt",
+      "levelKey": "white album",
+      "action": "exclude",
+      "reason": "Remove White Album records as requested by the list administrator"
+    },
+    {
+      "playerKey": "nebes",
+      "levelKey": "bloodbath",
+      "action": "resolve",
+      "youtubeUrl": "https://youtu.be/t1xLRXrBXOw",
+      "reason": "Extract the existing evidence URL from the legacy note and remove tracking parameters"
+    },
+    {
+      "playerKey": "evelyn",
+      "levelKey": "shatter",
+      "action": "resolve",
+      "order": 1,
+      "reason": "Merge evelyn and the trailing-space evelyn entry: both reference the same completion video; retain the earlier record order"
+    }
+  ]
 }

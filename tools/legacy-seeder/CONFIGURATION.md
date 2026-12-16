@@ -4,7 +4,7 @@ This checklist describes the supplied export and configs as of December 16, 2026
 It prepares an import; it does not authorize or execute one. Keep
 `database.json`'s `maintenanceModeAcknowledged` set to `false` during preparation.
 
-The Spring Boot compatibility changes, Flyway V16/V17, backend tests, and API docs
+The Spring Boot compatibility changes, Flyway V16/V17/V18, backend tests, and API docs
 are on `main`. The seeder and its configs are on `codex/legacy-seeder`, based on
 that backend commit. Keep later backend changes on `main` and merge them into
 the seeder branch before a future import. Never reuse applied migration versions.
@@ -32,15 +32,15 @@ files. It does not import data. The backend proxy must already be running. Do no
 start an application against an unintended database just to perform lookups;
 normal application startup applies Flyway and runs leaderboard repair.
 
-Before enrichment, all 549 levels fail metadata validation because the
-export lacks required fields. You do not need to type all of these fields by hand:
-the proxy supplies most of them when available. Put unresolved or corrected
-values in each level's `metadata` object in `demon-overrides.json`. Preserve its
+All 549 API responses are now cached with verified matching IDs; no levels remain
+to fetch. The responses leave required metadata gaps on 42 levels. The proxy
+supplied the other fields, and unknown passwords are optional. Put unresolved or
+corrected values in each level's `metadata` object in `demon-overrides.json`. Preserve its
 existing `position` field. Explicit per-level overrides win over proxy metadata.
 
 | Metadata field | What you need to supply |
 | --- | --- |
-| `levelPassword` | A truthful nonblank value for every included level. The proxy does not return this field. Use a global default only if it is correct for every level it applies to. Do not invent a numeric password. |
+| `levelPassword` | Optional. Leave absent or null when unknown; no manual research is required. A known value must be nonblank and at most 255 characters. The proxy does not return this field. |
 | `creatorId` | Normally fetched from GD `creatorPlayerId`; manually fill a positive integer only if missing. This is the GD player ID, not an account UUID. |
 | `description` | Normally fetched. If GD has no description, provide truthful nonblank descriptive/provenance text; empty strings cannot be imported. |
 | `difficulty` | Normally fetched. If missing, supply `EASY`, `MEDIUM`, `HARD`, `INSANE`, or `EXTREME` after review. |
@@ -56,6 +56,30 @@ Required text must be nonblank; names, passwords, and URLs are limited to 255
 characters. `description` has no 255-character limit. `durationLabel` is limited
 to 64 characters. Do not rename the source keys used by the mapping and overrides.
 
+## Remaining metadata and review decisions
+
+These lists use the original config keys, including `catharisis`; its imported
+display title is already corrected to `Catharsis`.
+
+| Field | Levels needing a value or schema decision |
+| --- | --- |
+| `description` (16) | `poocubed`, `bpata mpaka`, `citra`, `game over`, `a bizarre phantasm`, `eternal`, `ch1ll puddy`, `laranja azul rosa`, `plus ultra`, `cicada3302`, `brimtanic paradise`, `snowdrift`, `troll level`, `catharisis`, `the mines`, `aec kozlodui` |
+| `musicUrl` (29) | `minusdry`, `tartarus`, `hard machine`, `calamity`, `necromancer`, `quantum theory`, `delta interface`, `stereo extremeness`, `quantum processing`, `dusker processing`, `silentium gradas`, `conical depression`, `ch1ll puddy`, `to the stars ii`, `necropolix`, `quadratic function`, `red world rebirth`, `elite z rebirth`, `polish alphabet`, `cicada3302`, `pointiercrate`, `violetwall`, `eclipse`, `dragonlocked`, `red world`, `soft machine`, `le4che`, `horrorcore`, `aec kozlodui` |
+| `musicId` (3) | `stereo extremeness` and `conical depression` use official song ID 0, which the current backend rejects; `horrorcore` has no song metadata. Do not substitute invented IDs. |
+| `musicName`, `musicCreatorName` (1 each) | `horrorcore` |
+
+These gaps overlap across 42 levels. The seeder derives 447 canonical Newgrounds
+song-page URLs only where the response explicitly identifies a Newgrounds song
+and supplies its ID; this does not resolve missing official/library song URLs.
+The audit also lists 37 responses with `isDemon: false`, which need a classification
+or mapping review. No such levels are silently removed or reclassified. Review
+the 56 appended difficulty positions from the earlier AREDL lookup separately.
+
+`output/metadata-audit.json` contains each missing field, the 37 flagged levels,
+the three approved title decisions, the two inferred first victors, and every
+remaining record issue. `cache/enrichment-progress.json` records all 549 responses
+as processed with no pending or failed IDs; neither file indicates import readiness.
+
 ## Walk through every JSON file
 
 | File in `config/` | Required action |
@@ -63,12 +87,12 @@ to 64 characters. Do not rename the source keys used by the mapping and override
 | `level-ids.json` | All 549 IDs are present. Review only verified ID corrections; any future null value blocks that included level. Keep the original keys. |
 | `source.json` | The current `../input/legacy-export.json` works locally. On another checkout, supply the export there or update `exportPath`. `outputDirectory: ../output` can remain. Both paths are relative to the config directory. |
 | `metadata-policy.json` | Set `apiBaseUrl` to the running backend's `/gd/api` if not localhost:8080. Cache location, request delay, timeout, and bounded retry settings can remain. |
-| `demon-overrides.json` | Complete remaining metadata after enrichment; `levelPassword` always needs an explicit policy/value. Review the final position of unresolved levels. Keep existing generated positions when adding metadata. |
+| `demon-overrides.json` | Complete the remaining metadata listed above; passwords may remain absent/null. Name overrides already preserve `ruber cash 23` and use `Catharsis` and `SL8O`. Review the final position of the 56 appended levels. Keep existing generated positions when adding metadata. |
 | `player-aliases.json` | Already merges administrator-confirmed duplicate `Koki` into canonical `koki`, preserving its province and complete records. Other unambiguous case differences match automatically. |
 | `player-overrides.json` | Usually leave `players: {}`. Add entries only for corrected names, specific region overrides (null allowed), or explicit player exclusions. `thebrakerr` has no stored name and already falls back to its source key. |
 | `regions.json` | Review the provided province mappings, especially `C -> SOFIA_CITY` and `CO -> SOFIA`. No unknown province codes currently block the import. Missing provinces already become null; filling them is optional. |
-| `record-overrides.json` | White Album exclusions, the nebes/Bloodbath URL, and the duplicate evelyn/SHATTER order are already corrected. Resolve the 22 remaining evidence issues and five first victors below. Every entry needs `playerKey`, `levelKey`, `action`, and `reason`. |
-| `record-policy.json` | Current values intentionally import historical entries as `ACCEPTED`, `progress: 100`, with `rawFootage: legacy-null`. Leave them if that interpretation is correct. Missing historical raw footage does not need to be collected under this policy. |
+| `record-overrides.json` | White Album exclusions, the nebes/Bloodbath URL, and the duplicate evelyn/SHATTER order are already corrected. Resolve the 22 remaining evidence issues and three first victors below. Every entry needs `playerKey`, `levelKey`, `action`, and `reason`. |
+| `record-policy.json` | Historical entries are `ACCEPTED`, `progress: 100`, with `rawFootage: legacy-null`. `singleRecordIsFirstVictor: true` marks a level's only included, deduplicated record as first when no first flag is set, even if historically false. Each inference is reported. Missing historical raw footage does not need to be collected under this policy. |
 | `import-policy.json` | Normally leave the import ID, UUID namespace, timestamp base, compact positions, and fail-on-conflict policy unchanged. Timestamps are synthetic ordering values. Keep identity settings stable; changes alter generated UUIDs and invalidate plans. |
 | `database.json` | Before an eventual import, fill the actual target `host`, `port`, and `database`; select TLS settings for that target. Credential fields name environment variables, not passwords. Leave maintenance acknowledgement false for now. |
 | `content-policy.json` | No edits needed for the current scope. Packs, tiers, guidelines, icons, and unknown fields are archived. Importing these into backend features would require a separate implementation. |
@@ -113,7 +137,9 @@ Resolving further exclusions or evidence can change this list; rerun
 - `ekleraaa / white album` and `rekt / white album` are already excluded.
 - `evelyn / shatter` is already merged with its trailing-space duplicate, retaining order 1.
 - `nebes / bloodbath` already uses the clean URL present in the legacy note.
-- `chopstep`, `doradura`, `ragnarok`, `reanimate`, and `worse trip` need a reviewed
+- `evernouu / chopstep` and `mirkonamore / worse trip` are now inferred first
+  victors because each level has only one included, deduplicated record.
+- `doradura`, `ragnarok`, and `reanimate` have multiple records and need a reviewed
   first victor. Set `first: true` on the correct player/level override.
 - The duplicate `xo` first-victor claim is already resolved by the player merge.
 

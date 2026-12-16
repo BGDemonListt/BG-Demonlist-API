@@ -106,8 +106,10 @@ Metadata precedence, from lowest to highest:
 3. Cached GD response for the supplied numeric level ID.
 4. Explicit per-level metadata overrides.
 
-Only `requirement: 100` is initially configured as a metadata default. Missing
-password, creator ID, description, difficulty, and song information block planning.
+Only `requirement: 100` is initially configured as an explicit metadata default.
+Unknown level passwords default to null and do not block planning. Known passwords
+can be supplied as nonblank strings in metadata overrides. Missing creator ID,
+description, difficulty, and song information block planning.
 The existing proxy does not provide a level password or exact duration. Empty GD
 descriptions, official song ID 0, or non-URL song placeholders also need truthful
 explicit corrections or a separate schema decision; no values are fabricated.
@@ -184,8 +186,12 @@ overrides fail validation. `rawFootageUrl`, `first`, and `order` can be supplied
 resolve entries. `order` replaces `recordNum`; it is not percentage progress.
 
 First flags select the first victor; conflicting flags or an inconsistent unique
-`recordNum: 0` need corrections. Without first flags, one unique zero can identify
-the first victor. Remaining records sort by record number and canonical pair for
+`recordNum: 0` need corrections. With `singleRecordIsFirstVictor: true`, a level's
+only included, deduplicated record becomes first victor when no first flag is set,
+including an explicit historical false. Each inference appears in the audit.
+Otherwise, without first flags, one unique zero can identify the first victor.
+Multiple players without either signal still require an explicit decision.
+Remaining records sort by record number and canonical pair for
 ties, with warnings for tied numbers. Timestamps are the configured synthetic
 base plus millisecond offsets **within each level**. They preserve resolved
 ordering, not historical completion dates; imported record notes say so explicitly.
@@ -209,7 +215,7 @@ are treated as data, never executed or interpreted as instructions.
 
 For a future import, after reviewing the plan and backing up the target:
 
-1. Apply Flyway V17 through normal application deployment/startup. No migration
+1. Apply Flyway V18 through normal application deployment/startup. No migration
    is executed by the seeder itself.
 2. Stop all API instances. In `database.json`, set the intended target and
    `maintenanceModeAcknowledged: true`.
@@ -260,7 +266,9 @@ by the backend rather than inserted as manual awards.
 V17 adds optional thumbnail override columns. Imported demons default to
 `overrideThumbnail: null` and `overrideThumbnailEnabled: false`. These fields can
 be supplied explicitly in demon metadata overrides; an enabled override requires
-a valid HTTP(S) URL. The database guard requires V17 before any eventual import.
+a valid HTTP(S) URL. V18 makes unknown level passwords nullable while retaining
+validation of provided values. The database guard requires V18 before any eventual
+import.
 
 ## Tests
 

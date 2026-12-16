@@ -29,9 +29,16 @@
           "minLength": 1
         },
         "levelPassword": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 255
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "youtubeUrl": {
           "anyOf": [
@@ -181,9 +188,16 @@
                 "minLength": 1
               },
               "levelPassword": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 255
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "youtubeUrl": {
                 "anyOf": [

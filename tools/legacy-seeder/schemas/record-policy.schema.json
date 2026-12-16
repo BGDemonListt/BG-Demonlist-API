@@ -28,6 +28,9 @@
     "ordering": {
       "type": "string",
       "const": "legacy-first-then-record-number"
+    },
+    "singleRecordIsFirstVictor": {
+      "type": "boolean"
     }
   },
   "required": [
@@ -36,7 +39,8 @@
     "progress",
     "evidence",
     "rawFootage",
-    "ordering"
+    "ordering",
+    "singleRecordIsFirstVictor"
   ],
   "additionalProperties": false,
   "title": "record-policy.json"

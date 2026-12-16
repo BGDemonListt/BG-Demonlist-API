@@ -4,5 +4,6 @@
   "progress": 100,
   "evidence": "require-valid-url",
   "rawFootage": "legacy-null",
-  "ordering": "legacy-first-then-record-number"
+  "ordering": "legacy-first-then-record-number",
+  "singleRecordIsFirstVictor": true
 }

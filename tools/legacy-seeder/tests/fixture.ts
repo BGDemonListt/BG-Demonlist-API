@@ -33,6 +33,7 @@ export function fixture(): Context {
     'record-policy': {
       schemaVersion: 1, status: 'ACCEPTED', progress: 100, evidence: 'require-valid-url',
       rawFootage: 'legacy-null', ordering: 'legacy-first-then-record-number',
+      singleRecordIsFirstVictor: true,
     },
     'record-overrides': { schemaVersion: 1, records: [] },
     'content-policy': {

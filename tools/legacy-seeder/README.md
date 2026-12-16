@@ -27,17 +27,19 @@ The administrator accepted this ordering. Excluding HorrorCore leaves 55 of thes
 appended levels included. Keep existing sort positions when adding metadata;
 final included positions are compacted. The original export is unchanged.
 
-Current inspection prepares 548 levels, 151 players, and 1710 records. HorrorCore
-is excluded. Doradura, Ragnarok, and Reanimate remain as levels, with all 21 of
-their records excluded pending staff confirmation of their first victors. The
-22 invalid/missing evidence records are also explicitly excluded. Their marked
-first-victor records leave three validation blockers: Acu, The Ultimate Phase,
-and Wasureta. Staff must recover valid first-victor evidence or decide how to
-handle the remaining records. See the versioned
+Current inspection prepares 548 levels, 151 players, and 1638 records, with no
+source/configuration validation blockers. HorrorCore is excluded. Doradura,
+Ragnarok, Reanimate, Acu, The Ultimate Phase, and Wasureta remain as levels, with
+93 records excluded pending first-victor review. This includes the newly excluded
+64 Acu, 5 The Ultimate Phase, and 3 Wasureta records. The 22 invalid/missing
+evidence records remain separately excluded. Target database readiness is not
+checked by offline validation. See the versioned
 [staff review snapshot](reports/staff-review.json) for all excluded records with
-their original values, the remaining first-victor blockers, optional metadata
+their original values, the resolved first-victor blockers, optional metadata
 gaps, accepted unrated levels, and every appended position's provenance.
-`inspect` regenerates current metadata gaps in the local metadata audit.
+`inspect` regenerates current metadata gaps in the local metadata audit. See
+[configuration value sources](CONFIGURATION.md#where-to-get-setup-values) for
+the target database settings, credentials, export, and metadata-cache locations.
 
 Matching ignores case and excess whitespace. Unqualified names consider all
 AREDL entries sharing the base name, including creator and Solo/2P variants;

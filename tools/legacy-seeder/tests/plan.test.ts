@@ -96,6 +96,16 @@ test('excluding an invalid first-victor record keeps valid records but blocks an
   const alpha = plan.demons.find(demon => demon.level_id === 101)!;
   assert.equal(plan.records.filter(record => record.demon_id === alpha.id).length, 2);
   assert.ok(plan.report.exclusions.some(issue => issue.key === pairKey('Alice', 'alpha')));
+  for (const playerKey of ['Bob', 'Empty']) {
+    context.config['record-overrides'].records.push({
+      playerKey, levelKey: 'alpha', action: 'exclude', reason: 'Retain level; archive remaining records for staff review',
+    });
+  }
+  const resolved = buildPlan(context);
+  assert.deepEqual(resolved.report.errors, []);
+  assert.deepEqual(resolved.demons, plan.demons);
+  assert.equal(resolved.records.filter(record => record.demon_id === alpha.id).length, 0);
+  assert.equal(resolved.records.length, 1);
 });
 
 test('first-victor decisions control synthetic timestamps even when record numbers tie', () => {

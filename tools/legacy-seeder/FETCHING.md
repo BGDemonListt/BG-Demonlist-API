@@ -4,9 +4,10 @@ This procedure collects metadata only. Do not run `apply` while preparing the
 migration. Keep `database.json`'s maintenance acknowledgement false.
 
 1. Apply the Java changes first. They are pushed to `main` and include Flyway V17
-   for optional thumbnail URLs and the admin toggle. The seeder branch includes
-   that backend commit. Metadata reads use the already running server; they do
-   not deploy, restart, or migrate the application database.
+   for optional thumbnail URLs and the admin toggle, plus V18 for optional level
+   passwords. The seeder branch includes those backend changes. Metadata reads use
+   the already running server; they do not deploy, restart, or migrate the
+   application database.
 2. The current committed `level-ids.json` supplies IDs for all 549 levels. Preserve
    original source keys. The earlier AREDL report's 56 unresolved matches are a
    historical snapshot; those levels still need a review of their appended
@@ -40,8 +41,8 @@ migration. Keep `database.json`'s maintenance acknowledgement false.
    `output/metadata-audit.json` summarizes collected/missing responses, required
    fields, source/API name differences, and levels not reported as classic demons.
 9. Fill only the still-missing truthful values in `demon-overrides.json`, then
-   inspect again. The current `/gd/api/{levelID}` payload has no password field,
-   so level passwords remain unresolved unless explicitly supplied elsewhere.
+   inspect again. The current `/gd/api/{levelID}` payload has no password field;
+   unknown passwords now remain null and require no manual input.
    Empty descriptions, missing song details, official song ID 0, or non-URL song
    placeholders may also require manual review. Preserve raw responses for audit.
    If a fetched song is explicitly marked as Newgrounds and its download URL is
@@ -64,6 +65,15 @@ configs, and this procedure are versioned on `codex/legacy-seeder`.
   for their identical completion video.
 
 After those corrections, the export yields 151 players and 1754 reconciled
-records. The remaining record issues are 22 invalid/empty public evidence URLs
-and five unresolved first victors: chopstep, doradura, ragnarok, reanimate, and
-worse trip. Raw footage stays optional specifically for imported legacy history.
+records. The sole-record policy marks `evernouu / chopstep` and
+`mirkonamore / worse trip` as first victors. The remaining record issues are 22
+invalid/empty public evidence URLs and three unresolved first victors: doradura,
+ragnarok, and reanimate. Raw footage stays optional specifically for imported
+legacy history.
+
+All 549 API responses have been collected and their IDs verified. The API still
+leaves required metadata gaps on 42 levels: 16 descriptions, 29 song URLs, three
+song IDs, and HorrorCore's song title and artist. Unknown passwords are not gaps.
+The name decisions are explicit overrides: preserve `ruber cash 23`, and use
+`Catharsis` and `SL8O` from the API. Raw responses and original source keys remain
+unchanged. See CONFIGURATION.md and the generated metadata audit for exact lists.

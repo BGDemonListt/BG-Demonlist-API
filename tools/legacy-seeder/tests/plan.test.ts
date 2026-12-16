@@ -99,7 +99,7 @@ test('duplicate IDs, unknown provinces, unused overrides, and metadata gaps are 
   const context = fixture();
   context.config['level-ids'].levels.beta = 101;
   context.source.users.Alice!.province = 'UNKNOWN';
-  delete context.config['demon-overrides'].defaults.levelPassword;
+  delete context.config['demon-overrides'].defaults.description;
   context.config['record-overrides'].records = [{ playerKey: 'Nobody', levelKey: 'alpha', action: 'exclude', reason: 'Typo' }];
   const codes = new Set(buildPlan(context).report.errors.map(e => e.code));
   for (const code of ['DUPLICATE_LEVEL_ID', 'UNKNOWN_REGION', 'MISSING_OR_INVALID_METADATA', 'UNUSED_RECORD_OVERRIDE']) assert.ok(codes.has(code), code);
@@ -109,6 +109,49 @@ test('strict raw-footage policy blocks legacy omissions while nullable legacy mo
   const context = fixture();
   context.config['record-policy'].rawFootage = 'require';
   assert.equal(buildPlan(context).report.errors.filter(e => e.code === 'MISSING_RAW_FOOTAGE').length, 3);
+});
+
+test('unknown level passwords default to null and known values remain intact', () => {
+  const context = fixture();
+  delete context.config['demon-overrides'].defaults.levelPassword;
+  let plan = buildPlan(context);
+  assert.deepEqual(plan.report.errors, []);
+  assert.ok(plan.demons.every(d => d.level_password === null));
+  context.config['demon-overrides'].levels.alpha = { metadata: { levelPassword: '123456' } };
+  plan = buildPlan(context);
+  assert.equal(plan.demons.find(d => d.level_id === 101)?.level_password, '123456');
+  assert.equal(plan.demons.find(d => d.level_id === 102)?.level_password, null);
+  context.config['demon-overrides'].levels.alpha.metadata.levelPassword = '';
+  assert.ok(buildPlan(context).report.errors.some(e => e.fields?.includes('levelPassword')));
+});
+
+test('a sole completion is first victor even when its historical flag is false or absent', () => {
+  for (const flag of [false, undefined]) {
+    const context = fixture();
+    if (flag === undefined) delete context.source.users.Bob!.records.beta!.first;
+    else context.source.users.Bob!.records.beta!.first = flag;
+    context.source.levels.beta!.records.bob!.recordNum = 1;
+    const plan = buildPlan(context);
+    assert.deepEqual(plan.report.errors, []);
+    const inferred = plan.report.warnings.filter(e => e.code === 'SOLE_RECORD_FIRST_VICTOR');
+    assert.deepEqual(inferred.map(e => e.key), [pairKey('Bob', 'beta')]);
+    const beta = plan.demons.find(d => d.level_id === 102)!;
+    assert.equal(plan.records.find(r => r.demon_id === beta.id)?.created_at, context.config['import-policy'].syntheticTimestamp);
+  }
+});
+
+test('sole-victor inference uses deduplicated included records and does not guess among multiple players', () => {
+  const context = fixture();
+  context.source.users.Alice!.records.alpha!.first = false;
+  assert.ok(buildPlan(context).report.errors.some(e => e.code === 'UNKNOWN_FIRST_VICTOR' && e.key === 'alpha'));
+  context.config['record-overrides'].records = [{
+    playerKey: 'Bob', levelKey: 'alpha', action: 'exclude', reason: 'Reviewed exclusion',
+  }];
+  const plan = buildPlan(context);
+  assert.deepEqual(plan.report.errors, []);
+  assert.ok(plan.report.warnings.some(e => e.code === 'SOLE_RECORD_FIRST_VICTOR' && e.key === pairKey('Alice', 'alpha')));
+  context.config['record-policy'].singleRecordIsFirstVictor = false;
+  assert.ok(buildPlan(context).report.errors.some(e => e.code === 'UNKNOWN_FIRST_VICTOR' && e.key === 'alpha'));
 });
 
 test('config schemas reject typos, unsafe numeric IDs, and embedded credentials', () => {

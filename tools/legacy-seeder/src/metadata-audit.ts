@@ -15,6 +15,9 @@ export function metadataAudit(context: Context, report: Plan['report']) {
     for (const field of issue.fields ?? []) fieldCounts[field] = (fieldCounts[field] ?? 0) + 1;
   }
   const nameDifferences: { levelKey: string; levelId: number; sourceName: string; apiName: string }[] = [];
+  const approvedNameDifferences: {
+    levelKey: string; levelId: number; sourceName: string; apiName: string; importedName: string;
+  }[] = [];
   const nonClassicDemons: { levelKey: string; levelId: number; isDemon: unknown; length: unknown }[] = [];
   const songPageFallbacks: { levelKey: string; levelId: number; musicUrl: string }[] = [];
   let collected = 0;
@@ -30,7 +33,10 @@ export function metadataAudit(context: Context, report: Plan['report']) {
     const source = context.source.levels[levelKey];
     const data = parsed.data;
     if (source && baseName(source.name) !== baseName(data.name)) {
-      nameDifferences.push({ levelKey, levelId, sourceName: source.name, apiName: data.name });
+      const difference = { levelKey, levelId, sourceName: source.name, apiName: data.name };
+      const curatedTitle = context.config['demon-overrides'].levels[levelKey]?.metadata.levelTitle;
+      if (curatedTitle !== undefined) approvedNameDifferences.push({ ...difference, importedName: curatedTitle });
+      else nameDifferences.push(difference);
     }
     if (data.isDemon === false || data.length === 'PLATFORMER') {
       nonClassicDemons.push({ levelKey, levelId, isDemon: data.isDemon ?? null, length: data.length ?? null });
@@ -47,11 +53,14 @@ export function metadataAudit(context: Context, report: Plan['report']) {
     summary: {
       sourceLevels: Object.keys(context.source.levels).length, collected, unprocessed: unprocessed.length,
       levelsNeedingMetadata: metadataIssues.length, metadataFieldIssues: fieldCounts,
-      nameDifferences: nameDifferences.length, nonClassicDemons: nonClassicDemons.length,
+      nameDifferences: nameDifferences.length, approvedNameDifferences: approvedNameDifferences.length,
+      inferredFirstVictors: report.warnings.filter(issue => issue.code === 'SOLE_RECORD_FIRST_VICTOR').length,
+      nonClassicDemons: nonClassicDemons.length,
       derivedNewgroundsSongPages: songPageFallbacks.length,
     },
-    passwordAvailability: 'The current GD proxy does not expose a level password field; absent values remain unresolved.',
-    metadataIssues, unprocessed, nameDifferences, nonClassicDemons, songPageFallbacks,
+    passwordAvailability: 'Level passwords are optional; values absent from the GD proxy are stored as null.',
+    metadataIssues, unprocessed, nameDifferences, approvedNameDifferences, nonClassicDemons, songPageFallbacks,
+    inferredFirstVictors: report.warnings.filter(issue => issue.code === 'SOLE_RECORD_FIRST_VICTOR'),
     recordIssues: report.errors.filter(issue => !['MISSING_OR_INVALID_METADATA', 'MISSING_LEVEL_ID'].includes(issue.code)),
     exclusions: report.exclusions,
   };

@@ -2034,7 +2034,9 @@
     },
     "ruber cash 23": {
       "position": 508,
-      "metadata": {}
+      "metadata": {
+        "levelTitle": "ruber cash 23"
+      }
     },
     "sailor of worlds": {
       "position": 509,
@@ -2078,7 +2080,9 @@
     },
     "catharisis": {
       "position": 519,
-      "metadata": {}
+      "metadata": {
+        "levelTitle": "Catharsis"
+      }
     },
     "ecstasy": {
       "position": 520,
@@ -2106,7 +2110,9 @@
     },
     "sl80": {
       "position": 526,
-      "metadata": {}
+      "metadata": {
+        "levelTitle": "SL8O"
+      }
     },
     "le4che": {
       "position": 527,

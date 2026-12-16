@@ -165,6 +165,7 @@ export function buildPlan(context: Context): Plan {
     }
     const data = demonData.safeParse({
       levelTitle: value.name, creatorName: value.creator, youtubeUrl: normalizeVideo(value.video) || null,
+      levelPassword: null,
       overrideThumbnail: null, overrideThumbnailEnabled: false,
       length: null, durationLabel: null, gameVersion: null,
       ...config['demon-overrides'].defaults, ...cached,
@@ -254,7 +255,16 @@ export function buildPlan(context: Context): Plan {
     let first = firsts[0];
     if (firsts.length > 1) add('MULTIPLE_FIRST_VICTORS', levelKey, 'Resolve first flags in record-overrides.json');
     if (firsts.length === 0) {
-      if (zeroes.length === 1 && zeroes[0]?.first === undefined) first = zeroes[0];
+      if (group.length === 1 && config['record-policy'].singleRecordIsFirstVictor) {
+        first = group[0];
+        if (first) {
+          first.first = true;
+          warnings.push({
+            code: 'SOLE_RECORD_FIRST_VICTOR', key: first.key,
+            message: 'Marked the only imported accepted completion as first victor',
+          });
+        }
+      } else if (zeroes.length === 1 && zeroes[0]?.first === undefined) first = zeroes[0];
       else add('UNKNOWN_FIRST_VICTOR', levelKey, 'Set exactly one first=true record override');
     } else if (zeroes.length === 1 && first?.key !== zeroes[0]?.key) {
       add('FIRST_ORDER_DISAGREEMENT', levelKey, 'First flag disagrees with recordNum=0; explicitly correct first/order');

@@ -152,6 +152,138 @@
       "levelKey": "reanimate",
       "action": "exclude",
       "reason": "Keep the level but exclude its historical records pending staff confirmation of the unknown first victor"
+    },
+    {
+      "playerKey": "GDvladi",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "acu",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "artificial ascent",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "azurite",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "stefandp",
+      "levelKey": "azurite",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "blade of justice",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "bloodbath",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "evelyn",
+      "levelKey": "cataclysm",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "LSiper",
+      "levelKey": "cataclysm",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "cataclysm",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "cataclysm",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "cataclysm",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "gdStraightfly",
+      "levelKey": "devil vortex",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "gst0",
+      "levelKey": "fish fish godmode",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "zInslanex",
+      "levelKey": "forbidden isle",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "Martin",
+      "levelKey": "glide",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "GDvladi",
+      "levelKey": "misty mountains",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "soletki",
+      "levelKey": "showdown",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "clnfr",
+      "levelKey": "shukufuku",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "rozengerj",
+      "levelKey": "the ultimate phase",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
+    },
+    {
+      "playerKey": "ANeph",
+      "levelKey": "wasureta",
+      "action": "exclude",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list"
     }
   ]
 }

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T13:21:22.977410+00:00",
+  "generatedAt": "2026-12-16T22:30:20.463081+00:00",
   "sourceSha256": "f860c990d30b40aa4d15ca4bf8cbbb4e5f0089924e0444f533a4155f37a729f7",
   "scope": "Staff review snapshot; no import has run. Original export and raw API caches remain unchanged.",
   "summary": {
     "includedLevels": 548,
     "includedPlayers": 151,
-    "includedRecords": 1732,
-    "remainingBlockingEvidenceUrls": 22,
+    "includedRecords": 1710,
+    "remainingBlockingEvidenceUrls": 0,
     "levelsWithReviewableMetadataGaps": 42,
     "includedLevelsWithReviewableMetadataGaps": 41,
     "includedEmptyDescriptions": 16,
@@ -15,7 +15,9 @@
     "retainedLevelsWithUnknownFirstVictor": 3,
     "excludedRecordsOnThoseLevels": 21,
     "historicalAppendedLevels": 56,
-    "includedAppendedLevels": 55
+    "includedAppendedLevels": 55,
+    "excludedEvidenceRecords": 22,
+    "remainingFirstVictorBlockers": 3
   },
   "decisions": {
     "description": "Empty descriptions remain empty; these are accepted values, not import blockers",
@@ -23,7 +25,8 @@
     "unrated": "isDemon=false is accepted and does not require correction or exclusion",
     "horrorcore": "Exclude the level and its record; keep its original data here for later staff review",
     "unknownVictors": "Keep Doradura, Ragnarok, and Reanimate; exclude all 21 records instead of guessing a winner",
-    "positions": "493 unique AREDL matches are ordered by the fetched AREDL ranking. The other 56 were appended in their relative original export order, with generated numeric positions. No relative difficulty was guessed. HorrorCore exclusion leaves 55 of these appended levels included."
+    "positions": "493 unique AREDL matches are ordered by the fetched AREDL ranking. The other 56 were appended in their relative original export order, with generated numeric positions. No relative difficulty was guessed. HorrorCore exclusion leaves 55 of these appended levels included.",
+    "invalidEvidence": "Exclude all 22 missing/invalid evidence records; preserve their original evidence values and first-victor flags for staff review"
   },
   "metadataGaps": [
     {
@@ -1365,117 +1368,445 @@
       "included": true
     }
   ],
-  "remainingEvidenceIssues": [
+  "remainingEvidenceIssues": [],
+  "restorationInstructions": "For Doradura/Ragnarok/Reanimate, staff must resolve the first victor before removing record exclusions and set exactly one first=true override. HorrorCore needs required song title/artist before removing its level exclusion. Regenerate inspection/validation after any change. For the 22 evidence exclusions, recover a valid evidence URL and change the matching override from exclude to resolve. If its original first flag was true, review first-victor ordering after restoring it.",
+  "excludedEvidenceRecords": [
     {
       "playerKey": "GDvladi",
       "levelKey": "acu",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 61079355,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "GDvladi",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "gdvladi",
+          "name": "GDvladi",
+          "recordNum": 15,
+          "video": "GDvladi"
+        }
+      ]
     },
     {
       "playerKey": "Martin",
       "levelKey": "acu",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 61079355,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "1",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 6,
+          "video": "1"
+        }
+      ]
     },
     {
       "playerKey": "rozengerj",
       "levelKey": "acu",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 61079355,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": true,
+      "originalUserEvidence": "penis",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "rozengerj",
+          "name": "rozengerj",
+          "recordNum": 0,
+          "video": "penis"
+        }
+      ]
     },
     {
       "playerKey": "Martin",
       "levelKey": "artificial ascent",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 27122654,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "ne go e kachil grrr",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 1,
+          "video": "ne go e kachil grrr"
+        }
+      ]
     },
     {
       "playerKey": "soletki",
       "levelKey": "azurite",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 62214792,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "soletki",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "soletki",
+          "name": "soletki",
+          "recordNum": 28,
+          "video": "soletki"
+        }
+      ]
     },
     {
       "playerKey": "stefandp",
       "levelKey": "azurite",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 62214792,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "ima video ama e unlisted i me murzi da go pitam",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "stefandp",
+          "name": "stefandp",
+          "recordNum": 1,
+          "video": "ima video ama e unlisted i me murzi da go pitam"
+        }
+      ]
     },
     {
       "playerKey": "Martin",
       "levelKey": "blade of justice",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 35448603,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "nqq video grr",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 1,
+          "video": "nqq video grr"
+        }
+      ]
     },
     {
       "playerKey": "Martin",
       "levelKey": "bloodbath",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 10565740,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "imam video",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 9,
+          "video": "imam video"
+        }
+      ]
     },
     {
       "playerKey": "evelyn",
       "levelKey": "cataclysm",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "evelyn",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "evelyn",
+          "name": "evelyn",
+          "recordNum": 2,
+          "video": "evelyn"
+        }
+      ]
     },
     {
       "playerKey": "LSiper",
       "levelKey": "cataclysm",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "da",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "lsiper",
+          "name": "LSiper",
+          "recordNum": 9,
+          "video": "da"
+        }
+      ]
     },
     {
       "playerKey": "Martin",
       "levelKey": "cataclysm",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "pak nqq video gei",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 10,
+          "video": "pak nqq video gei"
+        }
+      ]
     },
     {
       "playerKey": "rozengerj",
       "levelKey": "cataclysm",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "minal go e na stream sus sando mai idk",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "rozengerj",
+          "name": "rozengerj",
+          "recordNum": 15,
+          "video": "minal go e na stream sus sando mai idk"
+        }
+      ]
     },
     {
       "playerKey": "soletki",
       "levelKey": "cataclysm",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 3979721,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "soletki",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "soletki",
+          "name": "soletki",
+          "recordNum": 28,
+          "video": "soletki"
+        }
+      ]
     },
     {
       "playerKey": "gdStraightfly",
       "levelKey": "devil vortex",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 32969607,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": true,
+      "originalUserEvidence": "",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "gdstraightfly",
+          "name": "gdStraightfly",
+          "recordNum": 0,
+          "video": ""
+        }
+      ]
     },
     {
       "playerKey": "gst0",
       "levelKey": "fish fish godmode",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 89807521,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "gst0",
+          "name": "gst0",
+          "recordNum": 4,
+          "video": ""
+        }
+      ]
     },
     {
       "playerKey": "zInslanex",
       "levelKey": "forbidden isle",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 63775846,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "pishka",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "zinslanex",
+          "name": "zInslanex",
+          "recordNum": 4,
+          "video": "pishka"
+        }
+      ]
     },
     {
       "playerKey": "Martin",
       "levelKey": "glide",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 55184818,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "vidqh mu tvato na stream s klikove tei che vaji :D",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "martin",
+          "name": "Martin",
+          "recordNum": 3,
+          "video": "vidqh mu tvato na stream s klikove tei che vaji :D"
+        }
+      ]
     },
     {
       "playerKey": "GDvladi",
       "levelKey": "misty mountains",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 60708767,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "da",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "gdvladi",
+          "name": "GDvladi",
+          "recordNum": 1,
+          "video": "da"
+        }
+      ]
     },
     {
       "playerKey": "soletki",
       "levelKey": "showdown",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 93799148,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "1",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "soletki",
+          "name": "soletki",
+          "recordNum": 1,
+          "video": "1"
+        }
+      ]
     },
     {
       "playerKey": "clnfr",
       "levelKey": "shukufuku",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 93916671,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": false,
+      "originalUserEvidence": "",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "clnfr",
+          "name": "clnfr",
+          "recordNum": 1,
+          "video": ""
+        }
+      ]
     },
     {
       "playerKey": "rozengerj",
       "levelKey": "the ultimate phase",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 7174110,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": true,
+      "originalUserEvidence": "1",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "rozengerj",
+          "name": "rozengerj",
+          "recordNum": 0,
+          "video": "1"
+        }
+      ]
     },
     {
       "playerKey": "ANeph",
       "levelKey": "wasureta",
-      "actionNeeded": "Supply a valid evidence URL or explicitly exclude with a reason"
+      "actionNeeded": "Recover valid evidence before changing the exclusion to a resolve override; rerun validation and review first-victor ordering",
+      "levelId": 64658786,
+      "status": "Excluded from the import; retained for staff review",
+      "reason": "Administrator requested exclusion because the legacy record has missing or invalid evidence; preserve the original details in the staff review list",
+      "originalFirstVictorFlag": true,
+      "originalUserEvidence": "sex",
+      "originalLevelRecords": [
+        {
+          "playerSourceKey": "aneph",
+          "name": "ANeph",
+          "recordNum": 0,
+          "video": "sex"
+        }
+      ]
     }
   ],
-  "restorationInstructions": "For Doradura/Ragnarok/Reanimate, staff must resolve the first victor before removing record exclusions and set exactly one first=true override. HorrorCore needs required song title/artist before removing its level exclusion. Regenerate inspection/validation after any change."
+  "firstVictorBlockers": [
+    {
+      "levelKey": "acu",
+      "levelId": 61079355,
+      "levelTitle": "Acu",
+      "remainingIncludedRecords": 64,
+      "excludedMarkedFirstVictor": {
+        "playerKey": "rozengerj",
+        "levelKey": "acu",
+        "originalFirstVictorFlag": true
+      },
+      "status": "Blocks validation: the historical first-victor record is excluded and multiple other records remain",
+      "actionNeeded": "Recover valid evidence for the original first-victor record, or have staff decide how to handle the remaining records before import"
+    },
+    {
+      "levelKey": "the ultimate phase",
+      "levelId": 7174110,
+      "levelTitle": "The Ultimate Phase",
+      "remainingIncludedRecords": 5,
+      "excludedMarkedFirstVictor": {
+        "playerKey": "rozengerj",
+        "levelKey": "the ultimate phase",
+        "originalFirstVictorFlag": true
+      },
+      "status": "Blocks validation: the historical first-victor record is excluded and multiple other records remain",
+      "actionNeeded": "Recover valid evidence for the original first-victor record, or have staff decide how to handle the remaining records before import"
+    },
+    {
+      "levelKey": "wasureta",
+      "levelId": 64658786,
+      "levelTitle": "Wasureta",
+      "remainingIncludedRecords": 3,
+      "excludedMarkedFirstVictor": {
+        "playerKey": "ANeph",
+        "levelKey": "wasureta",
+        "originalFirstVictorFlag": true
+      },
+      "status": "Blocks validation: the historical first-victor record is excluded and multiple other records remain",
+      "actionNeeded": "Recover valid evidence for the original first-victor record, or have staff decide how to handle the remaining records before import"
+    }
+  ]
 }

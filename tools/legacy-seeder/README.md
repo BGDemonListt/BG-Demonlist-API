@@ -27,13 +27,17 @@ The administrator accepted this ordering. Excluding HorrorCore leaves 55 of thes
 appended levels included. Keep existing sort positions when adding metadata;
 final included positions are compacted. The original export is unchanged.
 
-Current inspection prepares 548 levels, 151 players, and 1732 records. HorrorCore
+Current inspection prepares 548 levels, 151 players, and 1710 records. HorrorCore
 is excluded. Doradura, Ragnarok, and Reanimate remain as levels, with all 21 of
 their records excluded pending staff confirmation of their first victors. The
-only remaining blockers are 22 invalid/missing evidence URLs. See the versioned
-[staff review snapshot](reports/staff-review.json) for the excluded records,
-optional metadata gaps, accepted unrated levels, and every appended position's
-provenance. `inspect` regenerates current metadata gaps in the local metadata audit.
+22 invalid/missing evidence records are also explicitly excluded. Their marked
+first-victor records leave three validation blockers: Acu, The Ultimate Phase,
+and Wasureta. Staff must recover valid first-victor evidence or decide how to
+handle the remaining records. See the versioned
+[staff review snapshot](reports/staff-review.json) for all excluded records with
+their original values, the remaining first-victor blockers, optional metadata
+gaps, accepted unrated levels, and every appended position's provenance.
+`inspect` regenerates current metadata gaps in the local metadata audit.
 
 Matching ignores case and excess whitespace. Unqualified names consider all
 AREDL entries sharing the base name, including creator and Solo/2P variants;

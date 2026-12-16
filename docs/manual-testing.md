@@ -134,6 +134,17 @@ the plan, and follow the guide's explicit apply command. Then:
 
 ## Demon Management, Tags, And Recalculation
 
+For thumbnail fallback, create/update a demon with a valid `overrideThumbnail`
+HTTP(S) URL and `overrideThumbnailEnabled: false`. Verify details, list cards,
+and nested player/event summaries expose both values. Run the Postman enable and
+disable thumbnail requests as an admin: disabling must retain the URL and both
+toggles must preserve positions and points. Enabling without a configured URL,
+missing/null `enabled`, malformed URLs, credential-bearing URLs, or URLs longer
+than 2048 characters must fail with 400. User/anonymous toggle requests must fail
+with the configured authorization status. In the frontend, break the YouTube
+thumbnail and confirm the override is used only while enabled; an invalid override
+must terminate at a placeholder instead of triggering an image retry loop.
+
 1. Authenticate as an admin.
 2. Create one or more skillset tags if you have not already.
 3. Run `Create Demon` twice with different `levelId` values and positions `1` and `2`.

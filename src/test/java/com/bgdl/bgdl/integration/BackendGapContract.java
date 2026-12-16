@@ -146,6 +146,37 @@ abstract class BackendGapContract {
     }
 
     @Test
+    void thumbnailOverridePersistsAcrossReadsAndToggleRetainsConfiguredUrl() {
+        DemonRequest request = demonRequest(91501L);
+        request.setOverrideThumbnail("https://example.com/level-thumbnail.png");
+        request.setOverrideThumbnailEnabled(true);
+        demons.createDemon(request);
+        entityManager.flush();
+        entityManager.clear();
+
+        var detail = demons.getDemonByLevelId(91501L);
+        assertEquals("https://example.com/level-thumbnail.png", detail.getOverrideThumbnail());
+        assertTrue(detail.isOverrideThumbnailEnabled());
+        var summary = demons.getAllDemons("", null, 1, 20, null, null, DemonSort.POSITION, TagMatch.ANY)
+                .getContent().getFirst();
+        assertEquals(detail.getOverrideThumbnail(), summary.getOverrideThumbnail());
+        assertTrue(summary.isOverrideThumbnailEnabled());
+
+        demons.setThumbnailOverrideEnabled(91501L, false);
+        entityManager.flush();
+        entityManager.clear();
+        detail = demons.getDemonByLevelId(91501L);
+        assertFalse(detail.isOverrideThumbnailEnabled());
+        assertEquals("https://example.com/level-thumbnail.png", detail.getOverrideThumbnail());
+        request.setOverrideThumbnail(null);
+        request.setOverrideThumbnailEnabled(false);
+        demons.update(91501L, request);
+        entityManager.flush();
+        assertNull(demons.getDemonByLevelId(91501L).getOverrideThumbnail());
+        assertThrows(BadRequestException.class, () -> demons.setThumbnailOverrideEnabled(91501L, true));
+    }
+
+    @Test
     void publicRecordsHidePrivateDataAndCountOnlyActiveFullVictors() {
         Demon demon = demon(92001, 1);
         Player partial = player("Partial", 0, null);

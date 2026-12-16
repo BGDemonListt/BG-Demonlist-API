@@ -2,6 +2,8 @@ package com.bgdl.bgdl.models.request;
 
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
 import com.bgdl.bgdl.enums.gd.Length;
+import com.bgdl.bgdl.validation.HttpUrl;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.util.LinkedHashSet;
@@ -20,6 +22,10 @@ public class DemonRequest {
     private String description;
     private String levelPassword;
     private String youtubeUrl;
+    @HttpUrl
+    @Size(max = 2048)
+    private String overrideThumbnail;
+    private boolean overrideThumbnailEnabled;
     private String musicName;
     private long musicId;
     private String musicCreatorName;
@@ -36,4 +42,9 @@ public class DemonRequest {
 
     @Size(max = 4, message = "Един демон може да има най-много 4 skillset тага!")
     private Set<UUID> skillsetTagIds = new LinkedHashSet<>();
+
+    @AssertTrue(message = "An enabled thumbnail override requires an overrideThumbnail URL")
+    public boolean isThumbnailOverrideValid() {
+        return !overrideThumbnailEnabled || overrideThumbnail != null;
+    }
 }

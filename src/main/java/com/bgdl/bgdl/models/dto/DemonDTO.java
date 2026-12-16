@@ -17,6 +17,8 @@ public class DemonDTO extends DemonBaseDTO{
     private String description;
     private String levelPassword;
     private String youtubeUrl;
+    private String overrideThumbnail;
+    private boolean overrideThumbnailEnabled;
     private String musicName;
     private long musicId;
     private String musicCreatorName;

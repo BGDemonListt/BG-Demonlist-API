@@ -28,5 +28,7 @@ public interface DemonService {
 
     DemonResponse update(long levelId, DemonRequest demonRequest);
 
+    DemonResponse setThumbnailOverrideEnabled(long levelId, boolean enabled);
+
     void delete(UUID id);
 }

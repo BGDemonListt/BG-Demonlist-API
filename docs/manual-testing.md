@@ -139,6 +139,13 @@ null in detail reads. Set a known value through full PUT, then omit/send null to
 clear it. Empty, whitespace-only, and over-255-character provided passwords must
 return 400. Existing nonblank passwords must survive the V18 migration.
 
+After V19, create a demon with `description: ""`, `musicId: 0`, and `musicUrl: null`.
+Verify the empty description and official ID 0 survive a detail read. Full PUT
+can set a known music ID/URL and then clear them by omitting or sending null;
+detail reads must return null rather than 0 for an unknown ID. Negative music IDs,
+null/omitted descriptions, and blank or overlong provided music URLs must return
+400. Existing descriptions and music metadata must survive migration unchanged.
+
 For thumbnail fallback, create/update a demon with a valid `overrideThumbnail`
 HTTP(S) URL and `overrideThumbnailEnabled: false`. Verify details, list cards,
 and nested player/event summaries expose both values. Run the Postman enable and

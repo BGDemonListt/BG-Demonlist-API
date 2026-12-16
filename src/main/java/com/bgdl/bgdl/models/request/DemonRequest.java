@@ -5,6 +5,7 @@ import com.bgdl.bgdl.enums.gd.Length;
 import com.bgdl.bgdl.validation.HttpUrl;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.LinkedHashSet;
@@ -20,6 +21,7 @@ public class DemonRequest {
     private long levelId;
     private String creatorName;
     private long creatorId;
+    @NotNull
     private String description;
     @Size(max = 255)
     @Pattern(regexp = "(?s).*[^\\p{javaWhitespace}].*", message = "Level password must be null or nonblank")
@@ -30,8 +32,11 @@ public class DemonRequest {
     private String overrideThumbnail;
     private boolean overrideThumbnailEnabled;
     private String musicName;
-    private long musicId;
+    @Min(value = 0, message = "Music ID must be nonnegative")
+    private Long musicId;
     private String musicCreatorName;
+    @Size(max = 255)
+    @Pattern(regexp = "(?s).*[^\\p{javaWhitespace}].*", message = "Music URL must be null or nonblank")
     private String musicUrl;
     private int requirement;
     private int position;

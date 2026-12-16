@@ -44,7 +44,6 @@ public class Demon extends BaseEntity {
     private Long creatorId;
 
     @NotNull
-    @NotBlank(message = "Описанието е задължително")
     @Column(columnDefinition = "text")
     private String description;
 
@@ -67,16 +66,15 @@ public class Demon extends BaseEntity {
     @NotBlank(message = "Името на музиката е задължително")
     private String musicName;
 
-    @NotNull
-    @Min(value = 1, message = "ID на музиката е задължително")
+    @Min(value = 0, message = "Music ID must be nonnegative")
     private Long musicId;
 
     @NotNull
     @NotBlank(message = "Името на автора на музиката е задължително")
     private String musicCreatorName;
 
-    @NotNull
-    @NotBlank(message = "URL адресът на музиката е задължителен")
+    @Size(max = 255)
+    @Pattern(regexp = "(?s).*[^\\p{javaWhitespace}].*", message = "Music URL must be null or nonblank")
     private String musicUrl;
 
     @NotNull

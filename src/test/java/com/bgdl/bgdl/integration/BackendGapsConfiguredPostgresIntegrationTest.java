@@ -84,6 +84,18 @@ class BackendGapsConfiguredPostgresIntegrationTest extends BackendGapContract {
                 assertNull(jdbc.queryForObject("SELECT level_password FROM demons WHERE id = ?", String.class, demonId));
                 assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
                         "UPDATE demons SET level_password = ' ' WHERE id = ?", demonId));
+                assertEquals("Description", jdbc.queryForObject(
+                        "SELECT description FROM demons WHERE id = ?", String.class, demonId));
+                jdbc.update("UPDATE demons SET description = '', music_id = 0, music_url = NULL WHERE id = ?", demonId);
+                assertEquals("", jdbc.queryForObject("SELECT description FROM demons WHERE id = ?", String.class, demonId));
+                assertEquals(0L, jdbc.queryForObject("SELECT music_id FROM demons WHERE id = ?", Long.class, demonId));
+                assertNull(jdbc.queryForObject("SELECT music_url FROM demons WHERE id = ?", String.class, demonId));
+                jdbc.update("UPDATE demons SET music_id = NULL WHERE id = ?", demonId);
+                assertNull(jdbc.queryForObject("SELECT music_id FROM demons WHERE id = ?", Long.class, demonId));
+                assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                        "UPDATE demons SET music_id = -1 WHERE id = ?", demonId));
+                assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                        "UPDATE demons SET music_url = ' ' WHERE id = ?", demonId));
                 assertNull(jdbc.queryForObject("SELECT override_thumbnail FROM demons WHERE id = ?", String.class, demonId));
                 assertFalse(Boolean.TRUE.equals(jdbc.queryForObject(
                         "SELECT override_thumbnail_enabled FROM demons WHERE id = ?", Boolean.class, demonId)));

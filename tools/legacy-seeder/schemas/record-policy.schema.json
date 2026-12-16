@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "status": {
+      "type": "string",
+      "const": "ACCEPTED"
+    },
+    "progress": {
+      "type": "number",
+      "const": 100
+    },
+    "evidence": {
+      "type": "string",
+      "const": "require-valid-url"
+    },
+    "rawFootage": {
+      "type": "string",
+      "enum": [
+        "legacy-null",
+        "require"
+      ]
+    },
+    "ordering": {
+      "type": "string",
+      "const": "legacy-first-then-record-number"
+    },
+    "singleRecordIsFirstVictor": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "status",
+    "progress",
+    "evidence",
+    "rawFootage",
+    "ordering",
+    "singleRecordIsFirstVictor"
+  ],
+  "additionalProperties": false,
+  "title": "record-policy.json"
+}

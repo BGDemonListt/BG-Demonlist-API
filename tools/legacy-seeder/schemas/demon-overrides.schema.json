@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "levelTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "creatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "creatorId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "description": {
+          "type": "string"
+        },
+        "levelPassword": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "youtubeUrl": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255,
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overrideThumbnail": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overrideThumbnailEnabled": {
+          "type": "boolean"
+        },
+        "musicName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "musicId": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "musicCreatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "musicUrl": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255,
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requirement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": [
+            "EASY",
+            "MEDIUM",
+            "HARD",
+            "INSANE",
+            "EXTREME"
+          ]
+        },
+        "length": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "TINY",
+                "SHORT",
+                "MEDIUM",
+                "LONG",
+                "XL",
+                "PLATFORMER"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durationLabel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gameVersion": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "levels": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "excludeReason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "position": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "levelTitle": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "creatorName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "creatorId": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "description": {
+                "type": "string"
+              },
+              "levelPassword": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "youtubeUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 255,
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "overrideThumbnail": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "overrideThumbnailEnabled": {
+                "type": "boolean"
+              },
+              "musicName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "musicId": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "musicCreatorName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "musicUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 255,
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "requirement": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "difficulty": {
+                "type": "string",
+                "enum": [
+                  "EASY",
+                  "MEDIUM",
+                  "HARD",
+                  "INSANE",
+                  "EXTREME"
+                ]
+              },
+              "length": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "TINY",
+                      "SHORT",
+                      "MEDIUM",
+                      "LONG",
+                      "XL",
+                      "PLATFORMER"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "durationLabel": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "gameVersion": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "metadata"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "defaults",
+    "levels"
+  ],
+  "additionalProperties": false,
+  "title": "demon-overrides.json"
+}

@@ -40,6 +40,15 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 - Demon `levelPassword` is optional: omitted or null means unavailable. A provided value must be nonblank and at most 255 characters.
 - Demon descriptions may be empty strings. `musicId` and `musicUrl` may be null when unknown; official song ID `0` is valid. Provided music IDs must be nonnegative and provided music URLs must be nonblank and at most 255 characters.
 
+## Legacy Database Seeder
+
+The standalone [TypeScript seeder](tools/legacy-seeder/README.md) provides separate
+JSON configurations, a complete 549-entry level ID mapping, offline
+inspection/validation, metadata caching, reviewable import plans, transactional
+application, and read-only verification. It requires Node.js 24+ and Flyway V19.
+Only its explicit `apply` command imports data; no import runs during installation
+or inspection. The supplied export remains in an ignored local input directory.
+
 ## Environment configuration
 
 The application reads its runtime settings from environment variables referenced in `src/main/resources/application.yaml`.

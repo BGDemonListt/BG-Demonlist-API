@@ -116,6 +116,7 @@ clears existing music IDs and URLs. Music names and artist names remain required
 The existing 323-point formula and raw-footage requirement for new submissions
 are unchanged. Legacy import timestamps are synthetic ordering values rather
 than recovered completion dates; imported private notes document this provenance.
+See [the seeder guide](../tools/legacy-seeder/README.md) for preparation and checks.
 
 ## Demon thumbnail fallback
 

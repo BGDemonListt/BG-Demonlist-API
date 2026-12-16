@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "host": "localhost",
+  "port": 5432,
+  "database": "bgdl",
+  "userEnvironmentVariable": "BGDL_SEED_DB_USER",
+  "passwordEnvironmentVariable": "BGDL_SEED_DB_PASSWORD",
+  "ssl": "disable",
+  "caFile": null,
+  "maintenanceModeAcknowledged": false
+}

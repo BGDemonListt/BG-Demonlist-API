@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "packs": {
+      "type": "string",
+      "const": "archive"
+    },
+    "tiers": {
+      "type": "string",
+      "const": "archive"
+    },
+    "guidelines": {
+      "type": "string",
+      "const": "archive"
+    },
+    "icons": {
+      "type": "string",
+      "const": "archive"
+    },
+    "unknownFields": {
+      "type": "string",
+      "const": "archive"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "packs",
+    "tiers",
+    "guidelines",
+    "icons",
+    "unknownFields"
+  ],
+  "additionalProperties": false,
+  "title": "content-policy.json"
+}

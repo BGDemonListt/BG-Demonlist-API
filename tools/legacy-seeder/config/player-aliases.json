@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "aliases": {
+    "Koki": {
+      "playerKey": "koki",
+      "reason": "Confirmed by the list administrator: Koki and koki are the same player"
+    },
+    "koki": {
+      "playerKey": "koki",
+      "reason": "Canonical player retains the existing province and complete record data"
+    }
+  }
+}

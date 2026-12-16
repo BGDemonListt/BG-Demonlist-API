@@ -44,6 +44,7 @@ class DemonThumbnailValidationTest {
     @Test
     void enabledOverrideRequiresUrlInRequestAndEntityAndEnforcesLength() {
         DemonRequest request = new DemonRequest();
+        request.setDescription("");
         assertTrue(VALIDATOR.validateProperty(request, "thumbnailOverrideValid").isEmpty());
         request.setOverrideThumbnailEnabled(true);
         assertFalse(VALIDATOR.validateProperty(request, "thumbnailOverrideValid").isEmpty());

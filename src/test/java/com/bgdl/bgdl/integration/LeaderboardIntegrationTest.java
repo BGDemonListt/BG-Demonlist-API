@@ -357,7 +357,7 @@ class LeaderboardIntegrationTest {
         request.setDescription("Test demon");
         request.setLevelPassword("password");
         request.setMusicName("Track");
-        request.setMusicId(1);
+        request.setMusicId(1L);
         request.setMusicCreatorName("Artist");
         request.setMusicUrl("https://example.com/music");
         request.setRequirement(100);

@@ -49,6 +49,12 @@ it or send null when unavailable; hide the password display/copy action for null
 Provided passwords remain nonblank and limited to 255 characters. Full PUT
 omission clears a previously stored level password.
 
+Demon descriptions may be empty strings. Preserve empty values in edit forms and
+omit the description section when empty; do not send null for this field.
+`musicId` and `musicUrl` may be null when unknown. Use an explicit null check for
+song IDs because 0 identifies an official song. Hide song links when the URL is
+null. Full PUT omission clears a stored music ID or URL.
+
 The public record response intentionally omits raw footage and notes. Partial
 accepted runs appear in the record rows, but only 100% runs count as victors.
 First Victor uses the earliest submission timestamp, with a record UUID

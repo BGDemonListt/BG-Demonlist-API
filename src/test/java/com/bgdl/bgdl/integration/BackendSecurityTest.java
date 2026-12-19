@@ -12,7 +12,9 @@ import com.bgdl.bgdl.controllers.SkillsetTagController;
 import com.bgdl.bgdl.controllers.StatsController;
 import com.bgdl.bgdl.controllers.UserController;
 import com.bgdl.bgdl.controllers.auth.AuthenticationController;
+import com.bgdl.bgdl.models.request.EventRequest;
 import com.bgdl.bgdl.models.response.AdminUserResponse;
+import com.bgdl.bgdl.models.response.EventResponse;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.security.cookies.AuthCookieService;
 import com.bgdl.bgdl.security.filter.JwtAuthenticationFilter;
@@ -28,6 +30,7 @@ import com.bgdl.bgdl.services.StatsService;
 import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.auth.AuthenticationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -57,9 +60,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {UserController.class, RecordSubmissionController.class, SkillsetTagController.class,
@@ -176,7 +182,78 @@ class BackendSecurityTest {
                 request(HttpMethod.DELETE, "/api/v1/badges/" + ID),
                 request(HttpMethod.PUT, "/api/v1/badges/" + ID + "/players/" + ID),
                 request(HttpMethod.DELETE, "/api/v1/badges/" + ID + "/players/" + ID),
-                request(HttpMethod.DELETE, "/api/v1/events/" + ID));
+                request(HttpMethod.DELETE, "/api/v1/events/" + ID),
+                request(HttpMethod.DELETE, "/api/v1/users/" + ID + "/player"),
+                post("/api/v1/events").content("""
+                        {"titleBg":"BG","titleEn":"EN","startedAt":"2026-12-01T00:00:00"}
+                        """),
+                request(HttpMethod.PUT, "/api/v1/events/" + ID).content("""
+                        {"titleBg":"BG","titleEn":"EN","startedAt":"2026-12-01T00:00:00"}
+                        """));
+    }
+
+    @Test
+    void anonymousCannotUnlinkOwnOrAnotherPlayer() throws Exception {
+        mvc.perform(delete("/api/v1/users/me/player")).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/users/" + ID + "/player")).andExpect(status().isForbidden());
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void selfUnlinkUsesAuthenticatedIdAndIgnoresClientSuppliedId() throws Exception {
+        PublicUserResponse user = new PublicUserResponse();
+        user.setId(UUID.fromString(ID));
+        mvc.perform(delete("/api/v1/users/me/player").requestAttr(JwtAuthenticationFilter.USER_KEY, user)
+                .param("userId", UUID.randomUUID().toString())).andExpect(status().isNoContent());
+        verify(userService).unlinkPlayerFromUser(user.getId());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminCanUnlinkTargetAndOwnPlayer() throws Exception {
+        UUID targetId = UUID.randomUUID();
+        mvc.perform(delete("/api/v1/users/" + targetId + "/player")).andExpect(status().isNoContent());
+        verify(userService).unlinkPlayerFromUser(targetId);
+        PublicUserResponse user = new PublicUserResponse();
+        user.setId(UUID.fromString(ID));
+        mvc.perform(delete("/api/v1/users/me/player").requestAttr(JwtAuthenticationFilter.USER_KEY, user))
+                .andExpect(status().isNoContent());
+        verify(userService).unlinkPlayerFromUser(user.getId());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void ongoingEventAcceptsOmittedEndAndReturnsImages() throws Exception {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 1, 0, 0);
+        when(eventService.save(eq(null), any(EventRequest.class))).thenReturn(new EventResponse(
+                UUID.fromString(ID), "BG", "EN", null, null, null, null,
+                "/files/events/event-lucid.png", "/files/events/badge-extended.png", start, null, true));
+        mvc.perform(post("/api/v1/events").contentType(MediaType.APPLICATION_JSON).content("""
+                {"titleBg":"BG","titleEn":"EN","startedAt":"2026-12-01T00:00:00","active":true,
+                 "bannerImage":"/files/events/event-lucid.png","badgeImage":"/files/events/badge-extended.png"}
+                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("bannerImage").value("/files/events/event-lucid.png"))
+                .andExpect(jsonPath("badgeImage").value("/files/events/badge-extended.png"))
+                .andExpect(jsonPath("endsAt").isEmpty());
+        verify(eventService).save(null, new EventRequest("BG", "EN", null, null, null, null,
+                "/files/events/event-lucid.png", "/files/events/badge-extended.png", start, null, true));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void oversizedEventImagesAndMissingStartFailBeforePersistence() throws Exception {
+        String base = """
+                {"titleBg":"BG","titleEn":"EN","startedAt":"2026-12-01T00:00:00","endsAt":null}
+                """;
+        for (String body : new String[]{base.replace("}", ",\"bannerImage\":\"" + "x".repeat(2049) + "\"}"),
+                base.replace("}", ",\"badgeImage\":\"" + "x".repeat(256) + "\"}"),
+                base.replace("\"2026-12-01T00:00:00\"", "null")}) {
+            mvc.perform(post("/api/v1/events").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(eventService);
     }
 
     @Test

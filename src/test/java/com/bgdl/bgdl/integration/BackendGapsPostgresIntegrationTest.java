@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
         "spring.datasource.driver-class-name=org.postgresql.Driver"
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class BackendGapsPostgresIntegrationTest extends BackendGapContract {
+class BackendGapsPostgresIntegrationTest extends CommunityEventPostgresContract {
     @Autowired private DataSource dataSource;
 
     @Container

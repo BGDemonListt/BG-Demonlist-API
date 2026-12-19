@@ -6,6 +6,7 @@ import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import com.bgdl.bgdl.enums.Role;
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
+import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
@@ -20,6 +21,7 @@ import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.LeaderboardService;
 import com.bgdl.bgdl.services.impl.PlayerClaimServiceImpl;
 import com.bgdl.bgdl.services.impl.UserServiceImpl;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -34,6 +36,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -48,6 +51,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PlayerClaimServiceImpl.class, UserServiceImpl.class})
 class PlayerClaimIntegrationTest {
+    @Autowired
+    private EntityManager entityManager;
     @Autowired
     private PlayerClaimService playerClaimService;
     @Autowired
@@ -69,6 +74,50 @@ class PlayerClaimIntegrationTest {
     private ModelMapper modelMapper;
     @MockBean
     private LeaderboardService leaderboardService;
+
+    @Test
+    void unlinkPersistsAndAllowsAnotherClaimWhilePreservingPlayerAndRecords() {
+        Player previous = playerRepository.saveAndFlush(player("Previous Player"));
+        Player target = playerRepository.saveAndFlush(player("New Target"));
+        User requester = userRepository.saveAndFlush(user("unlink@example.com", Role.USER, previous));
+        User admin = userRepository.saveAndFlush(user("unlink-admin@example.com", Role.ADMIN, null));
+        var record = recordSubmissionRepository.saveAndFlush(record(previous, recordDemon(),
+                RecordSubmissionStatus.ACCEPTED));
+        assertFalse(userService.canRequestPlayerClaim(requester));
+
+        userService.unlinkPlayerFromUser(requester.getId());
+        entityManager.flush();
+        entityManager.clear();
+
+        User unlinked = userRepository.findById(requester.getId()).orElseThrow();
+        assertNull(unlinked.getPlayer());
+        assertTrue(userService.canRequestPlayerClaim(unlinked));
+        assertFalse(userRepository.existsByPlayer_Id(previous.getId()));
+        assertNull(playerRepository.findById(previous.getId()).orElseThrow().getDeletedAt());
+        assertEquals(previous.getId(), recordSubmissionRepository.findById(record.getId()).orElseThrow()
+                .getHolder().getId());
+        userService.unlinkPlayerFromUser(requester.getId());
+
+        var claim = playerClaimService.requestClaim(requester.getId(), target.getId());
+        assertEquals(PlayerClaimStatus.PENDING, claim.getStatus());
+        playerClaimService.decide(claim.getId(), admin.getId(), true);
+        entityManager.flush();
+        entityManager.clear();
+        assertEquals(target.getId(), userRepository.findById(requester.getId()).orElseThrow().getPlayer().getId());
+    }
+
+    @Test
+    void unlinkRejectsDeletedAndMissingAccountsAndKeepsDeletedAccountOwnership() {
+        Player player = playerRepository.saveAndFlush(player("Retained Player"));
+        User deleted = userRepository.saveAndFlush(user("deleted-unlink@example.com", Role.USER, player));
+        deleted.delete();
+        userRepository.saveAndFlush(deleted);
+        entityManager.clear();
+
+        assertThrows(UserNotFoundException.class, () -> userService.unlinkPlayerFromUser(deleted.getId()));
+        assertThrows(UserNotFoundException.class, () -> userService.unlinkPlayerFromUser(UUID.randomUUID()));
+        assertTrue(userRepository.existsByPlayer_Id(player.getId()));
+    }
 
     @Test
     void acceptingClaimPersistsNewOwnerAndDetachesPreviousPlayer() {

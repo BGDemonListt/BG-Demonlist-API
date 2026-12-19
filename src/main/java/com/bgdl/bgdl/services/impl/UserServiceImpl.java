@@ -288,8 +288,20 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public boolean canRequestPlayerClaim(User user) {
-        return user.getPlayer() != null
-                && recordSubmissionRepository.countByDeletedAtIsNullAndHolder_Id(user.getPlayer().getId()) == 0;
+        return user.getPlayer() == null
+                || recordSubmissionRepository.countByDeletedAtIsNullAndHolder_Id(user.getPlayer().getId()) == 0;
+    }
+
+    @Override
+    @Transactional
+    public void unlinkPlayerFromUser(UUID userId) {
+        User user = userRepository.findActiveByIdForUpdate(userId)
+                .orElseThrow(UserNotFoundException::new);
+        if (user.getPlayer() == null) {
+            return;
+        }
+        user.setPlayer(null);
+        userRepository.save(user);
     }
 
     @Override

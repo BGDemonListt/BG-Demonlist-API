@@ -52,8 +52,10 @@ public class EventServiceImpl implements EventService {
     @Override
     @Transactional
     public EventResponse save(UUID id, EventRequest request) {
-        if (request.startedAt() == null || request.endsAt() == null
-                || !request.endsAt().isAfter(request.startedAt())) {
+        if (request.startedAt() == null) {
+            throw new BadRequestException("Event start date is required.");
+        }
+        if (request.endsAt() != null && !request.endsAt().isAfter(request.startedAt())) {
             throw new BadRequestException("Event end must be after its start.");
         }
         CommunityEvent event = id == null ? new CommunityEvent() : findEvent(id);
@@ -61,6 +63,8 @@ public class EventServiceImpl implements EventService {
         event.setTitleEn(request.titleEn().trim());
         event.setDescriptionBg(request.descriptionBg());
         event.setDescriptionEn(request.descriptionEn());
+        event.setBannerImage(normalizeBlank(request.bannerImage()));
+        event.setBadgeImage(normalizeBlank(request.badgeImage()));
         event.setStartedAt(request.startedAt());
         event.setEndsAt(request.endsAt());
         event.setActive(request.active());
@@ -88,6 +92,11 @@ public class EventServiceImpl implements EventService {
         return new EventResponse(event.getId(), event.getTitleBg(), event.getTitleEn(), event.getDescriptionBg(),
                 event.getDescriptionEn(), event.getDemon() == null || event.getDemon().getDeletedAt() != null
                 ? null : event.getDemon().getId(), event.getBadge() == null || event.getBadge().getDeletedAt() != null
-                ? null : event.getBadge().getId(), event.getStartedAt(), event.getEndsAt(), event.isActive());
+                ? null : event.getBadge().getId(), event.getBannerImage(), event.getBadgeImage(),
+                event.getStartedAt(), event.getEndsAt(), event.isActive());
+    }
+
+    private String normalizeBlank(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

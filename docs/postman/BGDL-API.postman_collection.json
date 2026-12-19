@@ -515,6 +515,46 @@
             "header": [],
             "url": "{{baseUrl}}/api/v1/users/{{userId}}"
           }
+        },
+        {
+          "name": "Admin Unlink Player From User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/player",
+            "description": "ADMIN only. Unlinks an active account from its player; 204 even if already unlinked, 404 for missing/deleted accounts. Retains the player, records, scores and badges."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unlink My Player",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/users/me/player",
+            "description": "USER or ADMIN. Uses only the authenticated account ID and the general API rate limit. Returns 204 even if already unlinked; missing/deleted account returns 404. Retains player data and permits a new player claim unless one is pending."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1106,7 +1146,8 @@
               "mode": "raw",
               "raw": "{\n  \"playerId\": \"{{claimedPlayerId}}\"\n}"
             },
-            "url": "{{baseUrl}}/api/v1/player-claims"
+            "url": "{{baseUrl}}/api/v1/player-claims",
+            "description": "USER or ADMIN. Accounts with no linked player or with no active submissions on their linked player may claim an active unowned player. An existing pending claim still returns 400. Unlinking retains historical records on the former player."
           },
           "event": [
             {
@@ -1477,7 +1518,7 @@
                 }
               ]
             },
-            "description": "Public published (active=true) events, newest start first. active is a publishing flag; dates describe the event window."
+            "description": "Public published (active=true) events, newest start first. active is a publishing flag; dates describe the event window. Event responses include nullable bannerImage, badgeImage and endsAt (null means ongoing). Seeded image paths use /files/events/; resolve against the API origin."
           },
           "event": [
             {
@@ -1524,7 +1565,7 @@
                 }
               ]
             },
-            "description": "ADMIN only. Includes published events and drafts. Optional active=true|false filter."
+            "description": "ADMIN only. Includes published events and drafts. Optional active=true|false filter. Responses include nullable bannerImage, badgeImage and endsAt (null means ongoing)."
           },
           "event": [
             {
@@ -1546,7 +1587,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
-            "description": "Public. Drafts and soft-deleted events return 404."
+            "description": "Public. Drafts and soft-deleted events return 404. Event responses include nullable bannerImage, badgeImage and endsAt (null means ongoing). Seeded image paths use /files/events/; resolve against the API origin."
           },
           "event": [
             {
@@ -1571,10 +1612,10 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/events",
-            "description": "ADMIN only. endsAt must follow startedAt; optional demonId/badgeId must reference active entities. Timestamps follow the API local ISO date-time convention.",
+            "description": "ADMIN only. Returns 201. startedAt is required. endsAt may be omitted/null for ongoing events; a provided end must be strictly after start. Optional bannerImage (max 2048) and badgeImage (max 255) are trimmed; blank/omitted values become null. Optional demonId/badgeId must reference active entities. Timestamps use local ISO date-time.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titleBg\": \"Community Challenge\",\n  \"titleEn\": \"Community Challenge\",\n  \"descriptionBg\": \"Complete the challenge.\",\n  \"descriptionEn\": \"Complete the challenge.\",\n  \"demonId\": null,\n  \"badgeId\": null,\n  \"startedAt\": \"2026-12-14T12:00:00\",\n  \"endsAt\": \"2026-12-21T12:00:00\",\n  \"active\": true\n}"
+              "raw": "{\n  \"titleBg\": \"Community Challenge\",\n  \"titleEn\": \"Community Challenge\",\n  \"descriptionBg\": \"Complete the challenge.\",\n  \"descriptionEn\": \"Complete the challenge.\",\n  \"demonId\": null,\n  \"badgeId\": null,\n  \"bannerImage\": \"/files/events/event-lucid.png\",\n  \"badgeImage\": \"/files/events/badge-extended.png\",\n  \"startedAt\": \"2026-12-01T00:00:00\",\n  \"endsAt\": \"2027-01-01T00:00:00\",\n  \"active\": true\n}"
             }
           },
           "event": [
@@ -1584,7 +1625,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Expected status', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('eventId', pm.response.json().id);"
+                  "pm.collectionVariables.set('eventId', pm.response.json().id);",
+                  "pm.test('Event media fields', () => { const event = pm.response.json(); pm.expect(event.bannerImage).to.eql('/files/events/event-lucid.png'); pm.expect(event.badgeImage).to.eql('/files/events/badge-extended.png'); });"
                 ]
               }
             }
@@ -1601,10 +1643,10 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/events/{{eventId}}",
-            "description": "ADMIN only; full replacement with the same validation as create.",
+            "description": "ADMIN only. Full replacement; omitted images clear existing values. startedAt is required. endsAt may be omitted/null for ongoing events; a provided end must be strictly after start. Optional bannerImage (max 2048) and badgeImage (max 255) are trimmed; blank/omitted values become null. Optional demonId/badgeId must reference active entities. Timestamps use local ISO date-time.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titleBg\": \"Community Challenge\",\n  \"titleEn\": \"Community Challenge\",\n  \"descriptionBg\": \"Complete the challenge.\",\n  \"descriptionEn\": \"Complete the challenge.\",\n  \"demonId\": null,\n  \"badgeId\": null,\n  \"startedAt\": \"2026-12-14T12:00:00\",\n  \"endsAt\": \"2026-12-21T12:00:00\",\n  \"active\": true\n}"
+              "raw": "{\n  \"titleBg\": \"Community Challenge\",\n  \"titleEn\": \"Community Challenge\",\n  \"descriptionBg\": \"Complete the challenge.\",\n  \"descriptionEn\": \"Complete the challenge.\",\n  \"demonId\": null,\n  \"badgeId\": null,\n  \"bannerImage\": \"/files/events/event-lucid.png\",\n  \"badgeImage\": \"/files/events/badge-extended.png\",\n  \"startedAt\": \"2026-12-01T00:00:00\",\n  \"endsAt\": null,\n  \"active\": true\n}"
             }
           },
           "event": [
@@ -1613,7 +1655,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected status', () => pm.response.to.have.status(200));"
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "pm.test('Event media fields', () => { const event = pm.response.json(); pm.expect(event.bannerImage).to.eql('/files/events/event-lucid.png'); pm.expect(event.badgeImage).to.eql('/files/events/badge-extended.png'); });",
+                  "pm.test('Ongoing event', () => pm.expect(pm.response.json().endsAt).to.eql(null));"
                 ]
               }
             }

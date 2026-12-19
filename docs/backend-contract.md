@@ -167,18 +167,27 @@ The region catalog contains 28 entries, including distinct `SOFIA` and
   the existing unique account/player relationship.
 - `GET /players/all?name=&unownedOnly=false&page=1&size=20` requires ADMIN and
   searches all active players. Items include `owned` with no account details.
-- `GET /player-claims/me?status=PENDING&page=1&size=20` requires USER or ADMIN
-  and scopes results to the authenticated requester; status is optional.
-- `DELETE /users/{id}/player` requires ADMIN; `DELETE /users/me/player` requires
-  USER or ADMIN and uses the authenticated account ID with the general API rate
-  limit. Both return 204 when already unlinked and 404 for a missing/deleted
+- `GET /player-claims/me` requires USER or ADMIN and returns
+  `{ "player": PlayerDetailsResponse | null, "pendingClaim": PlayerClaimRequestResponse | null }`
+  for the authenticated account. `player` is the currently linked active player,
+  including full profile details (completed demons, hardest demon, badges, region,
+  points, position, createdAt, firstVictorsCount), even if assigned directly by an
+  admin rather than through a claim. `pendingClaim` is the account's active
+  PENDING request, if any. Missing or soft-deleted linked players and absent
+  pending requests are returned as null. Accepted/rejected history is excluded;
+  admins retain access to it through `GET /player-claims`. This replaces the
+  former PageResponse contract; status/page/size no longer filter or paginate it.
+  `auth/me` and `PublicUserResponse` are unchanged.
+- `DELETE /users/{id}/player` requires ADMIN and is intended for the admin panel.
+  The self-service `DELETE /users/me/player` route is removed. The admin route
+  returns 204 when already unlinked and 404 for a missing/deleted
   account. The service locks the active account before removing its association.
   The player, records, leaderboard points and awards remain unchanged; the former
   player becomes unowned. Unlinked accounts may request a new claim, including
   when the former player has records. Linked accounts still require no active
   submissions on their player. An existing pending claim continues to block new
-  requests. Claim acceptance attaches the new player as usual. These endpoints
-  do not clear login cookies or replace a missing player. Existing Google sign-in
+  requests. Claim acceptance attaches the new player as usual. This endpoint
+  does not clear login cookies or replace a missing player. Existing Google sign-in
   still creates a default player when none is linked; new claims can be submitted
   in the current session without signing in again.
 - Admin records and claims accept optional `status`, `search`, `page`, `size`.

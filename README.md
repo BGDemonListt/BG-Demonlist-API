@@ -34,7 +34,7 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 - Flyway applies migrations in `src/main/resources/db/migration`; Hibernate uses `ddl-auto=validate`.
 - Admin records, users, and player claims return bounded `PageResponse` objects rather than arrays.
 - Stats, published community events, badge definitions, skillset tags, and accepted demon records are public.
-- Users can unlink their player with `DELETE /api/v1/users/me/player`; admins can unlink an active account with `DELETE /api/v1/users/{id}/player` (both return 204). Player history remains intact, and unlinked accounts can submit a new player claim.
+- Player unlinking is an admin-panel operation: only admins can use `DELETE /api/v1/users/{id}/player` (204). The self-service `/users/me/player` route is removed. Player history remains intact, and unlinked accounts can submit a new player claim.
 - Community events support optional `endsAt` (null means ongoing), `bannerImage`, and `badgeImage`. Flyway V20 seeds Lucid Nightmares and Cataclysm monthly events plus an ongoing Subterminal Point event, with images served at `/files/events/`.
 - Shared per-instance limits are `3000/min` for general endpoints, `100/min` for sensitive endpoints, and `600/min` for admin record moderation.
 - Legacy imports can retain missing raw footage; new HTTP submissions still require it. Private record responses may contain `rawFootageUrl: null` for imported history.
@@ -161,7 +161,7 @@ Important demon features:
 - `GET /api/v1/players/{id}`
 - `GET /api/v1/players/claimable?name=&page=1&size=20`
 - `GET /api/v1/players/all?name=&unownedOnly=false&page=1&size=20` (admin)
-- `GET /api/v1/player-claims/me` (authenticated own claim history)
+- `GET /api/v1/player-claims/me` (authenticated `{player, pendingClaim}` snapshot; full current player details and an active pending request, each nullable; no claim history or pagination)
 
 Player details include:
 

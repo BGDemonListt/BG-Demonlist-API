@@ -7,12 +7,14 @@ import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.PlayerClaimRequest;
 import com.bgdl.bgdl.models.entity.User;
+import com.bgdl.bgdl.models.response.CurrentPlayerClaimResponse;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.PlayerClaimRequestResponse;
 import com.bgdl.bgdl.repositories.PlayerClaimRequestRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.services.PlayerClaimService;
+import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.utils.Pagination;
 import com.bgdl.bgdl.utils.ResponseMapper;
@@ -33,6 +35,23 @@ public class PlayerClaimServiceImpl implements PlayerClaimService {
     private final PlayerRepository playerRepository;
     private final UserRepository userRepository;
     private final UserService userService;
+    private final PlayerService playerService;
+
+    @Override
+    @Transactional(readOnly = true)
+    public CurrentPlayerClaimResponse getCurrent(UUID requesterId) {
+        User requester = userRepository.findById(requesterId)
+                .filter(user -> user.getDeletedAt() == null)
+                .orElseThrow(UserNotFoundException::new);
+        Player player = requester.getPlayer();
+        PlayerClaimRequestResponse pendingClaim = claimRepository
+                .findFirstByRequester_IdAndStatusAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(
+                        requesterId, PlayerClaimStatus.PENDING)
+                .map(this::toResponse)
+                .orElse(null);
+        return new CurrentPlayerClaimResponse(player == null || player.getDeletedAt() != null
+                ? null : playerService.getPlayerDetails(player.getId()), pendingClaim);
+    }
 
     @Override
     @Transactional(readOnly = true)

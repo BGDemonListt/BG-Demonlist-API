@@ -26,6 +26,10 @@ public interface PlayerClaimRequestRepository extends JpaRepository<PlayerClaimR
 
     boolean existsByRequester_IdAndStatus(UUID requesterId, PlayerClaimStatus status);
 
+    @EntityGraph(attributePaths = {"player", "requester", "reviewedBy"})
+    Optional<PlayerClaimRequest> findFirstByRequester_IdAndStatusAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(
+            UUID requesterId, PlayerClaimStatus status);
+
     List<PlayerClaimRequest> findAllByOrderByCreatedAtDesc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

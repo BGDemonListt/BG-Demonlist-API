@@ -522,27 +522,7 @@
             "method": "DELETE",
             "header": [],
             "url": "{{baseUrl}}/api/v1/users/{{userId}}/player",
-            "description": "ADMIN only. Unlinks an active account from its player; 204 even if already unlinked, 404 for missing/deleted accounts. Retains the player, records, scores and badges."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Expected status', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Unlink My Player",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": "{{baseUrl}}/api/v1/users/me/player",
-            "description": "USER or ADMIN. Uses only the authenticated account ID and the general API rate limit. Returns 204 even if already unlinked; missing/deleted account returns 404. Retains player data and permits a new player claim unless one is pending."
+            "description": "ADMIN only; admin-panel operation. Unlinks an active account from its player; 204 even if already unlinked, 404 for missing/deleted accounts. Retains the player, records, scores and badges. The self-service /users/me/player route is removed."
           },
           "event": [
             {
@@ -1245,33 +1225,12 @@
           }
         },
         {
-          "name": "Get My Player Claims",
+          "name": "Get My Current Player Claim",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/player-claims/me?page=1&size=20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "player-claims",
-                "me"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "1"
-                },
-                {
-                  "key": "size",
-                  "value": "20"
-                }
-              ]
-            },
-            "description": "USER or ADMIN. Only claims requested by the authenticated account, newest first. Optional status=PENDING|ACCEPTED|REJECTED."
+            "url": "{{baseUrl}}/api/v1/player-claims/me",
+            "description": "USER or ADMIN. Returns {player, pendingClaim} for the authenticated account. player is the currently linked active player with full profile details (including completed demons and badges), or null. pendingClaim is the active PENDING request, or null. No accepted/rejected history or pagination; status/page/size have no effect. auth/me is unchanged."
           },
           "event": [
             {
@@ -1280,8 +1239,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Expected status', () => pm.response.to.have.status(200));",
-                  "const page = pm.response.json();",
-                  "pm.test('Bounded one-based page', () => { pm.expect(page.content).to.be.an('array'); pm.expect(page.page).to.be.at.least(1); pm.expect(page.size).to.be.within(1, 100); pm.expect(page.content.length).to.be.at.most(page.size); });"
+                  "const current = pm.response.json();",
+                  "pm.test('Current player and pending claim only', () => { pm.expect(current).to.have.all.keys('player', 'pendingClaim'); });",
+                  "pm.test('Current player profile', () => { if (current.player !== null) { pm.expect(current.player).to.include.all.keys('id', 'name', 'completedDemons', 'badges', 'firstVictorsCount'); pm.expect(current.player.completedDemons).to.be.an('array'); pm.expect(current.player.badges).to.be.an('array'); } });",
+                  "pm.test('Only own pending request', () => { if (current.pendingClaim !== null) { pm.expect(current.pendingClaim.status).to.eql('PENDING'); pm.expect(current.pendingClaim.requesterId).to.eql(pm.collectionVariables.get('userId')); } });"
                 ]
               }
             }

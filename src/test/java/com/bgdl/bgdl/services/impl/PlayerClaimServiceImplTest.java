@@ -2,12 +2,15 @@ package com.bgdl.bgdl.services.impl;
 
 import com.bgdl.bgdl.enums.PlayerClaimStatus;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
+import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.PlayerClaimRequest;
 import com.bgdl.bgdl.models.entity.User;
+import com.bgdl.bgdl.models.response.PlayerDetailsResponse;
 import com.bgdl.bgdl.repositories.PlayerClaimRequestRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
+import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,10 +22,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -35,9 +41,69 @@ class PlayerClaimServiceImplTest {
     private UserRepository userRepository;
     @Mock
     private UserService userService;
+    @Mock
+    private PlayerService playerService;
 
     @InjectMocks
     private PlayerClaimServiceImpl service;
+
+    @Test
+    void getCurrentReturnsLinkedPlayerDetailsAndOnlyPendingClaim() {
+        User requester = user(UUID.randomUUID());
+        Player current = player(UUID.randomUUID(), "Current Player");
+        requester.setPlayer(current);
+        PlayerDetailsResponse details = new PlayerDetailsResponse();
+        details.setId(current.getId());
+        PlayerClaimRequest pending = claim(requester, player(UUID.randomUUID(), "Claim Target"));
+        when(userRepository.findById(requester.getId())).thenReturn(Optional.of(requester));
+        when(playerService.getPlayerDetails(current.getId())).thenReturn(details);
+        when(claimRepository.findFirstByRequester_IdAndStatusAndDeletedAtIsNullOrderByCreatedAtDescIdAsc(
+                requester.getId(), PlayerClaimStatus.PENDING)).thenReturn(Optional.of(pending));
+
+        var response = service.getCurrent(requester.getId());
+
+        assertSame(details, response.getPlayer());
+        assertEquals(pending.getId(), response.getPendingClaim().getId());
+        assertEquals(PlayerClaimStatus.PENDING, response.getPendingClaim().getStatus());
+        assertEquals(pending.getPlayer().getId(), response.getPendingClaim().getPlayer().getId());
+    }
+
+    @Test
+    void getCurrentReturnsNullFieldsWhenThereIsNoPlayerOrPendingClaim() {
+        User requester = user(UUID.randomUUID());
+        when(userRepository.findById(requester.getId())).thenReturn(Optional.of(requester));
+
+        var response = service.getCurrent(requester.getId());
+
+        assertNull(response.getPlayer());
+        assertNull(response.getPendingClaim());
+        verifyNoInteractions(playerService);
+    }
+
+    @Test
+    void getCurrentDoesNotExposeDeletedLinkedPlayer() {
+        User requester = user(UUID.randomUUID());
+        Player deleted = player(UUID.randomUUID(), "Deleted Player");
+        deleted.delete();
+        requester.setPlayer(deleted);
+        when(userRepository.findById(requester.getId())).thenReturn(Optional.of(requester));
+
+        assertNull(service.getCurrent(requester.getId()).getPlayer());
+
+        verifyNoInteractions(playerService);
+    }
+
+    @Test
+    void getCurrentRejectsMissingOrDeletedRequester() {
+        UUID requesterId = UUID.randomUUID();
+        when(userRepository.findById(requesterId)).thenReturn(Optional.empty());
+        assertThrows(UserNotFoundException.class, () -> service.getCurrent(requesterId));
+        User deleted = user(requesterId);
+        deleted.delete();
+        when(userRepository.findById(requesterId)).thenReturn(Optional.of(deleted));
+        assertThrows(UserNotFoundException.class, () -> service.getCurrent(requesterId));
+        verifyNoInteractions(claimRepository, playerService);
+    }
 
     @Test
     void requestClaimCreatesPendingRequestForEligibleUserAndUnownedPlayer() {

@@ -35,10 +35,16 @@ public class CommunityEvent extends BaseEntity {
     @JoinColumn(name = "badge_id")
     private Badge badge;
 
+    @Column(length = 2048)
+    private String bannerImage;
+
+    @Column(length = 255)
+    private String badgeImage;
+
     @Column(nullable = false)
     private LocalDateTime startedAt;
 
-    @Column(nullable = false)
+    @Column
     private LocalDateTime endsAt;
 
     @Column(nullable = false)

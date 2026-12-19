@@ -2,7 +2,7 @@
 
 ## Rollout and consumer changes
 
-Apply Flyway V12-V19 through normal application startup. Hibernate remains in
+Apply Flyway V12-V20 through normal application startup. Hibernate remains in
 `validate` mode. Existing migration files are unchanged. V12 removes the record
 notes non-null and non-blank constraints; V13 adds nullable demon metadata and
 read indexes; V14 creates badges, manual player awards, and community events.
@@ -18,6 +18,19 @@ V19 permits empty demon descriptions, nullable music IDs/URLs, and official song
 ID 0. Existing metadata is preserved. Descriptions remain non-null; provided music
 IDs must be nonnegative and provided music URLs remain nonblank.
 Existing demons retain null metadata until an admin updates them.
+
+V20 makes event end dates nullable, adds `banner_image`/`badge_image`, and seeds
+three featured events with valid stable UUIDs `ec000000-0000-0000-0000-000000000001`
+through `ec000000-0000-0000-0000-000000000003`. The first two feature Lucid Nightmares
+and Cataclysm for the calendar month when migration runs; Subterminal Point has
+no end date. Monthly windows use the database session timezone, and do not roll
+forward automatically. Active demons are matched case-insensitively by title
+(lowest UUID breaks ties). If a demon is absent/deleted, its reference stays null;
+an admin can attach it later with full PUT. Existing events and custom badge icons
+are preserved. The migration creates missing MANUAL `EXTENDED_OF_THE_MONTH` and
+`NOVICE_OF_THE_MONTH` badge definitions, reusing active definitions with those codes.
+It fills the active TOP_DEMON icon only when empty. Image files ship under
+`src/main/resources/static/events/` and are public at `/files/events/*.png`.
 
 Two response changes require frontend updates:
 
@@ -156,6 +169,18 @@ The region catalog contains 28 entries, including distinct `SOFIA` and
   searches all active players. Items include `owned` with no account details.
 - `GET /player-claims/me?status=PENDING&page=1&size=20` requires USER or ADMIN
   and scopes results to the authenticated requester; status is optional.
+- `DELETE /users/{id}/player` requires ADMIN; `DELETE /users/me/player` requires
+  USER or ADMIN and uses the authenticated account ID with the general API rate
+  limit. Both return 204 when already unlinked and 404 for a missing/deleted
+  account. The service locks the active account before removing its association.
+  The player, records, leaderboard points and awards remain unchanged; the former
+  player becomes unowned. Unlinked accounts may request a new claim, including
+  when the former player has records. Linked accounts still require no active
+  submissions on their player. An existing pending claim continues to block new
+  requests. Claim acceptance attaches the new player as usual. These endpoints
+  do not clear login cookies or replace a missing player. Existing Google sign-in
+  still creates a default player when none is linked; new claims can be submitted
+  in the current session without signing in again.
 - Admin records and claims accept optional `status`, `search`, `page`, `size`.
   Search matches holder/demon names or requester/target-player names respectively.
 - Admin users accept optional `search`, `role`, `enabled`, `page`, `size`.
@@ -173,8 +198,14 @@ existing asynchronous leaderboard refresh. The service reads current aggregates;
 it does not add a separate stale cache.
 
 Events have bilingual titles/descriptions, optional active `demonId` and
-`badgeId` references, local ISO `startedAt`/`endsAt` timestamps, and an `active`
-publishing flag. End must be after start. Event publication and the date window
+`badgeId` references, local ISO `startedAt`/`endsAt` timestamps, optional
+`bannerImage` (max 2048 characters) and `badgeImage` (max 255), and an `active`
+publishing flag. Start is required; omitted/null end means ongoing. A provided
+end must be strictly after start. Image strings are trimmed and blank values
+become null; relative asset paths and full CDN URLs are supported. Responses
+include all three nullable fields. Full PUT omission clears optional fields.
+Seeded image paths start with `/files/events/` and resolve against the API origin.
+Event publication and the date window
 are separate: published upcoming and past events remain discoverable.
 
 - Public `GET /events?search=&page=1&size=20` lists published events by newest

@@ -5,6 +5,7 @@ import java.util.UUID;
 
 public record EventResponse(
         UUID id, String titleBg, String titleEn, String descriptionBg, String descriptionEn,
-        UUID demonId, UUID badgeId, LocalDateTime startedAt, LocalDateTime endsAt, boolean active
+        UUID demonId, UUID badgeId, String bannerImage, String badgeImage,
+        LocalDateTime startedAt, LocalDateTime endsAt, boolean active
 ) {
 }

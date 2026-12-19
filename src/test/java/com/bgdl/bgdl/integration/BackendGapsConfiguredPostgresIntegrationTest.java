@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
         "spring.datasource.driver-class-name=org.postgresql.Driver"
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class BackendGapsConfiguredPostgresIntegrationTest extends BackendGapContract {
+class BackendGapsConfiguredPostgresIntegrationTest extends CommunityEventPostgresContract {
     @Autowired private DataSource dataSource;
 
     @DynamicPropertySource
@@ -106,7 +106,7 @@ class BackendGapsConfiguredPostgresIntegrationTest extends BackendGapContract {
                 jdbc.update("UPDATE players SET region = 'SOFIA_CITY' WHERE id = ?", playerId);
                 assertEquals("SOFIA_CITY", jdbc.queryForObject(
                         "SELECT region FROM players WHERE id = ?", String.class, playerId));
-                assertEquals(3L, jdbc.queryForObject("SELECT COUNT(*) FROM badges", Long.class));
+                assertEquals(5L, jdbc.queryForObject("SELECT COUNT(*) FROM badges", Long.class));
             }
         } finally {
             cleanup.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");

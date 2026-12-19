@@ -13,8 +13,10 @@ public record EventRequest(
         @Size(max = 20000) String descriptionEn,
         UUID demonId,
         UUID badgeId,
+        @Size(max = 2048) String bannerImage,
+        @Size(max = 255) String badgeImage,
         @NotNull LocalDateTime startedAt,
-        @NotNull LocalDateTime endsAt,
+        LocalDateTime endsAt,
         boolean active
 ) {
 }

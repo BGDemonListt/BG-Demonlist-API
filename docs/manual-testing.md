@@ -287,6 +287,23 @@ An admin can run `Admin Add Accepted Record` to grant a completion directly. It 
 
 ## Events, Badges, And Stats
 
+After V20, verify the three featured events in public and admin lists. The two
+monthly events use the migration month's boundaries; the Subterminal Point race
+has `endsAt: null`. Missing/deleted demons leave null references and can be linked
+later through full PUT. Check `/files/events/event-lucid.png`,
+`/files/events/event-cataclysm.png`, `/files/events/event-subterminal.png`,
+`/files/events/badge-extended.png`, `/files/events/badge-novice.png`, and
+`/files/events/badge-hardest.png` return readable PNGs. Confirm existing events and
+custom badge icons survive the upgrade. Monthly badges require manual awards;
+TOP_DEMON retains its existing automatic current-number-one rule.
+
+Create an event with omitted/null `endsAt`, `bannerImage`, and `badgeImage`.
+Verify nulls survive public detail/list and admin reads. Supply image paths with
+surrounding spaces and verify trimmed values. Full PUT can switch an ongoing
+event to a dated event and back; omission/blank images clear previous values.
+Reject missing start, equal/earlier end, banner images over 2048 characters and
+badge images over 255 with 400. USER and anonymous event mutations remain denied.
+
 1. As ADMIN, create a draft and published event. Public events show only the
    published one; admin listing shows both. Test bilingual search, pagination,
    publishing via PUT, invalid date ranges, and invalid/deleted linked ids.
@@ -341,3 +358,20 @@ An admin can run `Admin Add Accepted Record` to grant a completion directly. It 
 - Region metadata should stay aligned with the file-serving endpoint under `/files`.
 - Discord linking should reject invalid or replayed state values.
 - Duplicate record submissions for the same player and demon should be rejected.
+
+## Player Unlinking And New Claims
+
+1. Authenticate as USER, record the current player ID and its records/points/badges,
+   then run `Unlink My Player`. Expect 204, including on repetition. `Get Me`
+   should report `playerId: null`, null region, and claim eligibility. The former
+   player, records, points and awards must remain available and unchanged.
+2. Without signing in again, submit a player claim for an active unowned target.
+   Verify it becomes PENDING even if the former player has submissions. A second
+   pending request must return 400. Accept as ADMIN and confirm the new player is
+   linked and the former player remains unowned.
+3. As ADMIN, run `Admin Unlink Player From User` for another active account and
+   expect 204, including when already unlinked. Unknown or soft-deleted account
+   IDs must return 404. The self-service route must also work for ADMIN.
+4. As USER, attempt the admin unlink route, including with your own UUID: expect
+   denial. Anonymous calls to either route must be denied. Supplying another
+   userId to the self-service route must never affect that other account.

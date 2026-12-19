@@ -421,18 +421,41 @@ abstract class BackendGapContract {
     @Test
     void eventsValidateDatesHideDraftsAndPreserveSoftDelete() {
         LocalDateTime start = LocalDateTime.of(2026, 12, 14, 12, 0);
+        long publishedBefore = events.getPage(true, "", 1, 20).getTotalElements();
+        long totalBefore = events.getPage(null, "", 1, 20).getTotalElements();
         var published = events.save(null, event("Published", start, start.plusDays(7), true));
         var draft = events.save(null, event("Draft", start, start.plusDays(7), false));
-        assertEquals(1, events.getPage(true, "", 1, 20).getTotalElements());
-        assertEquals(2, events.getPage(null, "", 1, 1).getTotalElements());
+        assertEquals(publishedBefore + 1, events.getPage(true, "", 1, 20).getTotalElements());
+        assertEquals(totalBefore + 2, events.getPage(null, "", 1, 1).getTotalElements());
         assertEquals(published.id(), events.getPublic(published.id()).id());
         assertThrows(NoSuchElementException.class, () -> events.getPublic(draft.id()));
         assertThrows(BadRequestException.class, () -> events.save(null, event("Invalid", start, start, true)));
         events.save(draft.id(), event("Now Published", start, start.plusDays(1), true));
-        assertEquals(2, events.getPage(true, "", 1, 20).getTotalElements());
+        assertEquals(publishedBefore + 2, events.getPage(true, "", 1, 20).getTotalElements());
         events.delete(published.id());
-        assertEquals(1, events.getPage(null, "", 1, 20).getTotalElements());
+        assertEquals(totalBefore + 1, events.getPage(null, "", 1, 20).getTotalElements());
         assertThrows(NoSuchElementException.class, () -> events.getPublic(published.id()));
+    }
+
+    @Test
+    void ongoingEventImagesAndOptionalEndSurvivePersistenceAndReplacement() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 1, 0, 0);
+        var saved = events.save(null, new EventRequest("BG", "EN", null, null, null, null,
+                " /files/events/event-lucid.png ", " /files/events/badge-extended.png ", start, null, true));
+        entityManager.flush();
+        entityManager.clear();
+
+        var read = events.getPublic(saved.id());
+        assertNull(read.endsAt());
+        assertEquals("/files/events/event-lucid.png", read.bannerImage());
+        assertEquals("/files/events/badge-extended.png", read.badgeImage());
+        events.save(saved.id(), event("Dated", start, start.plusDays(1), true));
+        entityManager.flush();
+        entityManager.clear();
+        var replaced = events.getPublic(saved.id());
+        assertEquals(start.plusDays(1), replaced.endsAt());
+        assertNull(replaced.bannerImage());
+        assertNull(replaced.badgeImage());
     }
 
     @Test
@@ -548,7 +571,7 @@ abstract class BackendGapContract {
     }
 
     private EventRequest event(String title, LocalDateTime start, LocalDateTime end, boolean active) {
-        return new EventRequest(title, title, null, null, null, null, start, end, active);
+        return new EventRequest(title, title, null, null, null, null, null, null, start, end, active);
     }
 
     private Badge automaticBadge(String code, BadgeRule rule) {

@@ -45,4 +45,6 @@ public interface UserService {
     boolean canRequestPlayerClaim(User user);
 
     void assignPlayerToUser(UUID userId, UUID playerId);
+
+    void unlinkPlayerFromUser(UUID userId);
 }

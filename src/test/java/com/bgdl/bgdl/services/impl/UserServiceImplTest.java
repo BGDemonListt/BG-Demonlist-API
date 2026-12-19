@@ -5,6 +5,7 @@ import com.bgdl.bgdl.enums.Role;
 import com.bgdl.bgdl.exceptions.common.AccessDeniedException;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.exceptions.user.DiscordAccountAlreadyLinkedException;
+import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.entity.DiscordProfile;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.User;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -197,9 +199,46 @@ class UserServiceImplTest {
     }
 
     @Test
-    void userWithoutPlayerCannotRequestPlayerClaim() {
-        assertEquals(false, userService.canRequestPlayerClaim(new User()));
+    void userWithoutPlayerCanRequestPlayerClaimWithoutQueryingSubmissions() {
+        assertEquals(true, userService.canRequestPlayerClaim(new User()));
         verify(recordSubmissionRepository, never()).countByDeletedAtIsNullAndHolder_Id(any());
+    }
+
+    @Test
+    void unlinkPlayerClearsOwnershipWithoutDeletingPlayer() {
+        UUID userId = UUID.randomUUID();
+        Player player = new Player();
+        player.setName("Existing Player");
+        User user = new User();
+        user.setPlayer(player);
+        when(userRepository.findActiveByIdForUpdate(userId)).thenReturn(Optional.of(user));
+
+        userService.unlinkPlayerFromUser(userId);
+
+        assertNull(user.getPlayer());
+        assertNull(player.getDeletedAt());
+        assertEquals("Existing Player", player.getName());
+        verify(userRepository).save(user);
+        verifyNoInteractions(playerRepository, recordSubmissionRepository);
+    }
+
+    @Test
+    void unlinkPlayerIsIdempotentWhenAlreadyUnlinked() {
+        UUID userId = UUID.randomUUID();
+        when(userRepository.findActiveByIdForUpdate(userId)).thenReturn(Optional.of(new User()));
+
+        userService.unlinkPlayerFromUser(userId);
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void unlinkPlayerRejectsMissingOrDeletedUser() {
+        UUID userId = UUID.randomUUID();
+        when(userRepository.findActiveByIdForUpdate(userId)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> userService.unlinkPlayerFromUser(userId));
+        verify(userRepository, never()).save(any());
     }
 
     @Test

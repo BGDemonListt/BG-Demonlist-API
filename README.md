@@ -10,6 +10,7 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 - Player leaderboard with 1-based pagination, region filtering, hardest demon tracking, and completed-demon history
 - Record submission moderation and admin-added accepted runs that update affected player scores and ranks
 - Admin CRUD for demons, users, and skillset tags
+- Database-backed Bulgarian and English Markdown guidelines with public reads and admin updates
 - Static file serving for region flags and uploaded assets under `/files/**`
 - Geometry Dash level metadata proxy under `/gd/api/{levelId}`
 
@@ -211,6 +212,30 @@ Profile updates currently support:
 - `POST /api/v1/skillset-tags`
 - `PUT /api/v1/skillset-tags/{id}`
 - `DELETE /api/v1/skillset-tags/{id}`
+
+### Website guidelines
+
+- `GET /api/v1/guidelines` (public, 200)
+- `PUT /api/v1/guidelines` (ADMIN only, 200)
+
+Both return `{ "markdownBg": "...", "markdownEn": "...", "updatedAt": "..." }`.
+PUT replaces both translations together; each is required, nonblank, and limited
+to 100,000 characters. Markdown whitespace is preserved. Invalid bodies return
+400; unauthorized writes return 403. A missing/soft-deleted singleton returns
+404. Flyway V21 seeds both translations from the published
+[rules page](https://demonlist.gdbgc.com/rules), including the title and introduction.
+Later startups preserve admin edits. The API returns raw Markdown inside JSON;
+the frontend should disable raw HTML or sanitize rendered HTML before display.
+Responses use `Cache-Control: no-store`; the next website load reads current data.
+
+The sibling `BG-Demonlist-SPA` repository integrates this through
+`GuidelinesLoader` and `useFetchGuidelines`. The app starts one background query
+at startup without blocking initial rendering. Both translations remain in the
+shared TanStack Query cache for the page's lifetime. Route/language changes,
+window focus, and reconnects do not refetch. `/rules` uses this cached Markdown
+with loading/error feedback and an explicit retry action. Automatic retries
+are disabled; a full reload fetches current content again. Deploy V21 before
+the frontend update. Frontend source is maintained in that separate repository.
 
 ### External and static resources
 

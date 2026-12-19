@@ -1814,6 +1814,68 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Guidelines",
+      "item": [
+        {
+          "name": "Get Guidelines",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/guidelines",
+            "description": "Public. Returns 200 with markdownBg, markdownEn and updatedAt. Fetch once in the background on initial website load; reuse both translations across routes and language changes. Responses use Cache-Control: no-store. Flyway V21 seeds the published rules. A missing or soft-deleted guidelines document returns 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const guidelines = pm.response.json();",
+                  "pm.test('Markdown translations and timestamp', () => { pm.expect(guidelines.markdownBg).to.be.a('string').and.not.empty; pm.expect(guidelines.markdownEn).to.be.a('string').and.not.empty; pm.expect(guidelines.updatedAt).to.be.a('string').and.not.empty; });",
+                  "pm.test('No HTTP caching', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('no-store'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Guidelines",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/guidelines",
+            "description": "ADMIN only, using auth cookies. Replaces both translations in the singleton document and returns 200 with the saved Markdown and updatedAt. Each translation is required, nonblank and at most 100,000 characters; invalid bodies return 400 without changes. Anonymous and USER writes return 403. Whitespace is preserved. This sample replaces the complete published rules; preserve the originals before manual testing. Render with raw HTML disabled or sanitized.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"markdownBg\": \"# Правила на BGDL\\n\\n## Подаване на рекорди\\n\\n- Предостави видео доказателство.\\n\",\n  \"markdownEn\": \"# BGDL Rules\\n\\n## Record Submissions\\n\\n- Provide video proof.\\n\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const guidelines = pm.response.json();",
+                  "pm.test('Markdown translations and timestamp', () => { pm.expect(guidelines.markdownBg).to.be.a('string').and.not.empty; pm.expect(guidelines.markdownEn).to.be.a('string').and.not.empty; pm.expect(guidelines.updatedAt).to.be.a('string').and.not.empty; });",
+                  "pm.test('No HTTP caching', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('no-store'));",
+                  "const saved = JSON.parse(pm.request.body.raw);",
+                  "pm.test('Both translations were saved unchanged', () => { pm.expect(guidelines.markdownBg).to.eql(saved.markdownBg); pm.expect(guidelines.markdownEn).to.eql(saved.markdownEn); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

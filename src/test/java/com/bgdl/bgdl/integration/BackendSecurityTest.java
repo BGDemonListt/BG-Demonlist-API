@@ -5,6 +5,7 @@ import com.bgdl.bgdl.config.SecurityConfiguration;
 import com.bgdl.bgdl.controllers.BadgeController;
 import com.bgdl.bgdl.controllers.DemonController;
 import com.bgdl.bgdl.controllers.EventController;
+import com.bgdl.bgdl.controllers.GuidelinesController;
 import com.bgdl.bgdl.controllers.PlayerClaimController;
 import com.bgdl.bgdl.controllers.PlayerController;
 import com.bgdl.bgdl.controllers.RecordSubmissionController;
@@ -13,9 +14,11 @@ import com.bgdl.bgdl.controllers.StatsController;
 import com.bgdl.bgdl.controllers.UserController;
 import com.bgdl.bgdl.controllers.auth.AuthenticationController;
 import com.bgdl.bgdl.models.request.EventRequest;
+import com.bgdl.bgdl.models.request.GuidelinesRequest;
 import com.bgdl.bgdl.models.response.AdminUserResponse;
 import com.bgdl.bgdl.models.response.CurrentPlayerClaimResponse;
 import com.bgdl.bgdl.models.response.EventResponse;
+import com.bgdl.bgdl.models.response.GuidelinesResponse;
 import com.bgdl.bgdl.models.response.PlayerClaimRequestResponse;
 import com.bgdl.bgdl.models.response.PlayerDetailsResponse;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
@@ -25,6 +28,7 @@ import com.bgdl.bgdl.services.BadgeService;
 import com.bgdl.bgdl.services.DemonService;
 import com.bgdl.bgdl.services.EventService;
 import com.bgdl.bgdl.services.ExceptionService;
+import com.bgdl.bgdl.services.GuidelinesService;
 import com.bgdl.bgdl.services.PlayerClaimService;
 import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.RecordSubmissionService;
@@ -67,13 +71,15 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {UserController.class, RecordSubmissionController.class, SkillsetTagController.class,
         DemonController.class, PlayerController.class, PlayerClaimController.class, AuthenticationController.class,
-        BadgeController.class, EventController.class, StatsController.class},
+        BadgeController.class, EventController.class, StatsController.class, GuidelinesController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = {SecurityConfiguration.class, JwtAuthenticationFilter.class}))
 @Import(BackendSecurityTest.SecurityConfig.class)
@@ -99,6 +105,57 @@ class BackendSecurityTest {
     @MockBean private EventService eventService;
     @MockBean private StatsService statsService;
     @MockBean private ExceptionService exceptionService;
+    @MockBean private GuidelinesService guidelinesService;
+
+    @Test
+    void guidelinesArePublicAndReturnBothMarkdownTranslationsWithoutHttpCaching() throws Exception {
+        LocalDateTime updatedAt = LocalDateTime.of(2026, 12, 19, 12, 0);
+        when(guidelinesService.get()).thenReturn(new GuidelinesResponse("# BG\n\n- Rule", "# EN\n\n- Rule", updatedAt));
+
+        mvc.perform(get("/api/v1/guidelines"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.markdownBg").value("# BG\n\n- Rule"))
+                .andExpect(jsonPath("$.markdownEn").value("# EN\n\n- Rule"))
+                .andExpect(jsonPath("$.updatedAt").value("2026-12-19T12:00:00"));
+    }
+
+    @Test
+    void anonymousCannotUpdateGuidelines() throws Exception {
+        mvc.perform(put("/api/v1/guidelines").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"markdownBg\":\"# BG\",\"markdownEn\":\"# EN\"}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(guidelinesService);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminCanReplaceGuidelinesAndReceiveBothTranslations() throws Exception {
+        GuidelinesRequest body = new GuidelinesRequest("# BG\n\n- Rule  ", "# EN\n\n- Rule");
+        when(guidelinesService.update(body)).thenReturn(new GuidelinesResponse(body.markdownBg(), body.markdownEn(),
+                LocalDateTime.of(2026, 12, 19, 12, 0)));
+        mvc.perform(put("/api/v1/guidelines").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.markdownBg").value(body.markdownBg()))
+                .andExpect(jsonPath("$.markdownEn").value(body.markdownEn()));
+        verify(guidelinesService).update(body);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void rejectsMissingBlankAndOversizedMarkdownInEitherLanguage() throws Exception {
+        for (String invalid : new String[]{null, "", " \n\t", "x".repeat(100001)}) {
+            for (GuidelinesRequest body : new GuidelinesRequest[]{new GuidelinesRequest(invalid, "# EN"),
+                    new GuidelinesRequest("# BG", invalid)}) {
+                mvc.perform(put("/api/v1/guidelines").contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(body))).andExpect(status().isBadRequest());
+            }
+        }
+        mvc.perform(put("/api/v1/guidelines").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(guidelinesService);
+    }
 
     static Stream<MockHttpServletRequestBuilder> adminReads() {
         return Stream.of(get("/api/v1/users/" + ID + "/admin"), get("/api/v1/users/all"),
@@ -215,7 +272,8 @@ class BackendSecurityTest {
     }
 
     static Stream<MockHttpServletRequestBuilder> adminWrites() {
-        return Stream.of(request(HttpMethod.POST, "/api/v1/badges").content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
+        return Stream.of(put("/api/v1/guidelines").content("{\"markdownBg\":\"# BG\",\"markdownEn\":\"# EN\"}"),
+                request(HttpMethod.POST, "/api/v1/badges").content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
                 request(HttpMethod.PATCH, "/api/v1/demons/123/thumbnail").content("{\"enabled\":true}"),
                 request(HttpMethod.PUT, "/api/v1/badges/" + ID).content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
                 request(HttpMethod.DELETE, "/api/v1/badges/" + ID),
@@ -356,7 +414,7 @@ class BackendSecurityTest {
     @WithMockUser(roles = "USER")
     void domainWritesRequireAdmin(MockHttpServletRequestBuilder request) throws Exception {
         mvc.perform(request.contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
-        verifyNoInteractions(badgeService, eventService);
+        verifyNoInteractions(badgeService, eventService, guidelinesService);
     }
 
     @Test

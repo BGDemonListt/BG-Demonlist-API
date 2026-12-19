@@ -335,6 +335,33 @@ badge images over 255 with 400. USER and anonymous event mutations remain denied
    players count as players; totalPoints sums active player scores after the
    existing leaderboard rebuild completes.
 
+## Website Guidelines
+
+1. Apply Flyway V21 and run Postman's `Get Guidelines` without cookies. Expect
+   200 with `markdownBg`, `markdownEn`, and `updatedAt`, plus
+   `Cache-Control: no-store`. Compare both translations with the published rules,
+   including headings, introduction, lists, and the nested ULDM bullets.
+2. Authenticate as ADMIN. Save the original content, then run `Update Guidelines`
+   with both Markdown translations. Expect 200 and a refreshed `updatedAt`.
+   Read again anonymously and after restarting the API; edits and Markdown
+   whitespace (including indentation and trailing spaces) must survive. Restore
+   the original content through PUT when finished.
+3. Send omitted/null/blank translations and values over 100,000 characters in
+   either language. Expect 400 with no persisted changes. Anonymous and USER
+   updates must return 403 and preserve both translations.
+4. In the separately maintained frontend, start from a non-rules route with the
+   browser Network panel open. Confirm exactly one background
+   `GET /api/v1/guidelines` starts while the initial page renders. Open `/rules`,
+   navigate away/back, and switch BG/EN: no extra guidelines request should run.
+   On slow/error responses, the rest of the website stays usable and the rules
+   page shows loading/error feedback. A full reload fetches current content once.
+   Markdown rendering must disable raw HTML or sanitize it.
+5. PostgreSQL coverage for seed data, schema validation, replacement persistence,
+   the singleton constraint, and V20-to-V21 migration is available with Docker:
+   `./mvnw -Dtest=GuidelinesPostgresIntegrationTest test`.
+   Without Docker, use the disposable-database command below with
+   `-Dtest=GuidelinesConfiguredPostgresIntegrationTest`.
+
 ## Database And Build Verification
 
 1. Use Java 21 and run `./mvnw clean verify`.

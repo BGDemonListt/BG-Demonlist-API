@@ -29,15 +29,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/me/player")
-    @PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
-    @RateLimiter(name = "general_api_rate_limiter")
-    public ResponseEntity<Void> unlinkMyPlayer(HttpServletRequest httpServletRequest) {
-        PublicUserResponse user = (PublicUserResponse) httpServletRequest.getAttribute(JwtAuthenticationFilter.USER_KEY);
-        userService.unlinkPlayerFromUser(user.getId());
-        return ResponseEntity.noContent().build();
-    }
-
     @PutMapping("/{id}/player/{playerId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> assignPlayer(@PathVariable UUID id, @PathVariable UUID playerId) {

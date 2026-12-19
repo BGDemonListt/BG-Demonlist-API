@@ -9,6 +9,7 @@ import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
+import com.bgdl.bgdl.models.entity.PlayerClaimRequest;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
 import com.bgdl.bgdl.models.entity.User;
 import com.bgdl.bgdl.repositories.PlayerClaimRequestRepository;
@@ -19,7 +20,9 @@ import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.services.PlayerClaimService;
 import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.LeaderboardService;
+import com.bgdl.bgdl.services.impl.BadgeServiceImpl;
 import com.bgdl.bgdl.services.impl.PlayerClaimServiceImpl;
+import com.bgdl.bgdl.services.impl.PlayerServiceImpl;
 import com.bgdl.bgdl.services.impl.UserServiceImpl;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -49,7 +52,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "spring.datasource.driver-class-name=org.h2.Driver"
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({PlayerClaimServiceImpl.class, UserServiceImpl.class})
+@Import({PlayerClaimServiceImpl.class, UserServiceImpl.class, PlayerServiceImpl.class, BadgeServiceImpl.class})
 class PlayerClaimIntegrationTest {
     @Autowired
     private EntityManager entityManager;
@@ -74,6 +77,67 @@ class PlayerClaimIntegrationTest {
     private ModelMapper modelMapper;
     @MockBean
     private LeaderboardService leaderboardService;
+
+    @Test
+    void currentClaimTracksOwnershipAndPendingRequestWithoutReturningHistory() {
+        Player original = playerRepository.saveAndFlush(player("Original Player"));
+        Player target = playerRepository.saveAndFlush(player("Target Player"));
+        User requester = userRepository.saveAndFlush(user("current@example.com", Role.USER, original));
+        User admin = userRepository.saveAndFlush(user("current-admin@example.com", Role.ADMIN, null));
+        User other = userRepository.saveAndFlush(user("other-current@example.com", Role.USER, null));
+        Player otherTarget = playerRepository.saveAndFlush(player("Other Target"));
+        var otherPending = playerClaimService.requestClaim(other.getId(), otherTarget.getId());
+        var otherCurrent = playerClaimService.getCurrent(other.getId());
+        assertNull(otherCurrent.getPlayer());
+        assertEquals(otherPending.getId(), otherCurrent.getPendingClaim().getId());
+
+        var initial = playerClaimService.getCurrent(requester.getId());
+        assertEquals(original.getId(), initial.getPlayer().getId());
+        assertNull(initial.getPendingClaim());
+
+        var rejected = playerClaimService.requestClaim(requester.getId(), target.getId());
+        var pending = playerClaimService.getCurrent(requester.getId());
+        assertEquals(original.getId(), pending.getPlayer().getId());
+        assertEquals(rejected.getId(), pending.getPendingClaim().getId());
+        assertEquals(target.getId(), pending.getPendingClaim().getPlayer().getId());
+        playerClaimService.decide(rejected.getId(), admin.getId(), false);
+        assertNull(playerClaimService.getCurrent(requester.getId()).getPendingClaim());
+
+        var accepted = playerClaimService.requestClaim(requester.getId(), target.getId());
+        playerClaimService.decide(accepted.getId(), admin.getId(), true);
+        entityManager.flush();
+        entityManager.clear();
+        var current = playerClaimService.getCurrent(requester.getId());
+        assertEquals(target.getId(), current.getPlayer().getId());
+        assertEquals("Target Player", current.getPlayer().getName());
+        assertNotNull(current.getPlayer().getCreatedAt());
+        assertNotNull(current.getPlayer().getBadges());
+        assertNotNull(current.getPlayer().getCompletedDemons());
+        assertNull(current.getPendingClaim());
+
+        userService.unlinkPlayerFromUser(requester.getId());
+        var unlinked = playerClaimService.getCurrent(requester.getId());
+        assertNull(unlinked.getPlayer());
+        assertNull(unlinked.getPendingClaim());
+    }
+
+    @Test
+    void currentClaimExcludesSoftDeletedPendingRequests() {
+        User requester = userRepository.saveAndFlush(user("deleted-pending@example.com", Role.USER, null));
+        Player target = playerRepository.saveAndFlush(player("Deleted Claim Target"));
+        PlayerClaimRequest deleted = new PlayerClaimRequest();
+        deleted.setRequester(requester);
+        deleted.setPlayer(target);
+        claimRepository.saveAndFlush(deleted);
+        deleted.delete();
+        claimRepository.saveAndFlush(deleted);
+        entityManager.clear();
+
+        var current = playerClaimService.getCurrent(requester.getId());
+
+        assertNull(current.getPlayer());
+        assertNull(current.getPendingClaim());
+    }
 
     @Test
     void unlinkPersistsAndAllowsAnotherClaimWhilePreservingPlayerAndRecords() {

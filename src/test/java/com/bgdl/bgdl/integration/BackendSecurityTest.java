@@ -14,7 +14,10 @@ import com.bgdl.bgdl.controllers.UserController;
 import com.bgdl.bgdl.controllers.auth.AuthenticationController;
 import com.bgdl.bgdl.models.request.EventRequest;
 import com.bgdl.bgdl.models.response.AdminUserResponse;
+import com.bgdl.bgdl.models.response.CurrentPlayerClaimResponse;
 import com.bgdl.bgdl.models.response.EventResponse;
+import com.bgdl.bgdl.models.response.PlayerClaimRequestResponse;
+import com.bgdl.bgdl.models.response.PlayerDetailsResponse;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.security.cookies.AuthCookieService;
 import com.bgdl.bgdl.security.filter.JwtAuthenticationFilter;
@@ -159,7 +162,43 @@ class BackendSecurityTest {
         verify(recordService).getOwn(user.getId(), 1, 20);
         mvc.perform(get("/api/v1/player-claims/me").requestAttr(JwtAuthenticationFilter.USER_KEY, user))
                 .andExpect(status().isOk());
-        verify(claimService).getPage(null, "", user.getId(), 1, 20);
+        verify(claimService).getCurrent(user.getId());
+    }
+
+    @Test
+    @WithMockUser(roles = {"USER", "ADMIN"})
+    void ownClaimResponseContainsOnlyCurrentPlayerAndPendingClaim() throws Exception {
+        PublicUserResponse user = new PublicUserResponse();
+        user.setId(UUID.fromString(ID));
+        PlayerDetailsResponse player = new PlayerDetailsResponse();
+        player.setId(UUID.randomUUID());
+        player.setName("Current Player");
+        PlayerClaimRequestResponse pending = new PlayerClaimRequestResponse();
+        pending.setId(UUID.randomUUID());
+        when(claimService.getCurrent(user.getId())).thenReturn(new CurrentPlayerClaimResponse(player, pending));
+
+        mvc.perform(get("/api/v1/player-claims/me").requestAttr(JwtAuthenticationFilter.USER_KEY, user)
+                .param("userId", UUID.randomUUID().toString()).param("status", "REJECTED")
+                .param("page", "2").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.player.id").value(player.getId().toString()))
+                .andExpect(jsonPath("$.pendingClaim.id").value(pending.getId().toString()))
+                .andExpect(jsonPath("$.content").doesNotExist())
+                .andExpect(jsonPath("$.totalElements").doesNotExist());
+        verify(claimService).getCurrent(user.getId());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void ownClaimResponseSupportsNoLinkedPlayerOrPendingClaim() throws Exception {
+        PublicUserResponse user = new PublicUserResponse();
+        user.setId(UUID.fromString(ID));
+        when(claimService.getCurrent(user.getId())).thenReturn(new CurrentPlayerClaimResponse(null, null));
+
+        mvc.perform(get("/api/v1/player-claims/me").requestAttr(JwtAuthenticationFilter.USER_KEY, user))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.player").isEmpty())
+                .andExpect(jsonPath("$.pendingClaim").isEmpty());
     }
 
     @Test
@@ -194,19 +233,21 @@ class BackendSecurityTest {
 
     @Test
     void anonymousCannotUnlinkOwnOrAnotherPlayer() throws Exception {
-        mvc.perform(delete("/api/v1/users/me/player")).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/users/me/player")).andExpect(status().is4xxClientError());
         mvc.perform(delete("/api/v1/users/" + ID + "/player")).andExpect(status().isForbidden());
         verifyNoInteractions(userService);
     }
 
     @Test
     @WithMockUser(roles = "USER")
-    void selfUnlinkUsesAuthenticatedIdAndIgnoresClientSuppliedId() throws Exception {
+    void ordinaryUserCannotUnlinkOwnPlayerThroughEitherRoute() throws Exception {
         PublicUserResponse user = new PublicUserResponse();
         user.setId(UUID.fromString(ID));
         mvc.perform(delete("/api/v1/users/me/player").requestAttr(JwtAuthenticationFilter.USER_KEY, user)
-                .param("userId", UUID.randomUUID().toString())).andExpect(status().isNoContent());
-        verify(userService).unlinkPlayerFromUser(user.getId());
+                .param("userId", UUID.randomUUID().toString())).andExpect(status().is4xxClientError());
+        mvc.perform(delete("/api/v1/users/" + user.getId() + "/player")
+                .requestAttr(JwtAuthenticationFilter.USER_KEY, user)).andExpect(status().isForbidden());
+        verifyNoInteractions(userService);
     }
 
     @Test
@@ -217,9 +258,17 @@ class BackendSecurityTest {
         verify(userService).unlinkPlayerFromUser(targetId);
         PublicUserResponse user = new PublicUserResponse();
         user.setId(UUID.fromString(ID));
-        mvc.perform(delete("/api/v1/users/me/player").requestAttr(JwtAuthenticationFilter.USER_KEY, user))
+        mvc.perform(delete("/api/v1/users/" + user.getId() + "/player")
+                .requestAttr(JwtAuthenticationFilter.USER_KEY, user))
                 .andExpect(status().isNoContent());
         verify(userService).unlinkPlayerFromUser(user.getId());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminCannotUseRemovedSelfServiceUnlinkRoute() throws Exception {
+        mvc.perform(delete("/api/v1/users/me/player")).andExpect(status().is4xxClientError());
+        verifyNoInteractions(userService);
     }
 
     @Test

@@ -278,8 +278,16 @@ An admin can run `Admin Add Accepted Record` to grant a completion directly. It 
    profile access from `levelTitle` to `name` for the enriched summary fields.
 10. Create zero-point unowned and owned players. `Get Claimable Players` must
     find the unowned one; `Admin Search All Players` must find both and report
-    ownership. `Get My Player Claims` must show only the authenticated requester,
-    including PENDING and REJECTED history when no status filter is sent.
+    ownership. `Get My Current Player Claim` must return only `player` (the
+    current linked player's full profile) and `pendingClaim` (the authenticated
+    requester's active PENDING request). Each is null when absent. Check a
+    linked player with no pending request, a pending request with/without a
+    linked player, and neither. REJECTED/ACCEPTED and soft-deleted requests must
+    never appear as pending. After acceptance, `player` must be the new target
+    and `pendingClaim` must be null; rejected requests leave the linked player
+    unchanged. Other accounts' pending requests must never appear. The response
+    has no page metadata; old status/page/size parameters have no effect. Confirm
+    `auth/me` retains its existing response.
 11. Run `Change Password` last in the authenticated session: incorrect current
     password, short/overlong new password, and Google-only accounts with no local
     password must return 400. Success must return 204 and expire auth cookies;
@@ -361,8 +369,9 @@ badge images over 255 with 400. USER and anonymous event mutations remain denied
 
 ## Player Unlinking And New Claims
 
-1. Authenticate as USER, record the current player ID and its records/points/badges,
-   then run `Unlink My Player`. Expect 204, including on repetition. `Get Me`
+1. Record a USER account's current player ID and its records/points/badges,
+   then run `Admin Unlink Player From User` as ADMIN in the admin panel. Expect
+   204, including on repetition. `Get Me` for the affected USER account
    should report `playerId: null`, null region, and claim eligibility. The former
    player, records, points and awards must remain available and unchanged.
 2. Without signing in again, submit a player claim for an active unowned target.
@@ -371,7 +380,8 @@ badge images over 255 with 400. USER and anonymous event mutations remain denied
    linked and the former player remains unowned.
 3. As ADMIN, run `Admin Unlink Player From User` for another active account and
    expect 204, including when already unlinked. Unknown or soft-deleted account
-   IDs must return 404. The self-service route must also work for ADMIN.
+   IDs must return 404. Admins can unlink themselves using their UUID on this route.
 4. As USER, attempt the admin unlink route, including with your own UUID: expect
-   denial. Anonymous calls to either route must be denied. Supplying another
-   userId to the self-service route must never affect that other account.
+   403. Anonymous calls to the admin route must be denied. The removed
+   `DELETE /users/me/player` route must fail for USER and ADMIN without changing
+   ownership, even if a userId is supplied.

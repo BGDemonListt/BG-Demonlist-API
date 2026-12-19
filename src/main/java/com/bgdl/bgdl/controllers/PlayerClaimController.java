@@ -4,6 +4,7 @@ import com.bgdl.bgdl.enums.PlayerClaimStatus;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.models.request.PlayerClaimDecisionRequest;
 import com.bgdl.bgdl.models.request.PlayerClaimRequestCreate;
+import com.bgdl.bgdl.models.response.CurrentPlayerClaimResponse;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.PlayerClaimRequestResponse;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
@@ -53,11 +54,9 @@ public class PlayerClaimController {
 
     @GetMapping("/me")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<PageResponse<PlayerClaimRequestResponse>> getOwn(HttpServletRequest httpRequest,
-            @RequestParam(required = false) PlayerClaimStatus status,
-            @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size) {
+    public ResponseEntity<CurrentPlayerClaimResponse> getOwn(HttpServletRequest httpRequest) {
         PublicUserResponse user = (PublicUserResponse) httpRequest.getAttribute(JwtAuthenticationFilter.USER_KEY);
-        return ResponseEntity.ok(playerClaimService.getPage(status, "", user.getId(), page, size));
+        return ResponseEntity.ok(playerClaimService.getCurrent(user.getId()));
     }
 
     @PutMapping("/{id}")

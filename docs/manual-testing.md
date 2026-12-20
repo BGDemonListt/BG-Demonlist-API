@@ -383,6 +383,9 @@ badge images over 255 with 400. USER and anonymous event mutations remain denied
    applies Flyway and validates Hibernate mappings, runs the shared contract
    tests, and tests V11-to-current migration with existing records in an
    isolated temporary schema. The configured database must be disposable.
+   The suite also upgrades from V21 to V22 and checks demon points at the
+   scoring boundaries, player points and ranks from accepted records, and
+   preservation of soft-deleted rows.
 5. After V15, set a profile region to `SOFIA_CITY` and confirm database writes,
    `auth/me`, player details, and the 28-entry region catalog agree.
 

@@ -102,12 +102,12 @@ abstract class CommunityEventPostgresContract extends BackendGapContract {
 
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    void upgradesV20RecalculatingActiveDemonPointsAndPlayerLeaderboard() throws Exception {
+    void upgradesV21RecalculatingActiveDemonPointsAndPlayerLeaderboard() throws Exception {
         String schema = "points_upgrade_" + UUID.randomUUID().toString().replace("-", "");
         JdbcTemplate cleanup = new JdbcTemplate(eventDataSource);
         try {
             Flyway.configure().dataSource(eventDataSource).schemas(schema).defaultSchema(schema)
-                    .target("20").load().migrate();
+                    .target("21").load().migrate();
             try (Connection connection = eventDataSource.getConnection()) {
                 connection.setSchema(schema);
                 JdbcTemplate jdbc = new JdbcTemplate(new SingleConnectionDataSource(connection, true));

@@ -36,6 +36,9 @@ public class Player extends BaseEntity {
     @Builder.Default
     private Integer rank = null;
 
+    @Column(nullable = false)
+    private boolean beatTopDemon;
+
     @ManyToOne
     @JoinColumn(name = "hardest_demon_id")
     private Demon hardestDemon;

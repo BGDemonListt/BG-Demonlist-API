@@ -19,7 +19,9 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.verify;
@@ -51,6 +53,7 @@ class LeaderboardRebuildWorkerTest {
         Demon removedDemon = demon("Removed", 3, 500.0, true);
 
         RecordSubmission alphaTop = submission(firstPlayer, topDemon);
+        alphaTop.setProgress(100);
         RecordSubmission alphaDuplicate = submission(firstPlayer, topDemon);
         RecordSubmission betaMid = submission(secondPlayer, midDemon);
         RecordSubmission removed = submission(firstPlayer, removedDemon);
@@ -71,10 +74,12 @@ class LeaderboardRebuildWorkerTest {
         assertEquals(1, firstPlayer.getRank());
         assertEquals("Top", firstPlayer.getHardestDemon().getLevelTitle());
         assertEquals(1, firstPlayer.getCompletedDemons().size());
+        assertTrue(firstPlayer.isBeatTopDemon());
 
         assertEquals(150.0, secondPlayer.getPoints());
         assertEquals(2, secondPlayer.getRank());
         assertEquals("Mid", secondPlayer.getHardestDemon().getLevelTitle());
+        assertFalse(secondPlayer.isBeatTopDemon());
 
         assertEquals(0.0, emptyPlayer.getPoints());
         assertNull(emptyPlayer.getRank());
@@ -82,6 +87,38 @@ class LeaderboardRebuildWorkerTest {
         assertEquals(0, emptyPlayer.getCompletedDemons().size());
 
         verify(playerRepository, org.mockito.Mockito.times(2)).saveAll(anyList());
+    }
+
+    @Test
+    void promotionToNumberOneOnlyAwardsFullCompletionsAndClearsTheFormerVictor() {
+        Player formerVictor = player("Former Victor");
+        formerVictor.setBeatTopDemon(true);
+        Player partialVictor = player("Partial Victor");
+        Player newVictor = player("New Victor");
+        Demon formerTop = demon("Former Top", 2, 200.0, false);
+        Demon newTop = demon("New Top", 1, 323.0, false);
+        RecordSubmission former = submission(formerVictor, formerTop);
+        former.setProgress(100);
+        RecordSubmission partial = submission(partialVictor, newTop);
+        partial.setProgress(95);
+        RecordSubmission full = submission(newVictor, newTop);
+        full.setProgress(100);
+        Set<UUID> demonIds = Set.of(formerTop.getId(), newTop.getId());
+        Set<UUID> playerIds = Set.of(formerVictor.getId(), partialVictor.getId(), newVictor.getId());
+        List<Player> players = List.of(formerVictor, partialVictor, newVictor);
+
+        when(recordSubmissionRepository.findDistinctHolderIdsByStatusAndDemonIds(RecordSubmissionStatus.ACCEPTED, demonIds))
+                .thenReturn(playerIds);
+        when(playerRepository.findAllByDeletedAtIsNullAndIdIn(playerIds)).thenReturn(players);
+        when(playerRepository.findAllByDeletedAtIsNullAndPointsGreaterThan(0.0)).thenReturn(players);
+        when(recordSubmissionRepository.findAllByDeletedAtIsNullAndStatusAndHolderIdIn(
+                RecordSubmissionStatus.ACCEPTED, playerIds)).thenReturn(List.of(former, partial, full));
+
+        leaderboardRebuildWorker.rebuildAffected(demonIds, Set.of());
+
+        assertFalse(formerVictor.isBeatTopDemon());
+        assertFalse(partialVictor.isBeatTopDemon());
+        assertTrue(newVictor.isBeatTopDemon());
     }
 
     @Test

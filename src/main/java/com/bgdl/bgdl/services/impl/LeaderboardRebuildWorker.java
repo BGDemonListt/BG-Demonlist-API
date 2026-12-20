@@ -51,11 +51,16 @@ public class LeaderboardRebuildWorker {
                 RecordSubmissionStatus.ACCEPTED, affectedPlayerIds
         );
         Map<UUID, Map<UUID, Demon>> completedByPlayer = new HashMap<>();
+        Set<UUID> topDemonVictors = new HashSet<>();
         for (RecordSubmission submission : submissions) {
             Demon demon = submission.getDemon();
             if (demon.getDeletedAt() == null) {
-                completedByPlayer.computeIfAbsent(submission.getHolder().getId(), ignored -> new HashMap<>())
+                UUID holderId = submission.getHolder().getId();
+                completedByPlayer.computeIfAbsent(holderId, ignored -> new HashMap<>())
                         .putIfAbsent(demon.getId(), demon);
+                if (demon.getPosition() == 1 && submission.getProgress() == 100) {
+                    topDemonVictors.add(holderId);
+                }
             }
         }
 
@@ -66,6 +71,7 @@ public class LeaderboardRebuildWorker {
             player.setCompletedDemons(new LinkedHashSet<>(completed));
             player.setHardestDemon(completed.isEmpty() ? null : completed.getFirst());
             player.setPoints(completed.stream().mapToDouble(Demon::getPoints).sum());
+            player.setBeatTopDemon(topDemonVictors.contains(player.getId()));
             if (completed.isEmpty()) {
                 player.setRank(null);
             }

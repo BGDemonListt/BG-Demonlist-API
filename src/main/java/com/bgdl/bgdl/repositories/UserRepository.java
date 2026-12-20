@@ -33,9 +33,22 @@ public interface UserRepository extends JpaRepository<User, UUID>,
 
     Optional<User> findByEmail(String email);
 
+    /** Looks up a user by email while excluding soft-deleted accounts. */
+    Optional<User> findByEmailAndDeletedAtIsNull(String email);
+
+    /** Serializes token issuance with deletion and restoration for an active account. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.deletedAt IS NULL AND u.email = :email")
+    Optional<User> findActiveByEmailForUpdate(@Param("email") String email);
+
     Optional<User> findByDiscord_Id(String discordId);
 
     boolean existsByPlayer_Id(UUID playerId);
+
+    /** Locks the account even when it has been deleted, so an admin can restore it. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.id = :id")
+    Optional<User> findByIdForUpdate(@Param("id") UUID id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT u FROM User u WHERE u.deletedAt IS NULL AND u.id = :id")

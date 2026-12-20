@@ -8,7 +8,6 @@ import com.bgdl.bgdl.exceptions.email.EmailNotVerified;
 import com.bgdl.bgdl.exceptions.token.ExpiredTokenException;
 import com.bgdl.bgdl.exceptions.token.InvalidTokenException;
 import com.bgdl.bgdl.exceptions.user.UserLoginException;
-import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.dto.auth.AuthenticationSession;
 import com.bgdl.bgdl.models.entity.Token;
 import com.bgdl.bgdl.models.entity.User;
@@ -152,11 +151,9 @@ class AuthenticationServiceImplTest {
                 .password("secret")
                 .build();
 
-        when(userService.findByEmail(request.getEmail())).thenThrow(new UserNotFoundException());
-
         assertThrows(UserLoginException.class, () -> authenticationService.authenticate(request));
 
-        verify(userService).findByEmail(request.getEmail());
+        verify(userRepository).findActiveByEmailForUpdate(request.getEmail());
         verifyNoInteractions(authenticationManager, tokenService);
     }
 
@@ -168,7 +165,8 @@ class AuthenticationServiceImplTest {
                 .build();
         User user = user("user@example.com");
 
-        when(userService.findByEmail(request.getEmail())).thenReturn(user);
+        when(userRepository.findActiveByEmailForUpdate(request.getEmail()))
+                .thenReturn(Optional.of(user));
         when(authenticationManager.authenticate(any())).thenThrow(new DisabledException("disabled"));
 
         assertThrows(EmailNotVerified.class, () -> authenticationService.authenticate(request));
@@ -189,7 +187,8 @@ class AuthenticationServiceImplTest {
                 .refreshToken("refresh-token")
                 .build();
 
-        when(userService.findByEmail(request.getEmail())).thenReturn(user);
+        when(userRepository.findActiveByEmailForUpdate(request.getEmail()))
+                .thenReturn(Optional.of(user));
         when(authenticationManager.authenticate(any())).thenReturn(mock(Authentication.class));
         when(tokenService.generateAuthenticationSession(user)).thenReturn(response);
 
@@ -203,14 +202,17 @@ class AuthenticationServiceImplTest {
     @Test
     void refreshTokenRejectsStoredAccessTokens() {
         String refreshToken = "not-a-refresh-token";
-        Token storedToken = token(refreshToken, TokenType.ACCESS, user("user@example.com"));
+        User user = user("user@example.com");
+        Token storedToken = token(refreshToken, TokenType.ACCESS, user);
 
-        when(jwtService.extractUsername(refreshToken)).thenReturn("user@example.com");
+        when(jwtService.extractUsername(refreshToken)).thenReturn(user.getEmail());
+        when(userRepository.findActiveByEmailForUpdate(user.getEmail()))
+                .thenReturn(Optional.of(user));
         when(tokenService.findByToken(refreshToken)).thenReturn(storedToken);
 
         assertThrows(InvalidTokenException.class, () -> authenticationService.refreshToken(refreshToken));
 
-        verify(userService, never()).findByEmail(any());
+        verify(tokenService, never()).generateAuthenticationSession(any());
     }
 
     @Test
@@ -220,6 +222,8 @@ class AuthenticationServiceImplTest {
         Token storedToken = token(refreshToken, TokenType.REFRESH, user);
 
         when(jwtService.extractUsername(refreshToken)).thenReturn(user.getEmail());
+        when(userRepository.findActiveByEmailForUpdate(user.getEmail()))
+                .thenReturn(Optional.of(user));
         when(tokenService.findByToken(refreshToken)).thenReturn(storedToken);
         when(jwtService.isTokenValid(refreshToken, user)).thenReturn(false);
 
@@ -240,6 +244,8 @@ class AuthenticationServiceImplTest {
                 .build();
 
         when(jwtService.extractUsername(refreshToken)).thenReturn(user.getEmail());
+        when(userRepository.findActiveByEmailForUpdate(user.getEmail()))
+                .thenReturn(Optional.of(user));
         when(tokenService.findByToken(refreshToken)).thenReturn(storedToken);
         when(jwtService.isTokenValid(refreshToken, user)).thenReturn(true);
         when(tokenService.generateAuthenticationSession(user)).thenReturn(response);
@@ -250,6 +256,19 @@ class AuthenticationServiceImplTest {
         assertEquals("new-refresh-token", result.getRefreshToken());
         verify(tokenService).revokeAllUserTokens(user);
         verify(tokenService).generateAuthenticationSession(user);
+    }
+
+    @Test
+    void meRejectsStoredAccessTokenForDeletedUser() {
+        String jwtToken = "access-token";
+        User user = user("deleted@example.com");
+        user.delete();
+        Token storedToken = token(jwtToken, TokenType.ACCESS, user);
+        when(tokenService.findByToken(jwtToken)).thenReturn(storedToken);
+
+        assertThrows(InvalidTokenException.class, () -> authenticationService.me(jwtToken));
+
+        verifyNoInteractions(jwtService, userService);
     }
 
     @Test
@@ -296,6 +315,7 @@ class AuthenticationServiceImplTest {
         VerificationToken verificationToken = verificationToken(resetToken, user, new Date(System.currentTimeMillis() + 60_000L));
 
         when(verificationTokenRepository.findByToken(resetToken)).thenReturn(verificationToken);
+        when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(passwordEncoder.encode("new-password")).thenReturn("encoded-password");
 
         authenticationService.resetPassword(resetToken, "new-password");
@@ -317,6 +337,7 @@ class AuthenticationServiceImplTest {
         savedUser.setEnabled(true);
 
         when(verificationTokenRepository.findByToken(confirmationToken)).thenReturn(verificationToken);
+        when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(savedUser);
 
         authenticationService.confirmRegistration(confirmationToken);
@@ -325,6 +346,24 @@ class AuthenticationServiceImplTest {
         verify(userRepository).save(user);
         verify(playerService).createPlayer(savedUser);
         verify(verificationTokenRepository).delete(verificationToken);
+    }
+
+    @Test
+    void verificationTokensCannotChangeDeletedAccounts() {
+        String token = "deleted-user-token";
+        User user = user("deleted@example.com");
+        user.delete();
+        VerificationToken verificationToken = verificationToken(token, user,
+                new Date(System.currentTimeMillis() + 60_000L));
+        when(verificationTokenRepository.findByToken(token)).thenReturn(verificationToken);
+
+        assertThrows(InvalidTokenException.class,
+                () -> authenticationService.resetPassword(token, "new-password"));
+        assertThrows(ExpiredTokenException.class,
+                () -> authenticationService.confirmRegistration(token));
+
+        verify(userRepository, never()).save(any());
+        verifyNoInteractions(passwordEncoder, playerService);
     }
 
     @Test

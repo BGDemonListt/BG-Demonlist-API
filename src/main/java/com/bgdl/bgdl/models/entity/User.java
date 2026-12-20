@@ -5,6 +5,7 @@ import com.bgdl.bgdl.enums.Role;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.hibernate.annotations.DynamicUpdate;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -17,6 +18,7 @@ import java.util.Collection;
 @AllArgsConstructor
 @Builder
 @Entity
+@DynamicUpdate
 @Table(name = "users")
 public class User extends BaseEntity implements UserDetails {
     @Size(min = 2, message = "Името трябва да е поне 2 символа!")

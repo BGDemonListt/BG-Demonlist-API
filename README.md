@@ -126,6 +126,8 @@ The API starts on `http://localhost:8080` by default.
 
 Authentication endpoints set `HttpOnly` auth cookies for the access token and refresh token. Authenticated browser requests should be sent with credentials enabled so the API receives cookies instead of an `Authorization` bearer header.
 
+Deleting a user in the admin panel keeps the account record, blocks password and Google sign-in, and revokes existing sessions. After an admin restores the account, the user must sign in again.
+
 ### OAuth2 and account linking
 
 - `GET /api/v1/oauth2/url/google`

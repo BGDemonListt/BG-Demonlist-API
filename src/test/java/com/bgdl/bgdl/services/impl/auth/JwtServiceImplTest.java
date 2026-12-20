@@ -11,6 +11,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JwtServiceImplTest {
@@ -29,6 +30,17 @@ class JwtServiceImplTest {
         assertEquals("user@example.com", jwtService.extractUsername(token));
         assertEquals("admin", jwtService.extractClaim(token, claims -> claims.get("scope", String.class)));
         assertTrue(jwtService.isTokenValid(token, user));
+    }
+
+    @Test
+    void repeatedIssuanceCreatesDistinctAccessAndRefreshTokens() {
+        User user = user("user@example.com");
+
+        String accessToken = jwtService.generateToken(user);
+        String refreshToken = jwtService.generateRefreshToken(user);
+
+        assertNotEquals(accessToken, jwtService.generateToken(user));
+        assertNotEquals(refreshToken, jwtService.generateRefreshToken(user));
     }
 
     @Test

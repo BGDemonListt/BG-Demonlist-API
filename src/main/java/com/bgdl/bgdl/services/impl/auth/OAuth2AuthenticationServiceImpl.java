@@ -25,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.BodyInserters;
@@ -54,6 +55,7 @@ public class OAuth2AuthenticationServiceImpl implements OAuth2AuthenticationServ
     private final TokenService tokenService;
     private final DiscordOAuth2Properties discordOAuth2Properties;
     private final DiscordLinkStateService discordLinkStateService;
+    private final TransactionTemplate transactionTemplate;
 
     @Value("${spring.security.oauth2.resourceserver.opaquetoken.client-id}")
     private String clientId;
@@ -72,12 +74,13 @@ public class OAuth2AuthenticationServiceImpl implements OAuth2AuthenticationServ
         OAuth2UserInfoDTO oAuth2UserInfoDTO = getUserInfoFromGoogleToken(token);
         oAuth2UserInfoDTO.setProvider(Provider.GOOGLE);
 
-        User user = userService.processOAuthUser(oAuth2UserInfoDTO);
-        playerService.createPlayer(user);
-        tokenService.revokeAllUserTokens(user);
-
-        userService.enableUser(user);
-        return tokenService.generateAuthenticationSession(user);
+        return transactionTemplate.execute(status -> {
+            User user = userService.processOAuthUser(oAuth2UserInfoDTO);
+            playerService.createPlayer(user);
+            tokenService.revokeAllUserTokens(user);
+            userService.enableUser(user);
+            return tokenService.generateAuthenticationSession(user);
+        });
     }
 
     @Override

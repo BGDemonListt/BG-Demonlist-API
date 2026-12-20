@@ -140,6 +140,7 @@
           "name": "Confirm Registration",
           "request": {
             "method": "GET",
+            "description": "Returns 401 if the confirmation token belongs to a soft-deleted account.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/registrationConfirm?token={{verificationToken}}",
               "host": [
@@ -174,7 +175,8 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{authEmail}}\",\n  \"password\": \"{{authPassword}}\"\n}"
             },
-            "url": "{{baseUrl}}/api/v1/auth/authenticate"
+            "url": "{{baseUrl}}/api/v1/auth/authenticate",
+            "description": "Soft-deleted accounts receive 400 with the invalid-credentials response and no authentication cookies. Restored users must sign in again."
           },
           "event": [
             {
@@ -182,9 +184,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const user = pm.response.json().user;",
-                  "pm.collectionVariables.set('userId', user.id);",
-                  "pm.collectionVariables.set('playerId', user.playerId);"
+                  "if (pm.response.code === 200) {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.collectionVariables.set('userId', user.id);",
+                  "  pm.collectionVariables.set('playerId', user.playerId);",
+                  "}"
                 ]
               }
             }
@@ -194,7 +198,8 @@
           "name": "Refresh Token",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/v1/auth/refresh-token"
+            "url": "{{baseUrl}}/api/v1/auth/refresh-token",
+            "description": "Returns 401 for a session revoked by an admin deletion, including after the account is restored."
           }
         },
         {
@@ -203,7 +208,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/auth/me",
-            "description": "Authenticated cookie-based user response; user.region is mapped from the currently linked player (nullable)."
+            "description": "Authenticated cookie-based user response. user.region comes from the linked player and can be null. Returns 401 for cookies from a deleted account or a revoked session."
           }
         },
         {
@@ -218,6 +223,7 @@
           "name": "Forgot Password",
           "request": {
             "method": "POST",
+            "description": "Returns 404 for a soft-deleted account, as it does for an unknown email.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/forgot-password?email={{authEmail}}",
               "host": [
@@ -242,6 +248,7 @@
           "name": "Reset Password",
           "request": {
             "method": "POST",
+            "description": "Returns 401 if the reset token belongs to a soft-deleted account.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/password-reset?token={{passwordResetToken}}&newPassword=newStrongPassword123",
               "host": [
@@ -311,6 +318,7 @@
           "name": "Authenticate With Google",
           "request": {
             "method": "GET",
+            "description": "Returns 400 with the account-disabled response and no authentication cookies if the Google email belongs to a soft-deleted account.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/oauth2/authenticate/google?code={{googleCode}}",
               "host": [
@@ -513,7 +521,8 @@
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/users/{{userId}}"
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}",
+            "description": "ADMIN only. Returns 200 when soft-deleting an active account or restoring a soft-deleted account. Deletion retains the account record and revokes its sessions. Restore requires a new sign-in."
           }
         },
         {

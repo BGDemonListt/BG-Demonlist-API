@@ -9,6 +9,7 @@ import com.bgdl.bgdl.exceptions.player.PlayerNotFoundException;
 import com.bgdl.bgdl.exceptions.user.DiscordAccountAlreadyLinkedException;
 import com.bgdl.bgdl.exceptions.user.UserCreateException;
 import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
+import com.bgdl.bgdl.exceptions.user.UserOAuth2DisabledException;
 import com.bgdl.bgdl.exceptions.user.UserValidationException;
 import com.bgdl.bgdl.models.dto.auth.OAuth2UserInfoDTO;
 import com.bgdl.bgdl.models.entity.DiscordProfile;
@@ -22,6 +23,7 @@ import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.models.response.RegionResponse;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
+import com.bgdl.bgdl.repositories.TokenRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.services.LeaderboardService;
 import com.bgdl.bgdl.services.UserService;
@@ -50,6 +52,7 @@ public class UserServiceImpl implements UserService {
     private final LeaderboardService leaderboardService;
     private final PlayerRepository playerRepository;
     private final RecordSubmissionRepository recordSubmissionRepository;
+    private final TokenRepository tokenRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -95,7 +98,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User findByEmail(String email) {
-        return userRepository.findByEmail(email)
+        return userRepository.findByEmailAndDeletedAtIsNull(email)
                 .orElseThrow(UserNotFoundException::new);
     }
 
@@ -155,20 +158,22 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
+    @Transactional
     public void deleteUserById(UUID id, PublicUserResponse currentUser) {
-        User user = findById(id);
+        User user = userRepository.findByIdForUpdate(id).orElseThrow(UserNotFoundException::new);
 
         if (user.getId().equals(currentUser.getId())) {
             throw new AccessDeniedException();
         }
 
         if (user.getDeletedAt() == null) {
-            user.setDeletedAt(LocalDateTime.now());
+            user.delete();
         } else {
             user.setDeletedAt(null);
         }
 
-        userRepository.save(user);
+        // Also discard sessions left by deletions made before token revocation was added.
+        tokenRepository.deleteAllByUser(user);
     }
 
     /**
@@ -179,10 +184,16 @@ public class UserServiceImpl implements UserService {
      * @return The processed user.
      */
     @Override
+    @Transactional
     public User processOAuthUser(OAuth2UserInfoDTO oAuth2User) {
-        User user = userRepository.findByEmail(oAuth2User.getEmail()).orElse(null);
+        String email = oAuth2User.getEmail();
+        User user = userRepository.findActiveByEmailForUpdate(email).orElse(null);
 
         if (user == null) {
+            if (userRepository.findByEmail(email).isPresent()) {
+                throw new UserOAuth2DisabledException();
+            }
+
             RegisterRequest registerRequest = new RegisterRequest();
 
             registerRequest.setEmail(oAuth2User.getEmail());

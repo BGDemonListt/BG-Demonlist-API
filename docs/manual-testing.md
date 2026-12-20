@@ -83,6 +83,13 @@ the plan, and follow the guide's explicit apply command. Then:
 7. Run `Refresh Token` and confirm a fresh auth response is returned.
 8. Optionally run `Forgot Password` and `Reset Password`.
 
+## Admin User Deletion And Restore
+
+1. Sign in as a confirmed user and as an admin in separate cookie jars.
+2. With the admin cookies, run `Delete User` for the confirmed user. Expect 200 and verify the user's `deletedAt` is set in the admin details.
+3. With the user's old cookies, run `Get Me` and `Refresh Token`. Expect 401 from both. Try `Authenticate` with the user's correct password and expect 400. If Google OAuth is configured, obtain a fresh code for the same email, run `Authenticate With Google`, and expect 400 with no authentication cookies.
+4. Restore the account in the admin panel or run `Delete User` again with the admin cookies. Expect 200 and verify `deletedAt` is null. The original cookies must still return 401. Sign in again and verify the new cookies work.
+
 ## Google OAuth Sign-In
 
 1. Run `Get Google OAuth URL`.

@@ -59,7 +59,7 @@ public class TokenServiceImpl implements TokenService {
 
     @Override
     public void revokeAllUserTokens(User user) {
-        tokenRepository.deleteAll(tokenRepository.findAllByUser(user));
+        tokenRepository.deleteAllByUser(user);
     }
 
     @Override

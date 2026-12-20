@@ -12,8 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.security.Key;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 /**
@@ -56,7 +56,7 @@ public class JwtServiceImpl implements JwtService {
 
     @Override
     public String generateToken(UserDetails userDetails) {
-        return generateToken(new HashMap<>(), userDetails);
+        return generateToken(Map.of(Claims.ID, UUID.randomUUID().toString()), userDetails);
     }
 
     @Override
@@ -71,7 +71,8 @@ public class JwtServiceImpl implements JwtService {
     public String generateRefreshToken(
             UserDetails userDetails
     ) {
-        return buildToken(new HashMap<>(), userDetails, refreshExpiration);
+        return buildToken(Map.of(Claims.ID, UUID.randomUUID().toString()), userDetails,
+                refreshExpiration);
     }
 
     @Override

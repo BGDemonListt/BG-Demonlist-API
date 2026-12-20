@@ -88,14 +88,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     // Login with correct email and password
     @Override
+    @Transactional
     public AuthenticationSession authenticate(AuthenticationRequest request) {
-        User user;
-
-        try {
-            user = userService.findByEmail(request.getEmail());
-        } catch (UserNotFoundException userNotFoundException) {
-            throw new UserLoginException();
-        }
+        User user = userRepository.findActiveByEmailForUpdate(request.getEmail())
+                .orElseThrow(UserLoginException::new);
 
         try {
             authenticationManager.authenticate(
@@ -118,6 +114,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
      * Validates the refresh token currently stored in the cookie and rotates the token pair.
      */
     @Override
+    @Transactional(noRollbackFor = InvalidTokenException.class)
     public AuthenticationSession refreshToken(String refreshToken) {
         if (refreshToken == null || refreshToken.isEmpty()) {
             throw new InvalidTokenException();
@@ -135,14 +132,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new InvalidTokenException();
         }
 
+        User user = userRepository.findActiveByEmailForUpdate(userEmail)
+                .orElseThrow(InvalidTokenException::new);
+
         Token token = tokenService.findByToken(refreshToken);
-        if (token == null || token.getTokenType() != TokenType.REFRESH) {
-            throw new InvalidTokenException();
-        }
-
-        User user = token.getUser();
-
-        if (user == null || !userEmail.equals(user.getEmail())) {
+        if (token == null || token.getTokenType() != TokenType.REFRESH
+                || token.getUser() == null || !user.getId().equals(token.getUser().getId())) {
             throw new InvalidTokenException();
         }
 
@@ -171,6 +166,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
         User user = accessToken.getUser();
+        if (user == null || user.getDeletedAt() != null) {
+            throw new InvalidTokenException();
+        }
 
         boolean isTokenValid;
 
@@ -197,6 +195,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     /**
      * Resets the password for a user based on the provided token and new password.
      */
+    @Override
+    @Transactional
     public void resetPassword(String token, String newPassword) {
         VerificationToken verificationToken = verificationTokenRepository.findByToken(token);
         if (verificationToken == null) {
@@ -204,10 +204,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
 
-        User user = verificationToken.getUser();
-        if (user == null) {
+        if (verificationToken.getUser() == null) {
             throw new InvalidTokenException();
         }
+        User user = userRepository.findActiveByIdForUpdate(verificationToken.getUser().getId())
+                .orElseThrow(InvalidTokenException::new);
 
         verificationToken.setCreatedAt(LocalDateTime.now());
         user.setPassword(passwordEncoder.encode(newPassword));
@@ -217,6 +218,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Override
+    @Transactional
     public void confirmRegistration(String token) {
         VerificationToken verificationToken = verificationTokenRepository.findByToken(token);
         if (verificationToken == null) {
@@ -230,7 +232,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new ExpiredTokenException();
         }
 
-        User user = verificationToken.getUser();
+        User user = userRepository.findActiveByIdForUpdate(verificationToken.getUser().getId())
+                .orElseThrow(ExpiredTokenException::new);
         user.setEnabled(true);
 
         User savedUser = userRepository.save(user);

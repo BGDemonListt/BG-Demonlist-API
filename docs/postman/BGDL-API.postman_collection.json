@@ -7,6 +7,30 @@
   },
   "variable": [
     {
+      "key": "discordBotToken",
+      "value": ""
+    },
+    {
+      "key": "discordBotGuildId",
+      "value": "123456789012345671"
+    },
+    {
+      "key": "discordBotRoleId",
+      "value": "123456789012345672"
+    },
+    {
+      "key": "discordBotUserId",
+      "value": "123456789012345670"
+    },
+    {
+      "key": "discordDecisionId",
+      "value": "1"
+    },
+    {
+      "key": "discordDecisionLease",
+      "value": "00000000-0000-4000-8000-000000000001"
+    },
+    {
       "key": "baseUrl",
       "value": "http://localhost:8080"
     },
@@ -103,6 +127,103 @@
     }
   ],
   "item": [
+    {
+      "name": "Discord bot (internal)",
+      "description": "Set discordBotToken in a local Postman environment. Website session cookies do not authorize these requests.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{discordBotToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "List linked players",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/internal/discord/players?after=",
+            "description": "Returns up to 100 rows ordered by Discord ID. Use the last ID as after for the next page."
+          }
+        },
+        {
+          "name": "Find linked player",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/internal/discord/players/{{discordBotUserId}}",
+            "description": "Returns committed points, rank and the #1 victory flag, or 404 for an inactive link."
+          }
+        },
+        {
+          "name": "List reward rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/internal/discord/guilds/{{discordBotGuildId}}/rules",
+            "description": "Returns the guild's active and retired reward rules."
+          }
+        },
+        {
+          "name": "Set reward rule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/internal/discord/guilds/{{discordBotGuildId}}/rules/{{discordBotRoleId}}",
+            "description": "Returns 204. Any supplied condition can qualify a player.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"minPoints\": 250,\n  \"maxRank\": 10,\n  \"topDemon\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Retire reward rule",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/internal/discord/guilds/{{discordBotGuildId}}/rules/{{discordBotRoleId}}",
+            "description": "Returns 204 when retired or 404 when no rule exists. Retired entries remain available for cleanup."
+          }
+        },
+        {
+          "name": "Claim decision",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/internal/discord/decisions/claim",
+            "description": "Returns one leased decision or 204 when the queue is empty. A null discordId means the original link is no longer active."
+          }
+        },
+        {
+          "name": "Complete decision",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/internal/discord/decisions/{{discordDecisionId}}",
+            "description": "Use the claimed lease ID. Accepts SENT, UNREACHABLE, UNLINKED, or RETRY. A stale lease gets 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaseId\": \"{{discordDecisionLease}}\",\n  \"outcome\": \"SENT\"\n}"
+            }
+          }
+        }
+      ]
+    },
     {
       "name": "Authentication",
       "item": [

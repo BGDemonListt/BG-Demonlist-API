@@ -300,6 +300,19 @@ Example file request:
 }
 ```
 
+## Discord bot service
+
+Apply Flyway migration V23 and set `BGDL_DISCORD_BOT_TOKEN` on the API and bot to the same randomly generated secret.
+The API rejects bot requests when the token is unset. The token must contain 32 to 256 printable ASCII characters.
+The bot sends it as `Authorization: Bearer <token>` on `/api/v1/internal/discord` requests.
+Keep this service token separate from website JWT credentials and the Discord application token.
+
+The internal endpoints return linked Discord IDs with committed points, rank and the current #1 victory flag, store
+server reward rules, and lease record decisions for private delivery. A PostgreSQL trigger records accept/reject
+transitions in the record transaction for accounts linked at the time of the decision. Retried leases check that the
+original account link still exists. Configure existing Discord OAuth credentials as before for website account linking.
+Use the **Discord bot (internal)** Postman folder to exercise the service contract.
+
 ## Docs in this repo
 
 - Main project guide: `README.md`

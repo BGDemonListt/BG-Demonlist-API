@@ -116,6 +116,19 @@ the plan, and follow the guide's explicit apply command. Then:
 7. Run `Unlink Discord Account`.
 8. Verify the returned user has `discord = null`.
 
+## Discord Bot Integration
+
+1. Apply V23 to a test database and configure a shared `BGDL_DISCORD_BOT_TOKEN`. Confirm internal bot endpoints
+   return `401` with a website login or an invalid service token.
+2. Link a Discord account via the settings page and claim a player. Confirm the bot's player response uses the
+   committed points, rank, and full-completion flag for the #1 level.
+3. Accept or reject a pending submission for that player. Claim the decision and record `SENT` using its lease ID.
+   Repeat the same moderation status and confirm the claim endpoint returns `204`.
+4. Moderate another linked submission, then unlink Discord before claiming the event. Confirm the event has a null
+   Discord recipient and that the player lookup returns `404`. Confirm a decision made while unlinked queues no event.
+5. Reorder the #1 level or change an accepted submission and wait for the rebuild. Confirm points, rank and the
+   #1 victory flag update together for the affected player and verify the ranks of other linked players as well.
+
 ## User Profile And Region Update
 
 1. Authenticate as a normal user.

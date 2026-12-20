@@ -121,6 +121,19 @@ class DiscordBotPostgresIntegrationTest {
     }
 
     @Test
+    void expiredDecisionsAreIneligibleBeforeTheSeparateCleanup() {
+        setStatus("ACCEPTED");
+        jdbc.update("UPDATE discord_record_decisions SET decided_at = CURRENT_TIMESTAMP - INTERVAL '31 days'");
+        assertTrue(service.claimDecision().isEmpty());
+        assertEquals(1, countExpiredDecisions());
+
+        setStatus("REJECTED");
+        service.purgeExpiredDecisions();
+        assertEquals(0, countExpiredDecisions());
+        assertEquals(RecordSubmissionStatus.REJECTED, service.claimDecision().orElseThrow().status());
+    }
+
+    @Test
     void roleRulesPersistPerGuildAndRetireForCleanup() {
         service.saveRule(GUILD_ID, ROLE_ID, new DiscordRoleRule(new BigDecimal("100.25"), 5, true));
         assertTrue(service.listRules(GUILD_ID).getFirst().topDemon());
@@ -136,5 +149,12 @@ class DiscordBotPostgresIntegrationTest {
 
     private void setStatus(String status) {
         jdbc.update("UPDATE record_submissions SET status = ? WHERE id = ?", status, recordId);
+    }
+
+    private int countExpiredDecisions() {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM discord_record_decisions WHERE decided_at < CURRENT_TIMESTAMP - INTERVAL '30 days'
+                """, Integer.class);
+        return count;
     }
 }

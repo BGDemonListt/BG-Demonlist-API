@@ -3,7 +3,6 @@ package com.bgdl.bgdl.services.impl;
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
-import com.bgdl.bgdl.models.entity.RecordSubmission;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import lombok.RequiredArgsConstructor;
@@ -47,21 +46,17 @@ public class LeaderboardRebuildWorker {
         if (affectedPlayers.isEmpty()) {
             return;
         }
-        List<RecordSubmission> submissions = recordSubmissionRepository.findAllByDeletedAtIsNullAndStatusAndHolderIdIn(
-                RecordSubmissionStatus.ACCEPTED, affectedPlayerIds
-        );
         Map<UUID, Map<UUID, Demon>> completedByPlayer = new HashMap<>();
         Set<UUID> topDemonVictors = new HashSet<>();
-        for (RecordSubmission submission : submissions) {
-            Demon demon = submission.getDemon();
-            if (demon.getDeletedAt() == null) {
-                UUID holderId = submission.getHolder().getId();
-                completedByPlayer.computeIfAbsent(holderId, ignored -> new HashMap<>())
+        try (var completions = recordSubmissionRepository.streamLeaderboardCompletions(affectedPlayerIds)) {
+            completions.forEach(completion -> {
+                Demon demon = completion.demon();
+                completedByPlayer.computeIfAbsent(completion.holderId(), ignored -> new HashMap<>())
                         .putIfAbsent(demon.getId(), demon);
-                if (demon.getPosition() == 1 && submission.getProgress() == 100) {
-                    topDemonVictors.add(holderId);
+                if (demon.getPosition() == 1 && completion.progress() == 100) {
+                    topDemonVictors.add(completion.holderId());
                 }
-            }
+            });
         }
 
         for (Player player : affectedPlayers) {

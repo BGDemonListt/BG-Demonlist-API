@@ -1,14 +1,18 @@
 package com.bgdl.bgdl.repositories;
 
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
+import com.bgdl.bgdl.models.dto.LeaderboardCompletion;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
 import jakarta.persistence.LockModeType;
+import jakarta.persistence.QueryHint;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
+import org.hibernate.jpa.HibernateHints;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -17,6 +21,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -89,8 +94,12 @@ public interface RecordSubmissionRepository extends JpaRepository<RecordSubmissi
             @Param("demonIds") Set<UUID> demonIds
     );
 
-    @EntityGraph(attributePaths = {"holder", "demon"})
-    List<RecordSubmission> findAllByDeletedAtIsNullAndStatusAndHolderIdIn(
-            RecordSubmissionStatus status, Set<UUID> holderIds
-    );
+    @Query("""
+            SELECT new com.bgdl.bgdl.models.dto.LeaderboardCompletion(r.holder.id, d, r.progress)
+            FROM RecordSubmission r JOIN r.demon d
+            WHERE r.deletedAt IS NULL AND r.status = 'ACCEPTED' AND r.holder.id IN :holderIds
+              AND d.deletedAt IS NULL
+            """)
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_FETCH_SIZE, value = "256"))
+    Stream<LeaderboardCompletion> streamLeaderboardCompletions(@Param("holderIds") Set<UUID> holderIds);
 }

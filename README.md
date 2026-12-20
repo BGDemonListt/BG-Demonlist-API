@@ -310,7 +310,8 @@ Keep this service token separate from website JWT credentials and the Discord ap
 The internal endpoints return linked Discord IDs with committed points, rank and the current #1 victory flag, store
 server reward rules, and lease record decisions for private delivery. A PostgreSQL trigger records accept/reject
 transitions in the record transaction for accounts linked at the time of the decision. Retried leases check that the
-original account link still exists. Configure existing Discord OAuth credentials as before for website account linking.
+original account link still exists. Decisions expire after 30 days. An hourly job deletes expired decisions in
+batches of up to 1,000 per API instance. Configure existing Discord OAuth credentials as before for website account linking.
 Use the **Discord bot (internal)** Postman folder to exercise the service contract.
 
 ## Docs in this repo

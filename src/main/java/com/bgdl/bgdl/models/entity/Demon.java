@@ -24,8 +24,14 @@ import lombok.*;
 @Entity
 @Table(name = "demons", indexes = @Index(name = "idx_demons_list_position", columnList = "deleted_at, position"))
 public class Demon extends BaseEntity {
-    private static final double BASE_POINTS = 1.0;
-    private static final double TOP_DEMON_POINTS = 323.0;
+    private static final int TOP_TIER_MAX_POSITION = 20;
+    private static final int MID_TIER_MAX_POSITION = 400;
+    private static final double TOP_TIER_SCALE = 322.2;
+    private static final double TOP_TIER_DECAY = 0.945;
+    private static final double TOP_TIER_OFFSET = 0.8;
+    private static final double MID_TIER_SCALE = 106.2;
+    private static final double MID_TIER_DECAY = 0.9882;
+    private static final double EXTENDED_POINTS = 1.0;
 
     @NotNull
     @NotBlank(message = "Името на нивото е задължително")
@@ -117,18 +123,24 @@ public class Demon extends BaseEntity {
         return !overrideThumbnailEnabled || overrideThumbnail != null;
     }
 
-    public void recalculatePoints(int totalDemons) {
-        if (this.position < 1 || totalDemons < 1) {
+    public static double calculatePoints(int position) {
+        if (position < 1) {
             throw new DemonInvalidPositionException();
         }
 
-        if (this.position == 1 || totalDemons == 1) {
-            this.points = TOP_DEMON_POINTS;
-            return;
+        if (position <= TOP_TIER_MAX_POSITION) {
+            return TOP_TIER_SCALE * Math.pow(TOP_TIER_DECAY, position - 1) + TOP_TIER_OFFSET;
         }
 
-        double exponent = -Math.log(TOP_DEMON_POINTS - BASE_POINTS) / (totalDemons - 1) * (this.position - 1);
-        this.points = BASE_POINTS + (TOP_DEMON_POINTS - BASE_POINTS) * Math.exp(exponent);
+        if (position <= MID_TIER_MAX_POSITION) {
+            return MID_TIER_SCALE * Math.pow(MID_TIER_DECAY, position - TOP_TIER_MAX_POSITION);
+        }
+
+        return EXTENDED_POINTS;
+    }
+
+    public void recalculatePoints() {
+        this.points = calculatePoints(this.position);
     }
 
     @Override

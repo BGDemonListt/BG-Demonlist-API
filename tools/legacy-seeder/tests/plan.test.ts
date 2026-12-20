@@ -14,7 +14,7 @@ test('reconciles mirrored completions, compacts ordering, and preserves unclaime
   assert.equal(plan.players.length, 3);
   assert.deepEqual(plan.demons.map(d => [d.level_title, d.position]), [['Beta', 1], ['Alpha', 2]]);
   assert.equal(plan.demons[0]?.points, 323);
-  assert.ok(Math.abs(Number(plan.demons[1]?.points) - 2) < 1e-12);
+  assert.ok(Math.abs(Number(plan.demons[1]?.points) - demonPoints(2)) < 1e-12);
   assert.ok(plan.records.every(r => r.legacy_imported && r.raw_footage_url === null && r.status === 'ACCEPTED' && r.progress === 100));
   assert.ok(plan.players.every(p => p.rank === null && p.points === 0));
   assert.equal(plan.players.find(p => p.name === 'Alice')?.region, 'SOFIA_CITY');
@@ -197,8 +197,12 @@ test('metadata cache IDs are checked and explicit overrides take precedence', ()
 });
 
 test('scoring and tie-breaking match Java endpoint and leaderboard conventions', () => {
-  assert.equal(demonPoints(1, 1), 323);
-  assert.ok(Math.abs(demonPoints(549, 549) - 2) < 1e-12);
+  assert.equal(demonPoints(1), 323);
+  assert.ok(Math.abs(demonPoints(20) - (322.2 * 0.945 ** 19 + 0.8)) < 1e-12);
+  assert.ok(Math.abs(demonPoints(21) - (106.2 * 0.9882)) < 1e-12);
+  assert.ok(Math.abs(demonPoints(400) - (106.2 * 0.9882 ** 380)) < 1e-12);
+  assert.equal(demonPoints(401), 1);
+  assert.equal(demonPoints(549), 1);
   assert.equal(javaCompareNames('ALICE', 'alice'), 0);
   assert.ok(javaCompareNames('Боби', 'Виктор') < 0);
   assert.ok(javaCompareUuid('ffffffff-ffff-ffff-ffff-ffffffffffff', '00000000-0000-0000-0000-000000000001') < 0);

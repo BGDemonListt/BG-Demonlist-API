@@ -124,11 +124,18 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         }
 
         Demon demon = mapRequestToDemon(new Demon(), demonRequest);
-        List<Demon> activeDemons = demonRepository.findAllByDeletedAtIsNullOrderByPositionAsc();
-        Set<UUID> affectedDemonIds = activeDemons.stream().map(Demon::getId).collect(Collectors.toSet());
+        List<Demon> activeDemons = new ArrayList<>(demonRepository.findAllByDeletedAtIsNullOrderByPositionAsc());
+        Map<UUID, DemonPlacement> previousPlacements = activeDemons.stream()
+                .collect(Collectors.toMap(Demon::getId, current -> new DemonPlacement(current.getPosition(), current.getPoints())));
         List<Demon> reorderedDemons = reorderDemons(activeDemons, demon, demonRequest.getPosition());
 
         demonRepository.saveAll(reorderedDemons);
+        Set<UUID> affectedDemonIds = reorderedDemons.stream()
+                .filter(current -> current.getId() != null && previousPlacements.containsKey(current.getId()))
+                .filter(current -> !new DemonPlacement(current.getPosition(), current.getPoints())
+                        .equals(previousPlacements.get(current.getId())))
+                .map(Demon::getId)
+                .collect(Collectors.toSet());
         if (!affectedDemonIds.isEmpty()) {
             leaderboardService.requestRebuild(affectedDemonIds, Set.of());
         }
@@ -225,7 +232,7 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         for (int index = 0; index < demons.size(); index++) {
             Demon demon = demons.get(index);
             demon.setPosition(index + 1);
-            demon.recalculatePoints(demons.size());
+            demon.recalculatePoints();
         }
 
         return demons;
@@ -238,7 +245,7 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
         for (int index = 0; index < activeDemons.size(); index++) {
             Demon demon = activeDemons.get(index);
             demon.setPosition(index + 1);
-            demon.recalculatePoints(activeDemons.size());
+            demon.recalculatePoints();
         }
 
         demonRepository.saveAll(activeDemons);

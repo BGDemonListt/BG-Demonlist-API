@@ -11,11 +11,12 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -67,17 +68,17 @@ public class DiscordBotService {
                 """, guildId, roleId) > 0;
     }
 
-    @Transactional
     public Optional<DiscordBotDecision> claimDecision() {
-        jdbc.update("DELETE FROM discord_record_decisions WHERE decided_at < CURRENT_TIMESTAMP - INTERVAL '30 days'");
         return jdbc.query("""
                 WITH next_decision AS (
                     SELECT id FROM discord_record_decisions
                     WHERE outcome IS NULL AND available_at <= CURRENT_TIMESTAMP
+                      AND decided_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
                     ORDER BY available_at, id LIMIT 1 FOR UPDATE SKIP LOCKED
                 ), claimed AS (
                     UPDATE discord_record_decisions d
-                    SET lease_id = ?, attempts = attempts + 1, available_at = CURRENT_TIMESTAMP + INTERVAL '3 minutes'
+                    SET lease_id = gen_random_uuid(), attempts = attempts + 1,
+                        available_at = CURRENT_TIMESTAMP + INTERVAL '3 minutes'
                     FROM next_decision n WHERE d.id = n.id RETURNING d.*
                 )
                 SELECT c.id, c.lease_id, u.discord_id, c.level_title, c.progress, c.status, c.decided_at
@@ -88,7 +89,18 @@ public class DiscordBotService {
                 """, (row, index) -> new DiscordBotDecision(row.getString("id"), row.getObject("lease_id", UUID.class),
                         row.getString("discord_id"), row.getString("level_title"), row.getInt("progress"),
                         RecordSubmissionStatus.valueOf(row.getString("status")),
-                        row.getObject("decided_at", OffsetDateTime.class)), UUID.randomUUID()).stream().findFirst();
+                        row.getObject("decided_at", OffsetDateTime.class))).stream().findFirst();
+    }
+
+    @Scheduled(initialDelay = 1, fixedDelay = 1, timeUnit = TimeUnit.HOURS)
+    public void purgeExpiredDecisions() {
+        jdbc.update("""
+                DELETE FROM discord_record_decisions WHERE id IN (
+                    SELECT id FROM discord_record_decisions
+                    WHERE decided_at < CURRENT_TIMESTAMP - INTERVAL '30 days'
+                    ORDER BY decided_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+                )
+                """);
     }
 
     public boolean completeDecision(long id, DiscordDecisionResult result) {

@@ -118,6 +118,9 @@ class DemonServiceImplTest {
         assertEquals(1, savedDemons.get(0).getPosition());
         assertEquals(2, savedDemons.get(1).getPosition());
         assertEquals(3, savedDemons.get(2).getPosition());
+        assertEquals(Demon.calculatePoints(1), savedDemons.get(0).getPoints(), 1e-12);
+        assertEquals(Demon.calculatePoints(2), savedDemons.get(1).getPoints(), 1e-12);
+        assertEquals(Demon.calculatePoints(3), savedDemons.get(2).getPoints(), 1e-12);
         assertTrue(savedDemons.get(0).getPoints() > savedDemons.get(1).getPoints());
         assertTrue(savedDemons.get(1).getPoints() > savedDemons.get(2).getPoints());
         assertEquals("Inserted", response.getLevelTitle());
@@ -169,7 +172,7 @@ class DemonServiceImplTest {
         Demon third = demon("Third", 333L, 3, 0);
         Demon fourth = demon("Fourth", 444L, 4, 0);
         List<Demon> demons = new ArrayList<>(List.of(first, target, third, fourth));
-        demons.forEach(current -> current.recalculatePoints(demons.size()));
+        demons.forEach(Demon::recalculatePoints);
 
         when(demonRepository.findByDeletedAtIsNullAndLevelId(222L)).thenReturn(Optional.of(target));
         when(demonRepository.findAllByDeletedAtIsNullOrderByPositionAsc()).thenReturn(demons);
@@ -182,6 +185,26 @@ class DemonServiceImplTest {
         verify(leaderboardService).requestRebuild(Set.of(target.getId(), third.getId()), Set.of());
         assertEquals(1, first.getPosition());
         assertEquals(4, fourth.getPosition());
+    }
+
+    @Test
+    void appendingDemonAtBottomLeavesHigherDemonsUnchangedWithoutLeaderboardRebuild() {
+        Demon existingFirst = demon("Existing First", 111L, 1, Demon.calculatePoints(1));
+        Demon existingSecond = demon("Existing Second", 222L, 2, Demon.calculatePoints(2));
+        DemonRequest request = demonRequest(333L, "Appended", 3, Set.of());
+
+        when(demonRepository.findByDeletedAtIsNullAndLevelId(333L)).thenReturn(Optional.empty());
+        when(demonRepository.findAllByDeletedAtIsNullOrderByPositionAsc())
+                .thenReturn(new ArrayList<>(List.of(existingFirst, existingSecond)));
+        when(demonRepository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        DemonResponse response = demonService.createDemon(request);
+
+        assertEquals(3, response.getPosition());
+        assertEquals(Demon.calculatePoints(3), response.getPoints(), 1e-12);
+        assertEquals(Demon.calculatePoints(1), existingFirst.getPoints(), 1e-12);
+        assertEquals(Demon.calculatePoints(2), existingSecond.getPoints(), 1e-12);
+        verifyNoInteractions(leaderboardService);
     }
 
     @Test

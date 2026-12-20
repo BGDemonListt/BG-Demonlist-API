@@ -245,10 +245,18 @@ class LeaderboardIntegrationTest {
         rebuildQueued();
         double formerLowerPoints = loadPlayer(lowerVictor).getPoints();
 
-        Demon inserted = createDemon("Inserted", 3);
+        Demon appended = createDemon("Appended", 3);
+        assertFalse(hasQueuedRebuild());
         assertEquals(2, loadDemon(lower.getId()).getPosition());
-        assertEquals(loadDemon(lower.getId()).getPoints(), loadPlayer(lowerVictor).getPoints());
-        assertTrue(loadPlayer(lowerVictor).getPoints() > formerLowerPoints);
+        assertEquals(formerLowerPoints, loadDemon(lower.getId()).getPoints(), 0.0000001);
+        assertEquals(formerLowerPoints, loadPlayer(lowerVictor).getPoints(), 0.0000001);
+        assertRank(topVictor, 1, top.getPoints());
+
+        Demon insertedAbove = createDemon("Inserted Above", 2);
+        assertEquals(3, loadDemon(lower.getId()).getPosition());
+        assertEquals(4, loadDemon(appended.getId()).getPosition());
+        assertEquals(loadDemon(lower.getId()).getPoints(), loadPlayer(lowerVictor).getPoints(), 0.0000001);
+        assertTrue(loadPlayer(lowerVictor).getPoints() < formerLowerPoints);
         assertRank(topVictor, 1, top.getPoints());
 
         addAccepted(topVictor, lower.getId());
@@ -263,14 +271,16 @@ class LeaderboardIntegrationTest {
         assertRank(topVictor, 1, top.getPoints());
         assertEquals(List.of(top.getId()), playerService.getPlayerDetails(topVictor).getCompletedDemons()
                 .stream().map(d -> d.getId()).toList());
+        assertEquals(3, loadDemon(appended.getId()).getPosition());
 
         demonService.delete(lower.getId());
         rebuildQueued();
-        assertEquals(2, loadDemon(lower.getId()).getPosition());
+        assertEquals(3, loadDemon(lower.getId()).getPosition());
+        assertEquals(2, loadDemon(insertedAbove.getId()).getPosition());
         assertRank(lowerVictor, 2, loadDemon(lower.getId()).getPoints());
         assertRank(topVictor, 1, top.getPoints() + loadDemon(lower.getId()).getPoints());
         assertEquals(List.of(topVictor, lowerVictor), leaderboard());
-        assertEquals(3, loadDemon(inserted.getId()).getPosition());
+        assertEquals(4, loadDemon(appended.getId()).getPosition());
     }
 
     @Test

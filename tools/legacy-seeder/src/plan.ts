@@ -31,9 +31,11 @@ export function normalizeVideo(value: string): string {
   const trimmed = value.trim();
   return /^(www\.)?(youtube\.com|youtu\.be)\//i.test(trimmed) ? `https://${trimmed}` : trimmed;
 }
-export function demonPoints(position: number, total: number): number {
-  if (position < 1 || total < position) throw new Error('Invalid demon position');
-  return position === 1 || total === 1 ? 323 : 1 + 322 * Math.exp(-Math.log(322) / (total - 1) * (position - 1));
+export function demonPoints(position: number): number {
+  if (!Number.isInteger(position) || position < 1) throw new Error('Invalid demon position');
+  if (position <= 20) return 322.2 * 0.945 ** (position - 1) + 0.8;
+  if (position <= 400) return 106.2 * 0.9882 ** (position - 20);
+  return 1;
 }
 
 export function metadataFromResponse(value: unknown, expectedId: number): Record<string, unknown> {
@@ -177,7 +179,7 @@ export function buildPlan(context: Context): Plan {
       continue;
     }
     demons.push({
-      ...baseRow(uuid('demon', key)), level_id: levelId, position, points: demonPoints(position, orderedLevels.length),
+      ...baseRow(uuid('demon', key)), level_id: levelId, position, points: demonPoints(position),
       ...Object.fromEntries(Object.entries(data.data).map(([field, item]) => [field.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`), item])),
     });
   }

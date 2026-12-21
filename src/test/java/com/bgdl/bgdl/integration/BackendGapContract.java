@@ -27,6 +27,7 @@ import com.bgdl.bgdl.models.response.PlayerSummaryResponse;
 import com.bgdl.bgdl.repositories.BadgeRepository;
 import com.bgdl.bgdl.repositories.DemonRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
+import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import com.bgdl.bgdl.repositories.SkillsetTagRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
@@ -77,6 +78,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({DemonServiceImpl.class, PlayerServiceImpl.class, RecordSubmissionServiceImpl.class,
+        RecordOrderRepository.class,
         UserServiceImpl.class, PlayerClaimServiceImpl.class, BadgeServiceImpl.class, EventServiceImpl.class,
         StatsServiceImpl.class, BackendGapContract.MappingConfig.class})
 @Transactional
@@ -513,7 +515,7 @@ abstract class BackendGapContract {
         assertEquals(before.totalPoints() + 323, after.totalPoints());
     }
 
-    private Player player(String name, double points, Integer rank) {
+    protected Player player(String name, double points, Integer rank) {
         return playerRepository.saveAndFlush(Player.builder().name(name).points(points).rank(rank).build());
     }
 
@@ -522,7 +524,7 @@ abstract class BackendGapContract {
                 .provider(Provider.LOCAL).role(Role.USER).enabled(true).build());
     }
 
-    private Demon demon(long levelId, int position) {
+    protected Demon demon(long levelId, int position) {
         Demon demon = new Demon();
         DemonRequest request = demonRequest(levelId);
         demon.setLevelId(levelId);
@@ -560,7 +562,8 @@ abstract class BackendGapContract {
         return request;
     }
 
-    private RecordSubmission record(Player player, Demon demon, int progress, RecordSubmissionStatus status, int day) {
+    protected RecordSubmission record(
+            Player player, Demon demon, int progress, RecordSubmissionStatus status, int day) {
         RecordSubmission record = RecordSubmission.builder().holder(player).demon(demon).progress(progress).status(status)
                 .youtubeUrl("https://youtube.com/watch?v=test").rawFootageUrl("https://example.com/private-raw").build();
         RecordSubmission saved = recordRepository.saveAndFlush(record);

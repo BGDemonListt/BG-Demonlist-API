@@ -1,12 +1,16 @@
 package com.bgdl.bgdl.services.impl;
 
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
+import com.bgdl.bgdl.exceptions.common.BadRequestException;
+import com.bgdl.bgdl.exceptions.recordSubmissions.RecordOrderConflictException;
 import com.bgdl.bgdl.exceptions.recordSubmissions.RecordSubmissionCreateException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
+import com.bgdl.bgdl.models.request.RecordOrderRequest;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.models.response.RecordSubmissionResponse;
+import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.services.BadgeService;
@@ -15,6 +19,7 @@ import com.bgdl.bgdl.services.LeaderboardService;
 import com.bgdl.bgdl.services.PlayerService;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -56,6 +61,9 @@ class RecordSubmissionServiceImplTest {
 
     @Mock
     private BadgeService badgeService;
+
+    @Mock
+    private RecordOrderRepository recordOrderRepository;
 
     @InjectMocks
     private RecordSubmissionServiceImpl recordSubmissionService;
@@ -108,11 +116,13 @@ class RecordSubmissionServiceImplTest {
         when(recordSubmissionRepository.findByDeletedAtIsNullAndHolderIdAndDemonId(player.getId(), demon.getId()))
                 .thenReturn(Optional.empty());
         when(demonService.getById(demon.getId())).thenReturn(demon);
+        when(recordOrderRepository.nextPosition(demon.getId())).thenReturn(3);
         when(recordSubmissionRepository.save(any(RecordSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         RecordSubmissionResponse response = recordSubmissionService.createAccepted(request);
 
         assertEquals(RecordSubmissionStatus.ACCEPTED, response.getStatus());
+        verify(recordOrderRepository).advanceRevision(demon.getId());
         verify(leaderboardService).requestRebuild(Set.of(), Set.of(player.getId()));
     }
 
@@ -124,12 +134,14 @@ class RecordSubmissionServiceImplTest {
         request.setId(submissionId);
         request.setStatus(RecordSubmissionStatus.ACCEPTED);
 
-        when(recordSubmissionRepository.findByIdForUpdate(submissionId)).thenReturn(Optional.of(submission));
+        stubLockedRecord(submission);
+        when(recordOrderRepository.nextPosition(submission.getDemon().getId())).thenReturn(4);
         when(recordSubmissionRepository.save(any(RecordSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         RecordSubmissionResponse response = recordSubmissionService.update(request);
 
         assertEquals(RecordSubmissionStatus.ACCEPTED, response.getStatus());
+        assertEquals(4, submission.getDisplayPosition());
         verify(leaderboardService).requestRebuild(Set.of(), Set.of(submission.getHolder().getId()));
     }
 
@@ -141,7 +153,7 @@ class RecordSubmissionServiceImplTest {
         request.setId(submissionId);
         request.setStatus(RecordSubmissionStatus.REJECTED);
 
-        when(recordSubmissionRepository.findByIdForUpdate(submissionId)).thenReturn(Optional.of(submission));
+        stubLockedRecord(submission);
         when(recordSubmissionRepository.save(any(RecordSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         RecordSubmissionResponse response = recordSubmissionService.update(request);
@@ -158,7 +170,7 @@ class RecordSubmissionServiceImplTest {
         request.setId(submissionId);
         request.setStatus(RecordSubmissionStatus.REJECTED);
 
-        when(recordSubmissionRepository.findByIdForUpdate(submissionId)).thenReturn(Optional.of(submission));
+        stubLockedRecord(submission);
         when(recordSubmissionRepository.save(any(RecordSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         RecordSubmissionResponse response = recordSubmissionService.update(request);
@@ -172,7 +184,7 @@ class RecordSubmissionServiceImplTest {
         UUID submissionId = UUID.randomUUID();
         RecordSubmission submission = submission(submissionId, RecordSubmissionStatus.ACCEPTED);
 
-        when(recordSubmissionRepository.findByIdForUpdate(submissionId)).thenReturn(Optional.of(submission));
+        stubDeletion(submission);
         when(recordSubmissionRepository.findById(submissionId)).thenReturn(Optional.of(submission));
         when(recordSubmissionRepository.save(any(RecordSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -188,13 +200,15 @@ class RecordSubmissionServiceImplTest {
         RecordSubmission submission = submission(submissionId, RecordSubmissionStatus.ACCEPTED);
         submission.setDeletedAt(LocalDateTime.now());
 
-        when(recordSubmissionRepository.findByIdForUpdate(submissionId)).thenReturn(Optional.of(submission));
+        stubDeletion(submission);
+        when(recordOrderRepository.nextPosition(submission.getDemon().getId())).thenReturn(5);
         when(recordSubmissionRepository.findById(submissionId)).thenReturn(Optional.of(submission));
         when(recordSubmissionRepository.save(any(RecordSubmission.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         recordSubmissionService.delete(submissionId);
 
         assertNull(submission.getDeletedAt());
+        assertEquals(5, submission.getDisplayPosition());
         verify(recordSubmissionRepository).save(submission);
         verify(leaderboardService).requestRebuild(Set.of(), Set.of(submission.getHolder().getId()));
     }
@@ -204,7 +218,7 @@ class RecordSubmissionServiceImplTest {
         UUID submissionId = UUID.randomUUID();
         RecordSubmission submission = submission(submissionId, RecordSubmissionStatus.ACCEPTED);
         submission.setDeletedAt(LocalDateTime.now());
-        when(recordSubmissionRepository.findByIdForUpdate(submissionId)).thenReturn(Optional.of(submission));
+        stubDeletion(submission);
         when(recordSubmissionRepository.findByDeletedAtIsNullAndHolderIdAndDemonId(
                 submission.getHolder().getId(), submission.getDemon().getId()))
                 .thenReturn(Optional.of(submission(UUID.randomUUID(), RecordSubmissionStatus.PENDING)));
@@ -212,6 +226,46 @@ class RecordSubmissionServiceImplTest {
         assertThrows(RecordSubmissionCreateException.class,
                 () -> recordSubmissionService.delete(submissionId));
         verify(recordSubmissionRepository, never()).save(any());
+    }
+
+    @Test
+    void staleRevisionLeavesPositionsAndLeaderboardAlone() {
+        UUID demonId = UUID.randomUUID();
+        when(recordOrderRepository.lockLevel(123L)).thenReturn(
+                Optional.of(new RecordOrderRepository.LevelRevision(demonId, 5)));
+
+        RecordOrderRequest staleOrder = new RecordOrderRequest(4L, List.of());
+        assertThrows(RecordOrderConflictException.class,
+                () -> recordSubmissionService.replaceOrder(123L, staleOrder));
+
+        verify(recordOrderRepository, never()).replace(any(), any());
+        verify(recordOrderRepository, never()).advanceRevision(any());
+        verify(leaderboardService, never()).requestRebuild(any(), any());
+    }
+
+    @Test
+    void invalidRecordIdsLeaveRevisionAlone() {
+        UUID demonId = UUID.randomUUID();
+        when(recordOrderRepository.lockLevel(123L)).thenReturn(
+                Optional.of(new RecordOrderRepository.LevelRevision(demonId, 5)));
+
+        RecordOrderRequest missingRecords = new RecordOrderRequest(5L, List.of());
+        assertThrows(BadRequestException.class,
+                () -> recordSubmissionService.replaceOrder(123L, missingRecords));
+
+        verify(recordOrderRepository, never()).advanceRevision(any());
+    }
+
+    private void stubLockedRecord(RecordSubmission submission) {
+        when(recordOrderRepository.lockLevelForRecord(submission.getId())).thenReturn(true);
+        when(recordSubmissionRepository.findByIdForUpdate(submission.getId()))
+                .thenReturn(Optional.of(submission));
+    }
+
+    private void stubDeletion(RecordSubmission submission) {
+        stubLockedRecord(submission);
+        when(recordSubmissionRepository.findHolderId(submission.getId())).thenReturn(
+                Optional.of(submission.getHolder().getId()));
     }
 
     private RecordSubmission submission(UUID id, RecordSubmissionStatus status) {

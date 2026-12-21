@@ -141,6 +141,8 @@ Deleting a user in the admin panel keeps the account record, blocks password and
 - `GET /api/v1/demons?page=1&size=20&name=&sort=POSITION&tagMatch=ANY`
 - `GET /api/v1/demons/options?minPosition=1&maxPosition=50`
 - `GET /api/v1/demons/{levelId}/records?page=1&size=20`
+- `GET /api/v1/demons/{levelId}/records/order?page=1&size=100` (admin-only, approved records and order revision)
+- `PUT /api/v1/demons/{levelId}/records/order` (admin-only, replace the approved record order)
 - `GET /api/v1/demons/{levelId}`
 - `POST /api/v1/demons`
 - `PUT /api/v1/demons/{levelId}`
@@ -182,6 +184,20 @@ Player details include:
 - `POST /api/v1/records/admin` (admin-only, immediately accepted)
 - `PUT /api/v1/records`
 - `DELETE /api/v1/records/{id}`
+
+The admin order applies to the public level list and first-victor counts. The first active,
+approved 100% completion in that order is the First Victor. Older records start in their
+original chronological order, with UUIDs breaking timestamp ties. New approvals and
+restored accepted records append to the list.
+
+To reorder, read every page of the admin order at the same revision, then send
+`{"revision":0,"recordIds":["<approved-record-uuid>", "..."]}` with every active approved
+record ID exactly once. The endpoint returns the new revision. Reload after a `409 Conflict`
+and use the updated list before retrying.
+
+For production rollout, apply Flyway V24 and switch all API instances that accept
+record writes to the new build before releasing the SPA. Drain older API instances
+from record moderation during the cutover so approvals use the new append rule.
 
 Leaderboard updates run after the record or demon change commits. They recalculate affected players and then rerank active players; requests made while the background update is running can briefly see the previous standings. Players with no accepted active demon records are excluded from leaderboard pages.
 

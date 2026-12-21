@@ -15,6 +15,7 @@ import com.bgdl.bgdl.controllers.UserController;
 import com.bgdl.bgdl.controllers.auth.AuthenticationController;
 import com.bgdl.bgdl.models.request.EventRequest;
 import com.bgdl.bgdl.models.request.GuidelinesRequest;
+import com.bgdl.bgdl.models.request.RecordOrderRequest;
 import com.bgdl.bgdl.models.response.AdminUserResponse;
 import com.bgdl.bgdl.models.response.CurrentPlayerClaimResponse;
 import com.bgdl.bgdl.models.response.EventResponse;
@@ -38,6 +39,7 @@ import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.auth.AuthenticationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -67,6 +69,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -160,7 +163,7 @@ class BackendSecurityTest {
     static Stream<MockHttpServletRequestBuilder> adminReads() {
         return Stream.of(get("/api/v1/users/" + ID + "/admin"), get("/api/v1/users/all"),
                 get("/api/v1/records"), get("/api/v1/player-claims"), get("/api/v1/players/all"),
-                get("/api/v1/events/admin"));
+                get("/api/v1/events/admin"), get("/api/v1/demons/123/records/order"));
     }
 
     @ParameterizedTest
@@ -275,6 +278,8 @@ class BackendSecurityTest {
         return Stream.of(put("/api/v1/guidelines").content("{\"markdownBg\":\"# BG\",\"markdownEn\":\"# EN\"}"),
                 request(HttpMethod.POST, "/api/v1/badges").content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
                 request(HttpMethod.PATCH, "/api/v1/demons/123/thumbnail").content("{\"enabled\":true}"),
+                put("/api/v1/demons/123/records/order")
+                        .content("{\"revision\":0,\"recordIds\":[]}"),
                 request(HttpMethod.PUT, "/api/v1/badges/" + ID).content("{\"code\":\"TEST\",\"name\":\"Test\"}"),
                 request(HttpMethod.DELETE, "/api/v1/badges/" + ID),
                 request(HttpMethod.PUT, "/api/v1/badges/" + ID + "/players/" + ID),
@@ -287,6 +292,32 @@ class BackendSecurityTest {
                 request(HttpMethod.PUT, "/api/v1/events/" + ID).content("""
                         {"titleBg":"BG","titleEn":"EN","startedAt":"2026-12-01T00:00:00"}
                         """));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminCanSaveRecordOrderAndInvalidPayloadsAreRejected() throws Exception {
+        String path = "/api/v1/demons/123/records/order";
+        RecordOrderRequest body = new RecordOrderRequest(0L, List.of(UUID.fromString(ID)));
+        when(recordService.replaceOrder(123L, body)).thenReturn(1L);
+        mvc.perform(put(path).contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(body)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").value(1));
+        verify(recordService).replaceOrder(123L, body);
+
+        for (String invalid : List.of("{}", "{\"revision\":-1,\"recordIds\":[]}",
+                "{\"revision\":0,\"recordIds\":[null]}")) {
+            mvc.perform(put(path).contentType(MediaType.APPLICATION_JSON).content(invalid))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoMoreInteractions(recordService);
+    }
+
+    @Test
+    void anonymousCannotReplaceRecordOrder() throws Exception {
+        mvc.perform(put("/api/v1/demons/123/records/order").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"revision\":0,\"recordIds\":[]}")).andExpect(status().isForbidden());
+        verifyNoInteractions(recordService);
     }
 
     @Test
@@ -414,7 +445,7 @@ class BackendSecurityTest {
     @WithMockUser(roles = "USER")
     void domainWritesRequireAdmin(MockHttpServletRequestBuilder request) throws Exception {
         mvc.perform(request.contentType(MediaType.APPLICATION_JSON)).andExpect(status().isForbidden());
-        verifyNoInteractions(badgeService, eventService, guidelinesService);
+        verifyNoInteractions(badgeService, eventService, guidelinesService, recordService);
     }
 
     @Test

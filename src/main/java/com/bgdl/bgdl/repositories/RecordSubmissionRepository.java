@@ -5,6 +5,7 @@ import com.bgdl.bgdl.models.dto.LeaderboardCompletion;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
+import com.bgdl.bgdl.models.response.RecordOrderResponse;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
 import java.util.List;
@@ -28,6 +29,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface RecordSubmissionRepository extends JpaRepository<RecordSubmission, UUID>,
         JpaSpecificationExecutor<RecordSubmission> {
+    String APPROVED = "r.deletedAt IS NULL AND r.status = 'ACCEPTED'";
+    String ACTIVE = APPROVED + " AND r.holder.deletedAt IS NULL AND r.demon.deletedAt IS NULL";
+    String FOR_LEVEL = " FROM RecordSubmission r WHERE r.demon.id = :demonId AND ";
+    String DISPLAY_ORDER = " ORDER BY r.displayPosition ASC NULLS FIRST, r.createdAt ASC, r.id ASC";
+
     @Query("""
             SELECT r.holder.id AS playerId,
                    COUNT(DISTINCT CASE WHEN r.demon.position <= 50 THEN r.demon.id ELSE NULL END) AS mainCompletions,
@@ -62,16 +68,30 @@ public interface RecordSubmissionRepository extends JpaRepository<RecordSubmissi
             """)
     long countVictors(@Param("demonId") UUID demonId);
 
+    @EntityGraph(attributePaths = {"holder", "demon"})
+    @Query("SELECT r" + FOR_LEVEL + ACTIVE + DISPLAY_ORDER)
+    Page<RecordSubmission> findPublicRecords(@Param("demonId") UUID demonId, Pageable pageable);
+
+    @EntityGraph(attributePaths = "holder")
+    @Query("SELECT r" + FOR_LEVEL + "r.progress = 100 AND " + ACTIVE + DISPLAY_ORDER + " LIMIT 1")
+    Optional<RecordSubmission> findFirstVictor(@Param("demonId") UUID demonId);
+
+    @Query("SELECT new com.bgdl.bgdl.models.response.RecordOrderResponse$Entry"
+            + "(r.id, r.holder.name, r.progress)" + FOR_LEVEL + APPROVED + DISPLAY_ORDER)
+    Page<RecordOrderResponse.Entry> findOrderEntries(
+            @Param("demonId") UUID demonId, Pageable pageable);
+
     @Query("""
-            SELECT COUNT(r) FROM RecordSubmission r
-            WHERE r.holder.id = :holderId AND r.deletedAt IS NULL AND r.holder.deletedAt IS NULL
-              AND r.demon.deletedAt IS NULL AND r.status = 'ACCEPTED' AND r.progress = 100
-              AND NOT EXISTS (SELECT earlier.id FROM RecordSubmission earlier
-                  WHERE earlier.demon = r.demon AND earlier.deletedAt IS NULL
-                    AND earlier.holder.deletedAt IS NULL AND earlier.status = 'ACCEPTED' AND earlier.progress = 100
-                    AND (earlier.createdAt < r.createdAt OR (earlier.createdAt = r.createdAt AND earlier.id < r.id)))
-            """)
+            SELECT COUNT(c) FROM RecordSubmission c
+            WHERE c.holder.id = :holderId AND c.deletedAt IS NULL AND c.holder.deletedAt IS NULL
+              AND c.demon.deletedAt IS NULL AND c.status = 'ACCEPTED' AND c.progress = 100
+              AND c.id = (SELECT r.id FROM RecordSubmission r WHERE r.demon = c.demon AND r.progress = 100 AND
+            """ + ACTIVE + DISPLAY_ORDER + " LIMIT 1)")
     long countFirstVictors(@Param("holderId") UUID holderId);
+
+    @Query("SELECT r.holder.id FROM RecordSubmission r WHERE r.id = :id")
+    Optional<UUID> findHolderId(@Param("id") UUID id);
+
     Optional<RecordSubmission> findByDeletedAtIsNullAndId(UUID id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

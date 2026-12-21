@@ -17,7 +17,6 @@ import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.models.response.auth.AuthenticationResponse;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.repositories.VerificationTokenRepository;
-import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.auth.JwtService;
 import com.bgdl.bgdl.services.auth.TokenService;
@@ -112,9 +111,6 @@ class AuthenticationServiceImplTest {
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
-
-    @Mock
-    private PlayerService playerService;
 
     @Mock
     private UserService userService;
@@ -329,26 +325,20 @@ class AuthenticationServiceImplTest {
     }
 
     @Test
-    void confirmRegistrationEnablesUserCreatesPlayerAndDeletesVerificationToken() {
+    void confirmRegistrationEnablesUserAndDeletesVerificationToken() {
         String confirmationToken = "confirm-token";
         User user = user("user@example.com");
         user.setEnabled(false);
         VerificationToken verificationToken =
                 verificationToken(confirmationToken, user, new Date(System.currentTimeMillis() + 60_000L));
-        User savedUser = user("user@example.com");
-        savedUser.setId(user.getId());
-        savedUser.setEnabled(true);
-
         when(verificationTokenRepository.findUserIdByToken(confirmationToken)).thenReturn(Optional.of(user.getId()));
         when(verificationTokenRepository.findByToken(confirmationToken)).thenReturn(verificationToken);
         when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
-        when(userRepository.save(user)).thenReturn(savedUser);
 
         authenticationService.confirmRegistration(confirmationToken);
 
         assertEquals(true, user.isEnabled());
         verify(userRepository).save(user);
-        verify(playerService).createPlayer(savedUser);
         verify(verificationTokenRepository).delete(verificationToken);
     }
 
@@ -365,7 +355,7 @@ class AuthenticationServiceImplTest {
                 () -> authenticationService.confirmRegistration(token));
 
         verify(userRepository, never()).save(any());
-        verifyNoInteractions(passwordEncoder, playerService);
+        verifyNoInteractions(passwordEncoder);
     }
 
     @Test
@@ -383,7 +373,6 @@ class AuthenticationServiceImplTest {
         assertThrows(ExpiredTokenException.class, () -> authenticationService.confirmRegistration(confirmationToken));
 
         verify(userRepository, never()).save(any());
-        verifyNoInteractions(playerService);
         verify(verificationTokenRepository, never()).delete(any());
     }
 

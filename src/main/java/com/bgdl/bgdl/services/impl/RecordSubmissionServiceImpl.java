@@ -112,7 +112,9 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
     @Transactional
     public RecordSubmissionResponse createForUser(UUID userId, RecordSubmissionRequest request) {
         User user = userRepository.findActiveByIdForUpdate(userId).orElseThrow(UserNotFoundException::new);
-        if (user.getPlayer() == null || user.getPlayer().getDeletedAt() != null) {
+        if (user.getPlayer() == null) {
+            playerService.createPlayer(user);
+        } else if (user.getPlayer().getDeletedAt() != null) {
             throw new BadRequestException("The account has no active linked player.");
         }
         request.setPlayerId(user.getPlayer().getId());

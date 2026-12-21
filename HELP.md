@@ -26,7 +26,7 @@ Quick reference for contributors working on the local API.
 - Player pagination size: `15`
 - Demon pagination: defaults to `20`; `size=1-100`
 - Player and demon pages are 1-based
-- Record creation requires auth, uses the linked player, and forces `PENDING`; notes are optional
+- New accounts can claim an existing player before submitting. A successful submission creates a player for an unlinked account and is saved as `PENDING`.
 - Region assets are served through `/files/regions/flags/*.png`
 - Demon list filters: `name`, `tagIds`, `minPosition`, `maxPosition`, `tagMatch=ANY|ALL`; `sort=POSITION|NEWEST`
 - Admin list endpoints return `PageResponse`; records/claims support status and search filters

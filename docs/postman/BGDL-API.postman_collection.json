@@ -231,7 +231,7 @@
           "name": "Register",
           "request": {
             "method": "POST",
-            "description": "Returns 200 with confirmationRequired=false when users can sign in immediately. When confirmation is enabled, returns 204 after SMTP accepts the message or 503 if sending fails. Registration issues no auth cookies in either mode. A pending user can repeat registration using the original email and password.",
+            "description": "Returns 200 with confirmationRequired=false when users can sign in immediately. When confirmation is enabled, returns 204 after SMTP accepts the message or 503 if sending fails. New accounts start without a linked player. Registration issues no auth cookies. A pending user can repeat registration using the original email and password.",
             "header": [
               {
                 "key": "Content-Type",
@@ -1452,7 +1452,7 @@
               "raw": "{\n  \"demonId\": \"{{demonId}}\",\n  \"progress\": 100,\n  \"youtubeUrl\": \"https://youtube.com/watch?v=example\",\n  \"rawFootageUrl\": \"https://drive.google.com/file/example\",\n  \"description\": null\n}"
             },
             "url": "{{baseUrl}}/api/v1/records",
-            "description": "USER or ADMIN required. Holder is derived from the current database account; any supplied playerId and status are ignored. Always PENDING. Notes may be omitted, null or blank; rawFootageUrl is required for every tier. Invalid progress, missing demonId or blank video/raw URLs return 400. Video/raw URLs are limited to 255 characters."
+            "description": "USER or ADMIN required. Uses the current linked player or creates and links one for an unlinked account on successful submission. Any supplied playerId and status are ignored. Always PENDING. Notes may be omitted, null or blank; rawFootageUrl is required for every tier. Invalid progress, missing demonId or blank video/raw URLs return 400. Video/raw URLs are limited to 255 characters."
           },
           "event": [
             {
@@ -1460,7 +1460,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (pm.response.code < 300) pm.collectionVariables.set('recordId', pm.response.json().id);"
+                  "if (pm.response.code < 300) {",
+                  "  const record = pm.response.json();",
+                  "  pm.collectionVariables.set('recordId', record.id);",
+                  "  pm.collectionVariables.set('playerId', record.holder.id);",
+                  "}"
                 ]
               }
             }

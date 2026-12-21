@@ -14,7 +14,6 @@ import com.bgdl.bgdl.models.dto.auth.OAuth2UserInfoDTO;
 import com.bgdl.bgdl.models.entity.DiscordProfile;
 import com.bgdl.bgdl.models.entity.User;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
-import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.auth.DiscordLinkStateService;
 import com.bgdl.bgdl.services.auth.OAuth2AuthenticationService;
@@ -47,7 +46,6 @@ public class OAuth2AuthenticationServiceImpl implements OAuth2AuthenticationServ
     private final FrontendConfig frontendConfig;
     private final GoogleSignInClient googleSignInClient;
     private final UserService userService;
-    private final PlayerService playerService;
     private final TokenService tokenService;
     private final DiscordOAuth2Properties discordOAuth2Properties;
     private final DiscordLinkStateService discordLinkStateService;
@@ -86,7 +84,6 @@ public class OAuth2AuthenticationServiceImpl implements OAuth2AuthenticationServ
             if (!user.isEnabled()) {
                 userService.enableUser(user);
             }
-            playerService.createPlayer(user);
             tokenService.revokeAllUserTokens(user);
             return tokenService.generateAuthenticationSession(user);
         });

@@ -2,7 +2,6 @@ package com.bgdl.bgdl.integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -25,6 +24,7 @@ import com.bgdl.bgdl.models.entity.User;
 import com.bgdl.bgdl.repositories.TokenRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.repositories.VerificationTokenRepository;
+import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.auth.TokenService;
 import com.bgdl.bgdl.services.impl.auth.GoogleSignInClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -80,6 +80,7 @@ class RegistrationAuthenticationIntegrationTest {
     @Autowired private TokenRepository tokens;
     @Autowired private VerificationTokenRepository verificationTokens;
     @Autowired private TokenService tokenService;
+    @Autowired private PlayerService playerService;
     @Autowired private UserCleanupScheduler cleanupScheduler;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private ObjectMapper objectMapper;
@@ -118,7 +119,7 @@ class RegistrationAuthenticationIntegrationTest {
         User confirmed = users.findById(user.getId()).orElseThrow();
         assertTrue(confirmed.isEnabled());
         assertTrue(confirmed.isEmailVerified());
-        assertNotNull(confirmed.getPlayer());
+        assertNull(confirmed.getPlayer());
         assertTrue(tokens.findAllByUser(confirmed).isEmpty());
         passwordSignIn(email).andExpect(status().isOk())
                 .andExpect(header().exists(HttpHeaders.SET_COOKIE));
@@ -186,7 +187,7 @@ class RegistrationAuthenticationIntegrationTest {
     }
 
     @Test
-    void googleSignInCreatesEnabledAccountEvenWithoutProfileName() throws Exception {
+    void googleSignInCreatesEnabledAccountWithoutAssigningAPlayer() throws Exception {
         String email = "new-workspace@example.com";
         mockGoogleProfile(email, ",\"hd\":\"example.com\"");
 
@@ -195,7 +196,7 @@ class RegistrationAuthenticationIntegrationTest {
         User user = users.findByEmail(email).orElseThrow();
         assertTrue(user.isEnabled());
         assertEquals(Provider.GOOGLE, user.getProvider());
-        assertNotNull(user.getPlayer());
+        assertNull(user.getPlayer());
     }
 
     @Test
@@ -212,18 +213,19 @@ class RegistrationAuthenticationIntegrationTest {
         assertEquals(pending.getId(), user.getId());
         assertTrue(user.isEnabled());
         assertEquals(Provider.GOOGLE, user.getProvider());
-        assertNotNull(user.getPlayer());
+        assertNull(user.getPlayer());
         assertNull(user.getPassword());
         assertNull(verificationTokens.findByToken(registrationToken));
         assertPasswordSignInRejected(email);
     }
 
     @Test
-    void verifiedGmailSignInPreservesTheConfirmedLocalPassword() throws Exception {
+    void verifiedGmailSignInPreservesTheConfirmedLocalPasswordAndLinkedPlayer() throws Exception {
         String email = "confirmed-google@gmail.com";
         register(email, PASSWORD).andExpect(status().isNoContent());
         confirm(confirmationToken(lastMail(1))).andExpect(status().isFound());
         User confirmed = users.findByEmail(email).orElseThrow();
+        playerService.createPlayer(confirmed);
         mockGoogleProfile(email, "");
 
         googleSignIn().andExpect(status().isOk());

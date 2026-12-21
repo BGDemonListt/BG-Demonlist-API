@@ -116,7 +116,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public AdminUserResponse updateUser(UUID id, AdminUserResponse userDTO, PublicUserResponse currentUser) {
-        User userToUpdate = findById(id);
+        User userToUpdate = userRepository.findByIdForUpdate(id).orElseThrow(UserNotFoundException::new);
         DiscordProfile currentDiscordProfile = userToUpdate.getDiscord();
 
         if (!(userToUpdate.getId().equals(currentUser.getId())) && !currentUser.getRole().equals(Role.ADMIN)) {
@@ -151,7 +151,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public PublicUserResponse updateProfile(UUID id, ProfileUpdateRequest request, PublicUserResponse currentUser) {
-        User userToUpdate = findById(id);
+        User userToUpdate = userRepository.findByIdForUpdate(id).orElseThrow(UserNotFoundException::new);
 
         if (!(userToUpdate.getId().equals(currentUser.getId())) && !currentUser.getRole().equals(Role.ADMIN)) {
             throw new AccessDeniedException();
@@ -262,7 +262,7 @@ public class UserServiceImpl implements UserService {
     private void updateProfileFields(User user, String name, BulgarianRegion region) {
         Player player = user.getPlayer();
 
-        if (player == null) {
+        if (player == null && region != null) {
             throw new BadRequestException("Профилът няма свързан играч!");
         }
 
@@ -273,7 +273,9 @@ public class UserServiceImpl implements UserService {
             }
 
             user.setName(trimmedName);
-            updatePlayerName(player, trimmedName);
+            if (player != null) {
+                updatePlayerName(player, trimmedName);
+            }
         }
 
         if (region != null) {

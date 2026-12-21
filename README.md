@@ -30,7 +30,7 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 - Player pages return up to `15` items per page.
 - Demon pages default to `20` items; `size` supports `1-100`.
 - Page numbers are 1-based.
-- `POST /api/v1/records` requires authentication, uses the account's linked player, and always stores `PENDING`.
+- `POST /api/v1/records` requires authentication and always stores `PENDING`. It uses the linked player or creates and links one during the account's first successful submission.
 - Demon order changes and accepted-record changes both request a leaderboard rebuild.
 - Flyway applies migrations in `src/main/resources/db/migration`; Hibernate uses `ddl-auto=validate`.
 - Admin records, users, and player claims return bounded `PageResponse` objects rather than arrays.
@@ -128,6 +128,8 @@ The API starts on `http://localhost:8080` by default.
 - `POST /api/v1/auth/change-password` (authenticated; revokes sessions on success)
 
 Registration currently returns `200 OK` with `{"confirmationRequired":false}`. The user can sign in immediately. A pending user can submit the original email and password again to activate the account. Registration issues no auth cookies in either mode.
+
+New accounts start without a linked player. Users with existing leaderboard profiles can request a claim in Settings and wait for approval before submitting a record. If the account is still unlinked when a record is submitted successfully, the API creates and links a player using the account's name.
 
 Set `AUTH_REQUIRE_EMAIL_VERIFICATION=true` to restore confirmation for new and pending registrations once email delivery is available. In that mode, registration returns `204 No Content` after SMTP accepts the confirmation message. Repeating registration with the original email and password replaces the previous link. An SMTP failure returns `503 Service Unavailable` and registration can be retried. Accounts activated while confirmation was paused keep password sign-in.
 

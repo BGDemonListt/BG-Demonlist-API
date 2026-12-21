@@ -13,16 +13,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.bgdl.bgdl.enums.gd.DemonDifficulty;
 import com.bgdl.bgdl.models.dto.auth.OAuth2UserInfoDTO;
+import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.User;
+import com.bgdl.bgdl.models.request.PlayerCreateRequest;
 import com.bgdl.bgdl.models.request.auth.RegisterRequest;
+import com.bgdl.bgdl.repositories.DemonRepository;
+import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.TokenRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.repositories.VerificationTokenRepository;
+import com.bgdl.bgdl.services.PlayerClaimService;
+import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.auth.TokenService;
 import com.bgdl.bgdl.services.impl.auth.GoogleSignInClient;
 import jakarta.servlet.http.Cookie;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -70,6 +78,10 @@ class RegistrationWithoutConfirmationIntegrationTest {
 
     @Autowired private MockMvc mvc;
     @Autowired private UserRepository users;
+    @Autowired private DemonRepository demons;
+    @Autowired private PlayerRepository players;
+    @Autowired private PlayerService playerService;
+    @Autowired private PlayerClaimService playerClaimService;
     @Autowired private UserService userService;
     @Autowired private TokenService tokenService;
     @Autowired private TokenRepository tokens;
@@ -88,7 +100,7 @@ class RegistrationWithoutConfirmationIntegrationTest {
         User user = users.findByEmail(email).orElseThrow();
         assertTrue(user.isEnabled());
         assertFalse(user.isEmailVerified());
-        assertNotNull(user.getPlayer());
+        assertNull(user.getPlayer());
         assertTrue(tokens.findAllByUser(user).isEmpty());
         verifyNoInteractions(mailSender);
         passwordSignIn(email).andExpect(status().isOk())
@@ -113,6 +125,7 @@ class RegistrationWithoutConfirmationIntegrationTest {
         assertEquals(pending.getId(), active.getId());
         assertTrue(active.isEnabled());
         assertFalse(active.isEmailVerified());
+        assertNull(active.getPlayer());
         assertNull(verificationTokens.findByToken("previous-confirmation-token"));
         verifyNoInteractions(mailSender);
         passwordSignIn(email).andExpect(status().isOk());
@@ -135,9 +148,81 @@ class RegistrationWithoutConfirmationIntegrationTest {
                 .andExpect(status().isOk()).andExpect(header().exists(HttpHeaders.SET_COOKIE));
         User user = users.findByEmail(email).orElseThrow();
         assertTrue(user.isEmailVerified());
+        assertNull(user.getPlayer());
         assertNull(user.getPassword());
         passwordSignIn(email).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/auth/me").cookie(oldSession)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void firstSuccessfulRecordCreatesAPlayerAndLaterSubmissionsUseIt() throws Exception {
+        String email = "first-record@example.com";
+        long initialPlayerCount = players.count();
+        register(email, PASSWORD).andExpect(status().isOk());
+        Cookie access = accessCookie(email);
+        mvc.perform(get("/api/v1/auth/me").cookie(access))
+                .andExpect(jsonPath("$.user.playerId").isEmpty())
+                .andExpect(jsonPath("$.canRequestPlayerClaim").value(true));
+
+        submit(access, UUID.randomUUID()).andExpect(status().isNotFound());
+        assertNull(users.findByEmail(email).orElseThrow().getPlayer());
+        assertEquals(initialPlayerCount, players.count());
+
+        submit(access, createDemon(810001L, 1)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.holder.name").value("Test Player"));
+        UUID playerId = users.findByEmail(email).orElseThrow().getPlayer().getId();
+        submit(access, createDemon(810002L, 2)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.holder.id").value(playerId.toString()));
+        assertEquals(initialPlayerCount + 1, players.count());
+        mvc.perform(get("/api/v1/auth/me").cookie(access))
+                .andExpect(jsonPath("$.user.playerId").value(playerId.toString()))
+                .andExpect(jsonPath("$.canRequestPlayerClaim").value(false));
+    }
+
+    @Test
+    void firstRecordUsesAnApprovedClaimWithoutCreatingAnotherPlayer() throws Exception {
+        String email = "claim-before-first-record@example.com";
+        register(email, PASSWORD).andExpect(status().isOk());
+        Cookie access = accessCookie(email);
+        PlayerCreateRequest profile = new PlayerCreateRequest();
+        profile.setName("Existing Leaderboard Player");
+        UUID playerId = playerService.createUnownedPlayer(profile).getId();
+        UUID userId = users.findByEmail(email).orElseThrow().getId();
+        UUID adminId = users.findByEmail("admin@example.com").orElseThrow().getId();
+
+        var claim = playerClaimService.requestClaim(userId, playerId);
+        playerClaimService.decide(claim.getId(), adminId, true);
+        long playerCount = players.count();
+        submit(access, createDemon(810003L, 3)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.holder.id").value(playerId.toString()));
+        assertEquals(playerCount, players.count());
+    }
+
+    private UUID createDemon(long levelId, int position) {
+        Demon demon = Demon.builder()
+                .levelId(levelId).levelTitle("Test Demon " + levelId)
+                .creatorId(1L).creatorName("Creator").description("Test demon")
+                .musicId(1L).musicName("Song").musicCreatorName("Artist")
+                .difficulty(DemonDifficulty.EXTREME).requirement(100).position(position).points(1.0)
+                .build();
+        return demons.saveAndFlush(demon).getId();
+    }
+
+    private Cookie accessCookie(String email) throws Exception {
+        Cookie access = passwordSignIn(email).andExpect(status().isOk())
+                .andReturn().getResponse().getCookie(ACCESS_COOKIE);
+        assertNotNull(access);
+        return access;
+    }
+
+    private ResultActions submit(Cookie access, UUID demonId) throws Exception {
+        String json = """
+                {"demonId":"%s","progress":100,"youtubeUrl":"https://youtube.com/watch?v=test",
+                 "rawFootageUrl":"https://example.com/raw"}
+                """.formatted(demonId);
+        return mvc.perform(post("/api/v1/records").cookie(access)
+                .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     private ResultActions register(String email, String password) throws Exception {

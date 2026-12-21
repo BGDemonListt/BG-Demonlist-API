@@ -80,7 +80,7 @@ class UserServiceImplTest {
                 .build();
         PublicUserResponse mappedResponse = new PublicUserResponse();
 
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(user);
         when(modelMapper.map(user, PublicUserResponse.class)).thenReturn(mappedResponse);
 
@@ -92,6 +92,26 @@ class UserServiceImplTest {
         assertEquals(BulgarianRegion.VARNA, player.getRegion());
         assertEquals("old@example.com", user.getEmail());
         verify(userRepository).save(user);
+    }
+
+    @Test
+    void updateProfileAllowsRenamingAnAccountBeforeItHasAPlayer() {
+        UUID userId = UUID.randomUUID();
+        User user = User.builder().name("Original Name").role(Role.USER).build();
+        user.setId(userId);
+        PublicUserResponse currentUser = PublicUserResponse.builder().id(userId).role(Role.USER).build();
+        ProfileUpdateRequest request = new ProfileUpdateRequest();
+        request.setName("New Name");
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
+        when(userRepository.save(user)).thenReturn(user);
+        when(modelMapper.map(user, PublicUserResponse.class)).thenReturn(new PublicUserResponse());
+
+        userService.updateProfile(userId, request, currentUser);
+
+        assertEquals("New Name", user.getName());
+        assertNull(user.getPlayer());
+        request.setRegion(BulgarianRegion.VARNA);
+        assertThrows(BadRequestException.class, () -> userService.updateProfile(userId, request, currentUser));
     }
 
     @Test
@@ -108,7 +128,7 @@ class UserServiceImplTest {
                 .role(Role.USER)
                 .build();
 
-        when(userRepository.findById(targetUserId)).thenReturn(Optional.of(targetUser));
+        when(userRepository.findByIdForUpdate(targetUserId)).thenReturn(Optional.of(targetUser));
 
         assertThrows(AccessDeniedException.class, () -> userService.updateProfile(targetUserId, request, currentUser));
         verify(userRepository, never()).save(any(User.class));

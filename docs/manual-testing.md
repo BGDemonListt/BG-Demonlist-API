@@ -76,7 +76,7 @@ the plan, and follow the guide's explicit apply command. Then:
 
 1. Clear the authentication cookies and run `Register` with a fresh email. Expect 200 with `{"confirmationRequired":false}` and no `Set-Cookie` header. In the frontend, account creation should redirect to sign-in.
 2. Run `Authenticate` with the registration credentials. Postman saves the returned cookies and the collection stores `user.id` and `user.playerId`.
-3. Run `Get Me` using the saved cookies. Expect the same user, player ID, role, and any linked Discord profile.
+3. Run `Get Me` using the saved cookies. Expect the same user and role, with `playerId: null` and `canRequestPlayerClaim: true` for a fresh account.
 4. Run `Refresh Token` and confirm a fresh auth response.
 5. To test recovery, repeat `Register` with the email and original password of a pending registration. Expect 200. Verify that password sign-in now works and the old confirmation link returns 401.
 
@@ -204,11 +204,11 @@ must terminate at a placeholder instead of triggering an image retry loop.
 
 ## Record Submission Lifecycle
 
-1. Register a normal user if you do not already have one. Confirm the email if registration confirmation is enabled.
-2. Set `playerId` and `demonId` in the Postman variables.
-3. Run `Create Record Submission`.
-4. Verify the create response stores `status = PENDING` even if another status was sent.
-5. Save the returned `id` to `recordId`.
+1. Register and sign in as a fresh user. Confirm the email if registration confirmation is enabled, then verify the account has no linked player.
+2. Set a valid `demonId` in the Postman variables. The request to create a record needs no `playerId`.
+3. Run `Create Record Submission`. Repeat with a different demon and verify that the same holder is used.
+4. Verify each response stores `status = PENDING` even if another status was sent. Run `Get Me` and verify the account now has the first response's `holder.id` and can no longer request a self-service claim.
+5. Keep the returned submission `id` as `recordId` and the `holder.id` as `playerId` for moderation checks.
 6. Authenticate as an admin.
 7. Run `Get All Records`.
 8. Verify the new submission appears with the correct holder and demon info.
@@ -221,6 +221,8 @@ must terminate at a placeholder instead of triggering an image retry loop.
    - `position` is populated when the player enters the leaderboard
 
 An admin can run `Admin Add Accepted Record` to grant a completion directly. It must appear on the leaderboard after the queued update. `Delete Record Submission` removes that completion; running it again restores it if no replacement record for the same player and demon exists.
+
+Repeat with a fresh account that claims an existing profile in Settings. After approval, verify its first submission uses the claimed player's ID. For an unlinked account, submit with a nonexistent demon ID and verify `Get Me` still reports `playerId: null`.
 
 ## Rejection, Re-Acceptance, And Delete Rollback
 

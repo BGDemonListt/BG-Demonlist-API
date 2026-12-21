@@ -48,6 +48,8 @@ public class RecordSubmission extends BaseEntity {
     @Column(length = 50)
     private RecordSubmissionStatus status;
 
+    private Integer displayPosition;
+
     @ManyToOne
     @JoinColumn(name = "holder_id")
     @NotNull(message = "Играчът е задължителен")

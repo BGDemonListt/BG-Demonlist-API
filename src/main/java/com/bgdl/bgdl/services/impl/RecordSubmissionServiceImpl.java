@@ -3,6 +3,8 @@ package com.bgdl.bgdl.services.impl;
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.exceptions.common.NoSuchElementException;
+import com.bgdl.bgdl.exceptions.demon.DemonNotFoundException;
+import com.bgdl.bgdl.exceptions.recordSubmissions.RecordOrderConflictException;
 import com.bgdl.bgdl.exceptions.recordSubmissions.RecordSubmissionCreateException;
 import com.bgdl.bgdl.exceptions.recordSubmissions.RecordSubmissionsNotFoundException;
 import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
@@ -11,12 +13,15 @@ import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
 import com.bgdl.bgdl.models.entity.User;
+import com.bgdl.bgdl.models.request.RecordOrderRequest;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.models.response.DemonRecordsResponse;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.PlayerSummaryResponse;
 import com.bgdl.bgdl.models.response.PublicRecordResponse;
+import com.bgdl.bgdl.models.response.RecordOrderResponse;
 import com.bgdl.bgdl.models.response.RecordSubmissionResponse;
+import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.services.BadgeService;
@@ -38,6 +43,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -50,22 +56,16 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
     private final EntityManager entityManager;
     private final UserRepository userRepository;
     private final BadgeService badgeService;
+    private final RecordOrderRepository recordOrderRepository;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public DemonRecordsResponse getPublicRecords(long levelId, int page, int size) {
-        UUID demonId = demonService.getDemonByLevelId(levelId).getId();
-        var pageable = Pagination.of(page, size, Sort.by("createdAt").and(Sort.by("id")));
-        Specification<RecordSubmission> accepted = (root, query, cb) -> cb.and(
-                cb.equal(root.get("demon").get("id"), demonId),
-                cb.equal(root.get("status"), RecordSubmissionStatus.ACCEPTED),
-                cb.isNull(root.get("deletedAt")), cb.isNull(root.get("holder").get("deletedAt")),
-                cb.isNull(root.get("demon").get("deletedAt")));
-        var records = recordSubmissionRepository.findAll(accepted, pageable);
-        Specification<RecordSubmission> completed = accepted.and((root, query, cb) ->
-                cb.equal(root.get("progress"), 100));
-        var first = recordSubmissionRepository.findAll(completed,
-                Pagination.of(1, 1, pageable.getSort())).stream().findFirst();
+        UUID demonId = recordOrderRepository.findLevel(levelId)
+                .orElseThrow(DemonNotFoundException::new).id();
+        var records = recordSubmissionRepository.findPublicRecords(
+                demonId, Pagination.of(page, size, Sort.unsorted()));
+        var first = recordSubmissionRepository.findFirstVictor(demonId);
         PageResponse<PublicRecordResponse> response = PageResponse.from(records, record -> new PublicRecordResponse(
                 record.getId(), record.getProgress(), record.getYoutubeUrl(), record.getCreatedAt(),
                 ResponseMapper.playerSummary(record.getHolder())));
@@ -78,6 +78,32 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
         }
         badgeService.enrich(holders);
         return new DemonRecordsResponse(response, recordSubmissionRepository.countVictors(demonId), firstVictor);
+    }
+
+    @Override
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public RecordOrderResponse getOrder(long levelId, int page, int size) {
+        var level = recordOrderRepository.findLevel(levelId)
+                .orElseThrow(DemonNotFoundException::new);
+        var entries = recordSubmissionRepository.findOrderEntries(
+                level.id(), Pagination.of(page, size, Sort.unsorted()));
+        var pageResponse = PageResponse.from(entries, entry -> entry);
+        return new RecordOrderResponse(level.revision(), pageResponse);
+    }
+
+    @Override
+    @Transactional
+    public long replaceOrder(long levelId, RecordOrderRequest request) {
+        var level = recordOrderRepository.lockLevel(levelId)
+                .orElseThrow(DemonNotFoundException::new);
+        if (level.revision() != request.revision()) {
+            throw new RecordOrderConflictException();
+        }
+        if (!recordOrderRepository.replace(level.id(), request.recordIds())) {
+            throw new BadRequestException("Include every approved record for the level exactly once.");
+        }
+        recordOrderRepository.advanceRevision(level.id());
+        return level.revision() + 1;
     }
 
     @Override
@@ -165,6 +191,9 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
         recordSubmission.setDemon(demon);
         recordSubmission.setHolder(player);
 
+        if (status == RecordSubmissionStatus.ACCEPTED) {
+            updateOrderMembership(recordSubmission, true);
+        }
         RecordSubmission savedRecordSubmission = recordSubmissionRepository.save(recordSubmission);
         if (status == RecordSubmissionStatus.ACCEPTED) {
             leaderboardService.requestRebuild(Set.of(), Set.of(player.getId()));
@@ -175,6 +204,7 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
     @Override
     @Transactional
     public RecordSubmissionResponse update(RecordSubmissionRequest request) {
+        lockLevelForRecord(request.getId());
         RecordSubmission submission = recordSubmissionRepository.findByIdForUpdate(request.getId())
                 .filter(record -> record.getDeletedAt() == null)
                 .orElseThrow(this::notFoundException);
@@ -185,9 +215,14 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
             submission.setStatus(nextStatus);
         }
 
+        boolean accepted = submission.getStatus() == RecordSubmissionStatus.ACCEPTED;
+        boolean changedAcceptance = (previousStatus == RecordSubmissionStatus.ACCEPTED) != accepted;
+        if (changedAcceptance) {
+            updateOrderMembership(submission, accepted);
+        }
         RecordSubmission savedSubmission = recordSubmissionRepository.save(submission);
 
-        if (previousStatus == RecordSubmissionStatus.ACCEPTED ^ savedSubmission.getStatus() == RecordSubmissionStatus.ACCEPTED) {
+        if (changedAcceptance) {
             leaderboardService.requestRebuild(Set.of(), Set.of(savedSubmission.getHolder().getId()));
         }
 
@@ -197,10 +232,15 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
     @Override
     @Transactional
     public void delete(UUID id) {
+        UUID holderId = recordSubmissionRepository.findHolderId(id)
+                .orElseThrow(this::notFoundException);
+        // Creation also locks the holder before the level.
+        entityManager.lock(entityManager.getReference(Player.class, holderId),
+                LockModeType.PESSIMISTIC_WRITE);
+        lockLevelForRecord(id);
         RecordSubmission submission = recordSubmissionRepository.findByIdForUpdate(id)
                 .orElseThrow(this::notFoundException);
         if (submission.getDeletedAt() != null) {
-            entityManager.lock(submission.getHolder(), LockModeType.PESSIMISTIC_WRITE);
             if (recordSubmissionRepository.findByDeletedAtIsNullAndHolderIdAndDemonId(
                     submission.getHolder().getId(), submission.getDemon().getId()).isPresent()) {
                 throw new RecordSubmissionCreateException(true);
@@ -208,11 +248,26 @@ public class RecordSubmissionServiceImpl extends BaseService<RecordSubmission, U
         }
         boolean affectsLeaderboard = submission.getStatus() == RecordSubmissionStatus.ACCEPTED;
 
+        if (affectsLeaderboard) {
+            updateOrderMembership(submission, submission.getDeletedAt() != null);
+        }
         super.delete(id);
 
         if (affectsLeaderboard) {
             leaderboardService.requestRebuild(Set.of(), Set.of(submission.getHolder().getId()));
         }
+    }
+
+    private void lockLevelForRecord(UUID id) {
+        if (!recordOrderRepository.lockLevelForRecord(id)) {
+            throw notFoundException();
+        }
+    }
+
+    private void updateOrderMembership(RecordSubmission submission, boolean added) {
+        UUID demonId = submission.getDemon().getId();
+        recordOrderRepository.advanceRevision(demonId);
+        submission.setDisplayPosition(added ? recordOrderRepository.nextPosition(demonId) : null);
     }
 
     @Override

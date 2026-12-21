@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Size;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 
 @Getter
 @Setter
@@ -88,6 +89,10 @@ public class Demon extends BaseEntity {
 
     @NotNull
     private int position;
+
+    @Column(nullable = false, insertable = false, updatable = false)
+    @ColumnDefault("0")
+    private long recordOrderRevision;
 
     @NotNull
     private Double points;

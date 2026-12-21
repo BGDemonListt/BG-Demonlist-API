@@ -10,6 +10,7 @@ import com.bgdl.bgdl.models.request.PlayerCreateRequest;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.repositories.DemonRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
+import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import com.bgdl.bgdl.services.DemonService;
 import com.bgdl.bgdl.services.PlayerService;
@@ -85,6 +86,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
+        RecordOrderRepository.class,
         LeaderboardServiceImpl.class, LeaderboardRebuildQueue.class, LeaderboardRebuildWorker.class,
         LeaderboardDatabaseLock.class, LeaderboardStartupRepair.class,
         LeaderboardPostgresIntegrationTest.ExecutorConfig.class, BadgeServiceImpl.class})

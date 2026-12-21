@@ -15,6 +15,7 @@ import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.models.response.PlayerSummaryResponse;
 import com.bgdl.bgdl.repositories.DemonRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
+import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.services.DemonService;
 import com.bgdl.bgdl.services.LeaderboardService;
@@ -59,6 +60,7 @@ import static org.mockito.Mockito.doAnswer;
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
+        RecordOrderRepository.class,
         LeaderboardRebuildWorker.class, BadgeServiceImpl.class})
 class LeaderboardIntegrationTest {
     @Autowired private PlayerService playerService;

@@ -107,6 +107,14 @@
       "value": "12345678"
     },
     {
+      "key": "recordOrderRevision",
+      "value": "0"
+    },
+    {
+      "key": "recordOrderIds",
+      "value": "[]"
+    },
+    {
       "key": "gdLevelId",
       "value": "12345678"
     },
@@ -893,7 +901,7 @@
                 }
               ]
             },
-            "description": "Public. {records:PageResponse,totalVictors,firstVictor}. Accepted active records ordered createdAt ASC then UUID. Partial runs are visible, but only 100% runs count as victors. firstVictor is null when no full completions exist. Holder includes region and manual/automatic badges. No raw footage or notes are exposed."
+            "description": "Public. {records:PageResponse,totalVictors,firstVictor}. Accepted active records follow the saved display order. Older unpositioned records appear first in createdAt ASC then UUID order. firstVictor is the first eligible 100% completion, or null when none exists. Partial runs are visible. Holder includes region and manual/automatic badges. No raw footage or notes are exposed."
           },
           "event": [
             {
@@ -904,6 +912,64 @@
                   "pm.test('Expected status', () => pm.response.to.have.status(200));",
                   "const result = pm.response.json();",
                   "pm.test('Public records omit private submission fields', () => result.records.content.forEach(r => { pm.expect(r).not.to.have.property('rawFootageUrl'); pm.expect(r).not.to.have.property('description'); pm.expect(r.holder.badges).to.be.an('array'); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Admin Record Order",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}/records/order?page=1&size=100",
+            "description": "ADMIN only. Returns a revision and a page of approved records with id, playerName, and progress. Fetch every page at the same revision. If the results fit in one page, this request populates the variables for Save Admin Record Order."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected status', () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.test('Record order snapshot', () => { pm.expect(result.revision).to.be.a('number'); pm.expect(result.records.content).to.be.an('array'); });",
+                  "if (result.records.page === 1 && result.records.totalPages <= 1) { pm.collectionVariables.set('recordOrderRevision', String(result.revision)); pm.collectionVariables.set('recordOrderIds', JSON.stringify(result.records.content.map(record => record.id))); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save Admin Record Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"revision\": {{recordOrderRevision}},\n  \"recordIds\": {{recordOrderIds}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/v1/demons/{{demonLevelId}}/records/order",
+            "description": "ADMIN only. Set recordOrderIds to the reordered JSON array of every approved record ID for the level. Returns 200 with the new revision. Duplicate, missing, or ineligible IDs return 400. An old revision returns 409. Reload all pages after a conflict."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Revision advanced', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.equal(Number(pm.variables.get('recordOrderRevision')) + 1); });",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('recordOrderRevision', String(pm.response.json()));"
                 ]
               }
             }

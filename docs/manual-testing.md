@@ -224,6 +224,25 @@ An admin can run `Admin Add Accepted Record` to grant a completion directly. It 
 
 Repeat with a fresh account that claims an existing profile in Settings. After approval, verify its first submission uses the claimed player's ID. For an unlinked account, submit with a nonexistent demon ID and verify `Get Me` still reports `playerId: null`.
 
+## Bulk Record Ordering
+
+1. Pick a level with two approved full completions, an approved partial run, and
+   a pending submission. Open **Admin → Records → Reorder records**, then select
+   that level. Verify the pending submission is excluded.
+2. Move the partial run to the top and move the second completion ahead of the
+   first. Check that the rows slide on desktop and mobile, and that keyboard
+   focus stays on the moved row. Check reduced-motion mode as well.
+3. Use **Discard changes** and verify the original order returns. Repeat the
+   moves and save once. Verify the order on the public page with a page size of
+   one, and verify FV credit transfers between the two profiles. Compare their
+   points and placements with the values before the reorder.
+4. Open the editor in two sessions. In the first, approve a pending record. In
+   the second, save the older draft and verify a conflict keeps the draft
+   visible. Discard and reload, then verify the approved record is last.
+5. In Postman, try a duplicate, a missing ID, or an ID from another level at
+   the current revision. Expect 400 and verify the saved order and revision.
+   Repeat the read and write as a non-admin and expect access to be denied.
+
 ## Rejection, Re-Acceptance, And Delete Rollback
 
 1. Update the same record to `REJECTED`.
@@ -289,10 +308,11 @@ Repeat with a fresh account that claims an existing profile in Settings. After a
    `Get My Record Submissions` must include only the logged-in linked player's
    active submissions, newest first, with `createdAt` and private footage.
 6. In `Get Public Demon Records`, verify only accepted active records/holders
-   appear, ordered oldest first. Notes/raw footage must be absent. Add a partial
-   accepted run before a full completion: it must appear without incrementing
-   victor count or becoming First Victor. Reject/delete the first full completion
-   and verify First Victor and profile `firstVictorsCount` move to the next one.
+   appear, in saved order. Before saving an order, existing records appear
+   chronologically and newly approved records append. Notes/raw footage must be
+   absent. Move a partial run ahead of both full completions and confirm the
+   first eligible full completion gets the First Victor credit. Reject/delete
+   that completion and verify the profile `firstVictorsCount` changes for both players.
 7. Test main (1-50), extended (51-150), and beginner (151+) position bounds,
    `sort=NEWEST&size=5`, and multiple tags with ANY versus ALL. Every summary
    must include its numeric `levelId`; unknown tags should produce no matches.

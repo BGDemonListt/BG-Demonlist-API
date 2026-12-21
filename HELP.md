@@ -36,8 +36,8 @@ Quick reference for contributors working on the local API.
 
 ## Security and moderation notes
 
-- JWT auth powers the local login flow.
-- Google OAuth creates or reuses a user, enables it, and issues auth tokens.
+- Local registration sends a confirmation email and returns 204. Password sign-in becomes available after confirmation.
+- Google OAuth requires a verified Gmail or Google Workspace email, enables the account, and issues auth cookies.
 - Discord OAuth is used only for linking/unlinking an existing authenticated account.
 - Admin-only moderation covers demon CRUD, record review, and skillset-tag management through method security.
 

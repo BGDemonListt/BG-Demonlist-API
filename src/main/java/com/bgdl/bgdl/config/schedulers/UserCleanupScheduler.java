@@ -1,48 +1,41 @@
 package com.bgdl.bgdl.config.schedulers;
 
-import com.bgdl.bgdl.models.entity.Token;
 import com.bgdl.bgdl.models.entity.User;
-import com.bgdl.bgdl.models.entity.VerificationToken;
 import com.bgdl.bgdl.repositories.TokenRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.repositories.VerificationTokenRepository;
-import org.springframework.context.annotation.ComponentScan;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
-@ComponentScan
 @Component
 @EnableScheduling
+@RequiredArgsConstructor
 public class UserCleanupScheduler {
-
     private final UserRepository userRepository;
     private final TokenRepository tokenRepository;
     private final VerificationTokenRepository verificationTokenRepository;
 
-    public UserCleanupScheduler(UserRepository userRepository, TokenRepository tokenRepository, VerificationTokenRepository verificationTokenRepository) {
-        this.userRepository = userRepository;
-        this.tokenRepository = tokenRepository;
-        this.verificationTokenRepository = verificationTokenRepository;
-    }
-
-    @Scheduled(cron = "0 00 0 * * *") // Run every 24 hours
+    @Scheduled(cron = "0 0 0 * * *")
+    @Transactional
     public void deleteUnconfirmedUsers() {
-        LocalDateTime thresholdDateTime = LocalDateTime.now().minusHours(24);
-
-        // Retrieve unconfirmed users created before the threshold date time
-        List<User> unconfirmedUsers = userRepository.findByEnabledFalseAndCreatedAtBeforeAndDeletedAtIsNull(thresholdDateTime);
-
-        for (User user : unconfirmedUsers) {
-            List<VerificationToken> userVerificationTokens = verificationTokenRepository.findByUserAndCreatedAtBefore(user, thresholdDateTime);
-            verificationTokenRepository.deleteAll(userVerificationTokens);
-
-            List<Token> userTokens = tokenRepository.findAllByUser(user);
-            tokenRepository.deleteAll(userTokens);
-            userRepository.deleteAll(unconfirmedUsers);
+        LocalDateTime cutoff = LocalDateTime.now().minusHours(24);
+        List<UUID> candidateIds = userRepository.findUnconfirmedUserIdsCreatedBefore(cutoff);
+        Date now = new Date();
+        for (UUID id : candidateIds) {
+            User user = userRepository.findActiveByIdForUpdate(id).orElse(null);
+            if (user != null && !user.isEnabled()
+                    && !verificationTokenRepository.existsByUserAndExpiryDateAfter(user, now)) {
+                verificationTokenRepository.deleteAllByUser(user);
+                tokenRepository.deleteAllByUser(user);
+                userRepository.delete(user);
+            }
         }
     }
 }

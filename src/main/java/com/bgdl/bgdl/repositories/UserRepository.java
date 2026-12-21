@@ -54,5 +54,7 @@ public interface UserRepository extends JpaRepository<User, UUID>,
     @Query("SELECT u FROM User u WHERE u.deletedAt IS NULL AND u.id = :id")
     Optional<User> findActiveByIdForUpdate(@Param("id") UUID id);
 
-    List<User> findByEnabledFalseAndCreatedAtBeforeAndDeletedAtIsNull(LocalDateTime thresholdDateTime);
+    @Query("SELECT u.id FROM User u "
+            + "WHERE u.enabled = false AND u.createdAt < :threshold AND u.deletedAt IS NULL")
+    List<UUID> findUnconfirmedUserIdsCreatedBefore(@Param("threshold") LocalDateTime threshold);
 }

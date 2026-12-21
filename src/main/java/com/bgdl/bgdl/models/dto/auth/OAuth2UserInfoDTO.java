@@ -1,8 +1,8 @@
 package com.bgdl.bgdl.models.dto.auth;
 
 import com.bgdl.bgdl.enums.Provider;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @Data
@@ -10,11 +10,14 @@ import lombok.NoArgsConstructor;
 public class OAuth2UserInfoDTO {
     private String sub;
     private String name;
-    private String given_name;
-    private String family_name;
+    @JsonProperty("given_name")
+    private String givenName;
     private String picture;
     private String email;
-    private boolean email_verified;
+    @JsonProperty("email_verified")
+    private boolean emailVerified;
+    @JsonProperty("hd")
+    private String hostedDomain;
     private String locale;
     private Provider provider = Provider.LOCAL;
 }

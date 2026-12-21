@@ -25,6 +25,9 @@ public class PasswordResetListener implements ApplicationListener<OnPasswordRese
     private final FrontendConfig frontendConfig;
     private final TokenService tokenService;
 
+    @Value("${spring.mail.username}")
+    private String senderAddress;
+
     /**
      * Sends a password reset email upon receiving the password reset request event.
      */
@@ -46,6 +49,7 @@ public class PasswordResetListener implements ApplicationListener<OnPasswordRese
         String message = getEmailMessage(token, user);
 
         SimpleMailMessage email = new SimpleMailMessage();
+        email.setFrom(senderAddress);
         email.setTo(recipientAddress);
         email.setSubject(subject);
         email.setText(message);

@@ -1,11 +1,11 @@
 package com.bgdl.bgdl.services.impl.auth;
 
-import com.bgdl.bgdl.config.rateLimiting.RateLimiterConfigProperties;
 import com.bgdl.bgdl.enums.TokenType;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.exceptions.email.EmailNotVerified;
 import com.bgdl.bgdl.exceptions.token.ExpiredTokenException;
 import com.bgdl.bgdl.exceptions.token.InvalidTokenException;
+import com.bgdl.bgdl.exceptions.user.UserCreateException;
 import com.bgdl.bgdl.exceptions.user.UserLoginException;
 import com.bgdl.bgdl.exceptions.user.UserNotFoundException;
 import com.bgdl.bgdl.models.dto.auth.AuthenticationSession;
@@ -25,11 +25,9 @@ import com.bgdl.bgdl.services.auth.AuthenticationService;
 import com.bgdl.bgdl.services.auth.JwtService;
 import com.bgdl.bgdl.services.auth.TokenService;
 import com.bgdl.bgdl.services.impl.auth.events.OnPasswordResetRequestEvent;
-import com.bgdl.bgdl.services.impl.auth.events.OnRegistrationCompleteEvent;
 import io.jsonwebtoken.JwtException;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
-import java.util.Calendar;
+import java.util.Date;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -53,7 +51,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final VerificationTokenRepository verificationTokenRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final RateLimiterConfigProperties rateLimiterConfigProperties;
+    private final RegistrationConfirmationEmail registrationConfirmationEmail;
 
     @Override
     @Transactional
@@ -79,11 +77,23 @@ public class AuthenticationServiceImpl implements AuthenticationService {
      * Registers a new user based on the provided registration request.
      */
     @Override
-    public AuthenticationSession register(RegisterRequest request) {
-        User user = userService.createUser(request);
-        eventPublisher.publishEvent(new OnRegistrationCompleteEvent(user));
+    @Transactional
+    public void register(RegisterRequest request) {
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new UserCreateException(false);
+        }
 
-        return tokenService.generateAuthenticationSession(user);
+        User user = userRepository.findActiveByEmailForUpdate(request.getEmail()).orElse(null);
+        if (user == null) {
+            user = userService.createUser(request);
+        } else if (user.isEnabled() || user.getPassword() == null
+                || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new UserCreateException(true);
+        }
+
+        String confirmationToken = UUID.randomUUID().toString();
+        tokenService.createVerificationToken(user, confirmationToken);
+        registrationConfirmationEmail.send(user, confirmationToken);
     }
 
     // Login with correct email and password
@@ -133,6 +143,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
         User user = userRepository.findActiveByEmailForUpdate(userEmail)
+                .filter(User::isEnabled)
                 .orElseThrow(InvalidTokenException::new);
 
         Token token = tokenService.findByToken(refreshToken);
@@ -166,7 +177,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
         User user = accessToken.getUser();
-        if (user == null || user.getDeletedAt() != null) {
+        if (user == null || !user.isEnabled() || user.getDeletedAt() != null) {
             throw new InvalidTokenException();
         }
 
@@ -198,19 +209,16 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     @Transactional
     public void resetPassword(String token, String newPassword) {
-        VerificationToken verificationToken = verificationTokenRepository.findByToken(token);
-        if (verificationToken == null) {
-            throw new InvalidTokenException();
-        }
-
-
-        if (verificationToken.getUser() == null) {
-            throw new InvalidTokenException();
-        }
-        User user = userRepository.findActiveByIdForUpdate(verificationToken.getUser().getId())
+        UUID userId = verificationTokenRepository.findUserIdByToken(token)
                 .orElseThrow(InvalidTokenException::new);
+        User user = userRepository.findActiveByIdForUpdate(userId)
+                .filter(User::isEnabled)
+                .orElseThrow(InvalidTokenException::new);
+        VerificationToken verificationToken = verificationTokenRepository.findByToken(token);
+        if (verificationToken == null || !verificationToken.getExpiryDate().after(new Date())) {
+            throw new InvalidTokenException();
+        }
 
-        verificationToken.setCreatedAt(LocalDateTime.now());
         user.setPassword(passwordEncoder.encode(newPassword));
 
         userRepository.save(user);
@@ -220,20 +228,17 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     @Transactional
     public void confirmRegistration(String token) {
-        VerificationToken verificationToken = verificationTokenRepository.findByToken(token);
-        if (verificationToken == null) {
-            throw new ExpiredTokenException();
-        }
-
-        verificationToken.setCreatedAt(LocalDateTime.now());
-
-        Calendar cal = Calendar.getInstance();
-        if ((verificationToken.getExpiryDate().getTime() - cal.getTime().getTime()) <= 0) {
-            throw new ExpiredTokenException();
-        }
-
-        User user = userRepository.findActiveByIdForUpdate(verificationToken.getUser().getId())
+        UUID userId = verificationTokenRepository.findUserIdByToken(token)
                 .orElseThrow(ExpiredTokenException::new);
+        User user = userRepository.findActiveByIdForUpdate(userId)
+                .filter(account -> !account.isEnabled())
+                .orElseThrow(ExpiredTokenException::new);
+        VerificationToken verificationToken = verificationTokenRepository.findByToken(token);
+        if (verificationToken == null || !verificationToken.getExpiryDate().after(new Date())) {
+            throw new ExpiredTokenException();
+        }
+
+        tokenService.revokeAllUserTokens(user);
         user.setEnabled(true);
 
         User savedUser = userRepository.save(user);

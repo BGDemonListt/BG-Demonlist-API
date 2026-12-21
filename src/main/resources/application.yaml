@@ -60,21 +60,23 @@ spring:
           introspection-uri: https://www.googleapis.com
           client-id: ${GOOGLE_CLIENT_ID}
           client-secret: ${GOOGLE_CLIENT_SECRET}
-    mail:
-      host: smtp.gmail.com
-      port: 465
-      protocol: smtps
-      username: ${GMAIL_USERNAME}
-      password: ${GMAIL_PASSWORD}
-      properties:
-        mail:
-          transport:
-            protocol: smtps
-          smtps:
-            auth: true
-            starttls:
-              enable: true
-            timeout: 8000
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USERNAME}
+    password: ${GMAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            checkserveridentity: true
+          connectiontimeout: 8000
+          timeout: 8000
+          writetimeout: 8000
 application:
   security:
     cookies:

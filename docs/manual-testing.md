@@ -74,14 +74,16 @@ the plan, and follow the guide's explicit apply command. Then:
 
 ## Authentication Flow
 
-1. Run `Register` with a fresh email.
-2. Confirm the account through `Confirm Registration` using the token from email or the database.
+1. Clear the authentication cookies and run `Register` with a fresh email. Expect 204 with no `Set-Cookie` header. The confirmation email should contain a link to the public backend's `/api/v1/auth/registrationConfirm` endpoint.
+2. Before opening the email link, run `Authenticate` and expect 400. Run `Get Me` and expect 401. Open the link, or run `Confirm Registration` with its token, and expect a redirect to the frontend login page.
 3. Run `Authenticate`.
 4. Postman saves the returned auth cookies automatically; the collection also saves `user.id` and `user.playerId`.
 5. Run `Get Me` using the saved cookies.
 6. Expect the response to include the same user, player id, role, and any linked Discord profile if present.
 7. Run `Refresh Token` and confirm a fresh auth response is returned.
 8. Optionally run `Forgot Password` and `Reset Password`.
+9. To test resending, register another fresh email and repeat `Register` with its original password. Expect a new confirmation email. Verify the first link returns 401 and the new link redirects to login.
+10. In a disposable environment, set an invalid SMTP app password and restart the API. Expect `Register` to return 503 with no auth cookies. Restore the working credentials and verify the same registration can be retried.
 
 ## Admin User Deletion And Restore
 
@@ -93,13 +95,14 @@ the plan, and follow the guide's explicit apply command. Then:
 ## Google OAuth Sign-In
 
 1. Run `Get Google OAuth URL`.
-2. Open the returned URL in a browser and complete the Google login flow.
+2. Open the returned URL in a browser and complete the Google login flow with a verified Gmail or Google Workspace address.
 3. Capture the `code` from the frontend redirect URL.
-4. Run `Authenticate Google` with that code.
+4. Run `Authenticate With Google` with that code.
 5. Verify:
    - Postman receives the authentication cookies
-   - the returned user is enabled
+   - the admin user details show `enabled: true`
    - a player is created for the user if it did not already exist
+6. Repeat for an email already used for a pending local registration. Google sign-in should activate the existing account and consume its pending confirmation link. The user can set a local password using the password reset flow.
 
 ## Discord Account Linking
 

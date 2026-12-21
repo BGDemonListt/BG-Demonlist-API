@@ -49,9 +49,9 @@ public class AuthenticationController {
 
     @PostMapping("/register")
     @RateLimiter(name = "sensitive_operations_rate_limiter")
-    public ResponseEntity<AuthenticationResponse> register(@RequestBody RegisterRequest request, HttpServletResponse response) {
-        AuthenticationSession authenticationSession = authenticationService.register(request);
-        return respondWithAuthenticationCookies(authenticationSession, response);
+    public ResponseEntity<Void> register(@RequestBody RegisterRequest request) {
+        authenticationService.register(request);
+        return ResponseEntity.noContent().build();
     }
 
     //Endpoint for email confirmation during registration

@@ -3,6 +3,8 @@ package com.bgdl.bgdl.services.impl.auth;
 import com.bgdl.bgdl.config.DiscordOAuth2Properties;
 import com.bgdl.bgdl.config.FrontendConfig;
 import com.bgdl.bgdl.enums.Provider;
+import com.bgdl.bgdl.exceptions.common.BadRequestException;
+import com.bgdl.bgdl.exceptions.email.EmailNotVerified;
 import com.bgdl.bgdl.exceptions.token.InvalidTokenException;
 import com.bgdl.bgdl.exceptions.user.InvalidDiscordAuthorizationException;
 import com.bgdl.bgdl.models.dto.auth.AuthenticationSession;
@@ -12,31 +14,26 @@ import com.bgdl.bgdl.models.dto.auth.OAuth2UserInfoDTO;
 import com.bgdl.bgdl.models.entity.DiscordProfile;
 import com.bgdl.bgdl.models.entity.User;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
-import com.bgdl.bgdl.services.auth.OAuth2AuthenticationService;
 import com.bgdl.bgdl.services.PlayerService;
-import com.bgdl.bgdl.services.auth.TokenService;
 import com.bgdl.bgdl.services.UserService;
 import com.bgdl.bgdl.services.auth.DiscordLinkStateService;
-import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeRequestUrl;
-import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeTokenRequest;
-import com.google.api.client.http.javanet.NetHttpTransport;
-import com.google.api.client.json.gson.GsonFactory;
+import com.bgdl.bgdl.services.auth.OAuth2AuthenticationService;
+import com.bgdl.bgdl.services.auth.TokenService;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
-
-import java.io.IOException;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
 
 /**
  * Handles third-party OAuth flows used by the application.
@@ -45,11 +42,10 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OAuth2AuthenticationServiceImpl implements OAuth2AuthenticationService {
     private static final String DISCORD_CDN_BASE_URL = "https://cdn.discordapp.com";
-    private static final List<String> GOOGLE_SCOPES = List.of("email", "profile", "openid");
     private static final List<String> DISCORD_SCOPES = List.of("identify");
 
     private final FrontendConfig frontendConfig;
-    private final WebClient userInfoClient;
+    private final GoogleSignInClient googleSignInClient;
     private final UserService userService;
     private final PlayerService playerService;
     private final TokenService tokenService;
@@ -57,28 +53,37 @@ public class OAuth2AuthenticationServiceImpl implements OAuth2AuthenticationServ
     private final DiscordLinkStateService discordLinkStateService;
     private final TransactionTemplate transactionTemplate;
 
-    @Value("${spring.security.oauth2.resourceserver.opaquetoken.client-id}")
-    private String clientId;
-
-    @Value("${spring.security.oauth2.resourceserver.opaquetoken.client-secret}")
-    private String clientSecret;
-
     @Override
     public String getOAuthGoogleLoginUrl() {
-        return new GoogleAuthorizationCodeRequestUrl(clientId, frontendConfig.getOauth2RedirectUrl(), GOOGLE_SCOPES).build();
+        return googleSignInClient.getLoginUrl();
     }
 
     @Override
     public AuthenticationSession processOAuthGoogleLogin(String code) {
-        String token = authorizeWithGoogle(code);
-        OAuth2UserInfoDTO oAuth2UserInfoDTO = getUserInfoFromGoogleToken(token);
-        oAuth2UserInfoDTO.setProvider(Provider.GOOGLE);
+        OAuth2UserInfoDTO profile = googleSignInClient.getUserInfo(code);
+        if (profile == null || !profile.isEmailVerified()
+                || !StringUtils.hasText(profile.getEmail())) {
+            throw new EmailNotVerified();
+        }
+        // Account lookup is by email, so Google must still be authoritative for that mailbox.
+        if (!profile.getEmail().toLowerCase(Locale.ROOT).endsWith("@gmail.com")
+                && !StringUtils.hasText(profile.getHostedDomain())) {
+            throw new BadRequestException(
+                    "Google sign-in requires a Gmail or Google Workspace address.");
+        }
+        profile.setProvider(Provider.GOOGLE);
 
         return transactionTemplate.execute(status -> {
-            User user = userService.processOAuthUser(oAuth2UserInfoDTO);
+            User user = userService.processOAuthUser(profile);
+            if (!user.isEnabled()) {
+                // A password set before the mailbox was verified cannot survive Google activation.
+                user.setPassword(null);
+                user.setProvider(Provider.GOOGLE);
+                tokenService.clearVerificationTokensByUser(user);
+                userService.enableUser(user);
+            }
             playerService.createPlayer(user);
             tokenService.revokeAllUserTokens(user);
-            userService.enableUser(user);
             return tokenService.generateAuthenticationSession(user);
         });
     }
@@ -110,33 +115,6 @@ public class OAuth2AuthenticationServiceImpl implements OAuth2AuthenticationServ
     @Override
     public PublicUserResponse unlinkDiscordAccount(UUID userId) {
         return userService.unlinkDiscordAccount(userId);
-    }
-
-    private OAuth2UserInfoDTO getUserInfoFromGoogleToken(String googleToken) {
-        return userInfoClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/oauth2/v3/userinfo")
-                        .queryParam("access_token", googleToken)
-                        .build())
-                .retrieve()
-                .bodyToMono(OAuth2UserInfoDTO.class)
-                .block();
-    }
-
-    private String authorizeWithGoogle(String code) {
-        try {
-            return new GoogleAuthorizationCodeTokenRequest(
-                    new NetHttpTransport(),
-                    new GsonFactory(),
-                    clientId,
-                    clientSecret,
-                    code,
-                    frontendConfig.getOauth2RedirectUrl())
-                    .execute()
-                    .getAccessToken();
-        } catch (IOException exception) {
-            throw new InvalidTokenException();
-        }
     }
 
     private String authorizeWithDiscord(String code) {

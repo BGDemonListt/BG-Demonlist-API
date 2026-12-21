@@ -84,6 +84,7 @@ public class UserServiceImpl implements UserService {
         try {
             User user = buildUser(request);
             user.setRole(Role.USER);
+            user.setProvider(Provider.LOCAL);
             user.setCreatedAt(LocalDateTime.now());
             user.setUpdatedAt(LocalDateTime.now());
             user.setEnabled(false);
@@ -200,13 +201,22 @@ public class UserServiceImpl implements UserService {
             registerRequest.setProvider(oAuth2User.getProvider());
 
             if (oAuth2User.getProvider().equals(Provider.GOOGLE)) {
-                registerRequest.setName(oAuth2User.getGiven_name());
+                registerRequest.setName(googleDisplayName(oAuth2User));
             }
 
             user = userRepository.save(buildUser(registerRequest));
         }
 
         return user;
+    }
+
+    private String googleDisplayName(OAuth2UserInfoDTO googleUser) {
+        String givenName = googleUser.getGivenName();
+        if (givenName != null && givenName.trim().length() >= 2) {
+            return givenName.trim();
+        }
+        String name = googleUser.getName();
+        return name != null && name.trim().length() >= 2 ? name.trim() : googleUser.getEmail();
     }
 
     @Override

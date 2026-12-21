@@ -1,6 +1,5 @@
 package com.bgdl.bgdl.services.impl.auth;
 
-import com.bgdl.bgdl.config.rateLimiting.RateLimiterConfigProperties;
 import com.bgdl.bgdl.enums.Provider;
 import com.bgdl.bgdl.enums.TokenType;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
@@ -139,7 +138,7 @@ class AuthenticationServiceImplTest {
     private PasswordEncoder passwordEncoder;
 
     @Mock
-    private RateLimiterConfigProperties rateLimiterConfigProperties;
+    private RegistrationConfirmationEmail registrationConfirmationEmail;
 
     @InjectMocks
     private AuthenticationServiceImpl authenticationService;
@@ -164,6 +163,7 @@ class AuthenticationServiceImplTest {
                 .password("secret")
                 .build();
         User user = user("user@example.com");
+        user.setEnabled(false);
 
         when(userRepository.findActiveByEmailForUpdate(request.getEmail()))
                 .thenReturn(Optional.of(user));
@@ -314,6 +314,7 @@ class AuthenticationServiceImplTest {
         user.setPassword("old-password");
         VerificationToken verificationToken = verificationToken(resetToken, user, new Date(System.currentTimeMillis() + 60_000L));
 
+        when(verificationTokenRepository.findUserIdByToken(resetToken)).thenReturn(Optional.of(user.getId()));
         when(verificationTokenRepository.findByToken(resetToken)).thenReturn(verificationToken);
         when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(passwordEncoder.encode("new-password")).thenReturn("encoded-password");
@@ -336,6 +337,7 @@ class AuthenticationServiceImplTest {
         savedUser.setId(user.getId());
         savedUser.setEnabled(true);
 
+        when(verificationTokenRepository.findUserIdByToken(confirmationToken)).thenReturn(Optional.of(user.getId()));
         when(verificationTokenRepository.findByToken(confirmationToken)).thenReturn(verificationToken);
         when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(userRepository.save(user)).thenReturn(savedUser);
@@ -353,9 +355,7 @@ class AuthenticationServiceImplTest {
         String token = "deleted-user-token";
         User user = user("deleted@example.com");
         user.delete();
-        VerificationToken verificationToken = verificationToken(token, user,
-                new Date(System.currentTimeMillis() + 60_000L));
-        when(verificationTokenRepository.findByToken(token)).thenReturn(verificationToken);
+        when(verificationTokenRepository.findUserIdByToken(token)).thenReturn(Optional.of(user.getId()));
 
         assertThrows(InvalidTokenException.class,
                 () -> authenticationService.resetPassword(token, "new-password"));
@@ -369,9 +369,13 @@ class AuthenticationServiceImplTest {
     @Test
     void confirmRegistrationRejectsExpiredVerificationToken() {
         String confirmationToken = "expired-token";
+        User user = user("user@example.com");
+        user.setEnabled(false);
         VerificationToken verificationToken =
-                verificationToken(confirmationToken, user("user@example.com"), new Date(System.currentTimeMillis() - 60_000L));
+                verificationToken(confirmationToken, user, new Date(System.currentTimeMillis() - 60_000L));
 
+        when(verificationTokenRepository.findUserIdByToken(confirmationToken)).thenReturn(Optional.of(user.getId()));
+        when(userRepository.findActiveByIdForUpdate(user.getId())).thenReturn(Optional.of(user));
         when(verificationTokenRepository.findByToken(confirmationToken)).thenReturn(verificationToken);
 
         assertThrows(ExpiredTokenException.class, () -> authenticationService.confirmRegistration(confirmationToken));
@@ -387,6 +391,7 @@ class AuthenticationServiceImplTest {
         user.setEmail(email);
         user.setName("BGDL User");
         user.setProvider(Provider.LOCAL);
+        user.setEnabled(true);
         return user;
     }
 

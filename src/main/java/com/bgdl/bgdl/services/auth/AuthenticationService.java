@@ -12,7 +12,7 @@ public interface AuthenticationService {
     void changePassword(UUID userId,
             ChangePasswordRequest request);
 
-    AuthenticationSession register(RegisterRequest request);
+    void register(RegisterRequest request);
 
     AuthenticationSession authenticate(AuthenticationRequest request);
 

@@ -73,6 +73,8 @@ The application reads its runtime settings from environment variables referenced
 - `GOOGLE_CLIENT_ID`
 - `GOOGLE_CLIENT_SECRET`
 
+Set `BACKEND_URL` to the public API origin, such as `https://api.example.com`, for email confirmation links. Registration uses Gmail SMTP on port 587 with STARTTLS. Use the sender's email address for `GMAIL_USERNAME` and its [Google app password](https://support.google.com/accounts/answer/185833) for `GMAIL_PASSWORD`.
+
 ### Needed for Discord linking
 
 - `DISCORD_CLIENT_ID`
@@ -124,6 +126,8 @@ The API starts on `http://localhost:8080` by default.
 - `POST /api/v1/auth/password-reset?token=...&newPassword=...`
 - `POST /api/v1/auth/change-password` (authenticated; revokes sessions on success)
 
+Registration returns `204 No Content` after the SMTP server accepts the confirmation message. The client should show a check-your-email screen and wait for the user to confirm and sign in. Repeat registration with the original email and password to replace a pending confirmation link. A mail failure returns `503 Service Unavailable` and the registration can be retried.
+
 Authentication endpoints set `HttpOnly` auth cookies for the access token and refresh token. Authenticated browser requests should be sent with credentials enabled so the API receives cookies instead of an `Authorization` bearer header.
 
 Deleting a user in the admin panel keeps the account record, blocks password and Google sign-in, and revokes existing sessions. After an admin restores the account, the user must sign in again.
@@ -135,6 +139,8 @@ Deleting a user in the admin panel keeps the account record, blocks password and
 - `GET /api/v1/oauth2/url/discord/link`
 - `POST /api/v1/oauth2/link/discord?code=...&state=...`
 - `DELETE /api/v1/oauth2/link/discord`
+
+Google sign-in enables accounts with verified Gmail or Google Workspace addresses. Signing in with a pending local registration preserves the account and clears the password set before verification. Users can set a local password through password reset.
 
 ### Demons
 

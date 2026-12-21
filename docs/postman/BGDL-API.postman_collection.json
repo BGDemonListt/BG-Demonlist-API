@@ -231,6 +231,7 @@
           "name": "Register",
           "request": {
             "method": "POST",
+            "description": "Returns 204 after the SMTP server accepts the confirmation email. Registration issues no auth cookies. Use the original email and password to request a new link for a pending account. A mail failure returns 503 and registration can be retried.",
             "header": [
               {
                 "key": "Content-Type",
@@ -249,9 +250,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const user = pm.response.json().user;",
-                  "pm.collectionVariables.set('userId', user.id);",
-                  "pm.collectionVariables.set('playerId', user.playerId);"
+                  "pm.test('Confirmation email accepted', () => pm.response.to.have.status(204));",
+                  "pm.test('Registration issues no auth cookies', () => pm.expect(pm.response.headers.has('Set-Cookie')).to.be.false);"
                 ]
               }
             }
@@ -261,7 +261,7 @@
           "name": "Confirm Registration",
           "request": {
             "method": "GET",
-            "description": "Returns 401 if the confirmation token belongs to a soft-deleted account.",
+            "description": "Enables the account and redirects to the frontend login page. An expired, replaced, or consumed token, or a token for a soft-deleted account, returns 401.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/registrationConfirm?token={{verificationToken}}",
               "host": [
@@ -297,7 +297,7 @@
               "raw": "{\n  \"email\": \"{{authEmail}}\",\n  \"password\": \"{{authPassword}}\"\n}"
             },
             "url": "{{baseUrl}}/api/v1/auth/authenticate",
-            "description": "Soft-deleted accounts receive 400 with the invalid-credentials response and no authentication cookies. Restored users must sign in again."
+            "description": "Pending registrations receive 400 until the email is confirmed. Soft-deleted accounts receive 400 with the invalid-credentials response. Both responses issue no authentication cookies."
           },
           "event": [
             {
@@ -439,7 +439,7 @@
           "name": "Authenticate With Google",
           "request": {
             "method": "GET",
-            "description": "Returns 400 with the account-disabled response and no authentication cookies if the Google email belongs to a soft-deleted account.",
+            "description": "Signs in and enables accounts with a verified Gmail or Google Workspace email. Unverified emails, third-party Google Account emails, and soft-deleted BGDL accounts receive 400 and no authentication cookies.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/oauth2/authenticate/google?code={{googleCode}}",
               "host": [

@@ -32,6 +32,7 @@ import jakarta.validation.ConstraintViolationException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -123,6 +124,7 @@ public class UserServiceImpl implements UserService {
         }
 
         if (currentUser.getRole().equals(Role.ADMIN)) {
+            String previousEmail = userToUpdate.getEmail();
             // It is not null it is "" so don't change it
             if (userDTO.getPassword() == null || userDTO.getPassword().isEmpty()) {
                 userDTO.setPassword(userToUpdate.getPassword());
@@ -132,6 +134,9 @@ public class UserServiceImpl implements UserService {
 
             modelMapper.map(userDTO, userToUpdate);
             userToUpdate.setDiscord(currentDiscordProfile);
+            if (!Objects.equals(previousEmail, userToUpdate.getEmail())) {
+                userToUpdate.setEmailVerified(false);
+            }
             syncPlayerName(userToUpdate, userDTO.getName());
         } else {
             updateProfileFields(userToUpdate, userDTO.getName(), null);

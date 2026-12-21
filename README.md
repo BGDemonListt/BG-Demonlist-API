@@ -68,12 +68,13 @@ The application reads its runtime settings from environment variables referenced
 - `REFRESH_TOKEN_EXPIRATION`
 - `FRONTEND_URL`
 - `BACKEND_URL`
+- `AUTH_REQUIRE_EMAIL_VERIFICATION` (optional, defaults to `false` while registration email is paused)
 - `GMAIL_USERNAME`
 - `GMAIL_PASSWORD`
 - `GOOGLE_CLIENT_ID`
 - `GOOGLE_CLIENT_SECRET`
 
-Set `BACKEND_URL` to the public API origin, such as `https://api.example.com`, for email confirmation links. Registration uses Gmail SMTP on port 587 with STARTTLS. Use the sender's email address for `GMAIL_USERNAME` and its [Google app password](https://support.google.com/accounts/answer/185833) for `GMAIL_PASSWORD`.
+Set `BACKEND_URL` to the public API origin, such as `https://api.example.com`, for email confirmation links. Password reset and optional registration confirmation use Gmail SMTP on port 587 with STARTTLS. Use the sender's email address for `GMAIL_USERNAME` and its [Google app password](https://support.google.com/accounts/answer/185833) for `GMAIL_PASSWORD`.
 
 ### Needed for Discord linking
 
@@ -126,7 +127,9 @@ The API starts on `http://localhost:8080` by default.
 - `POST /api/v1/auth/password-reset?token=...&newPassword=...`
 - `POST /api/v1/auth/change-password` (authenticated; revokes sessions on success)
 
-Registration returns `204 No Content` after the SMTP server accepts the confirmation message. The client should show a check-your-email screen and wait for the user to confirm and sign in. Repeat registration with the original email and password to replace a pending confirmation link. A mail failure returns `503 Service Unavailable` and the registration can be retried.
+Registration currently returns `200 OK` with `{"confirmationRequired":false}`. The user can sign in immediately. A pending user can submit the original email and password again to activate the account. Registration issues no auth cookies in either mode.
+
+Set `AUTH_REQUIRE_EMAIL_VERIFICATION=true` to restore confirmation for new and pending registrations once email delivery is available. In that mode, registration returns `204 No Content` after SMTP accepts the confirmation message. Repeating registration with the original email and password replaces the previous link. An SMTP failure returns `503 Service Unavailable` and registration can be retried. Accounts activated while confirmation was paused keep password sign-in.
 
 Authentication endpoints set `HttpOnly` auth cookies for the access token and refresh token. Authenticated browser requests should be sent with credentials enabled so the API receives cookies instead of an `Authorization` bearer header.
 
@@ -140,7 +143,7 @@ Deleting a user in the admin panel keeps the account record, blocks password and
 - `POST /api/v1/oauth2/link/discord?code=...&state=...`
 - `DELETE /api/v1/oauth2/link/discord`
 
-Google sign-in enables accounts with verified Gmail or Google Workspace addresses. Signing in with a pending local registration preserves the account and clears the password set before verification. Users can set a local password through password reset.
+Google sign-in enables accounts with verified Gmail or Google Workspace addresses. When Google proves ownership of an account with an unverified email, the API keeps the account and clears local credentials and Discord linking established before verification. Users can set a local password through password reset.
 
 ### Demons
 

@@ -49,6 +49,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 @SpringBootTest(properties = {
+    "application.security.registration.require-email-verification=true",
     "spring.flyway.enabled=false",
     "spring.jpa.hibernate.ddl-auto=create-drop",
     "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
@@ -116,6 +117,7 @@ class RegistrationAuthenticationIntegrationTest {
                 .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
         User confirmed = users.findById(user.getId()).orElseThrow();
         assertTrue(confirmed.isEnabled());
+        assertTrue(confirmed.isEmailVerified());
         assertNotNull(confirmed.getPlayer());
         assertTrue(tokens.findAllByUser(confirmed).isEmpty());
         passwordSignIn(email).andExpect(status().isOk())

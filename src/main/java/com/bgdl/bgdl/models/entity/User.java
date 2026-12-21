@@ -45,6 +45,9 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "enabled", nullable = false)
     private boolean enabled;
 
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified;
+
     @OneToOne
     @JoinColumn(name = "player_id")
     private Player player;

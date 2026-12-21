@@ -308,7 +308,7 @@ class AuthenticationServiceImplTest {
     }
 
     @Test
-    void resetPasswordEncodesAndPersistsNewPasswordThenDeletesVerificationToken() {
+    void resetPasswordVerifiesTheMailboxAndRevokesSessionsForAnUnverifiedAccount() {
         String resetToken = "reset-token";
         User user = user("user@example.com");
         user.setPassword("old-password");
@@ -322,6 +322,8 @@ class AuthenticationServiceImplTest {
         authenticationService.resetPassword(resetToken, "new-password");
 
         assertEquals("encoded-password", user.getPassword());
+        assertEquals(true, user.isEmailVerified());
+        verify(tokenService).revokeAllUserTokens(user);
         verify(userRepository).save(user);
         verify(verificationTokenRepository).delete(verificationToken);
     }

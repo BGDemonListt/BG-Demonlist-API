@@ -79,6 +79,8 @@ spring:
           writetimeout: 8000
 application:
   security:
+    registration:
+      require-email-verification: ${AUTH_REQUIRE_EMAIL_VERIFICATION:false}
     cookies:
       secure: ${AUTH_COOKIE_SECURE:false}
       http-only: true

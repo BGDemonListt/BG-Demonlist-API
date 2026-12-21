@@ -75,11 +75,15 @@ public class OAuth2AuthenticationServiceImpl implements OAuth2AuthenticationServ
 
         return transactionTemplate.execute(status -> {
             User user = userService.processOAuthUser(profile);
-            if (!user.isEnabled()) {
-                // A password set before the mailbox was verified cannot survive Google activation.
+            if (!user.isEmailVerified()) {
+                // Discard sign-in credentials and account links established before mailbox proof.
                 user.setPassword(null);
+                user.setDiscord(null);
                 user.setProvider(Provider.GOOGLE);
+                user.setEmailVerified(true);
                 tokenService.clearVerificationTokensByUser(user);
+            }
+            if (!user.isEnabled()) {
                 userService.enableUser(user);
             }
             playerService.createPlayer(user);

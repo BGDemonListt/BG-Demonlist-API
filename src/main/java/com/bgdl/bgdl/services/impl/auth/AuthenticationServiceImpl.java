@@ -17,6 +17,7 @@ import com.bgdl.bgdl.models.request.auth.ChangePasswordRequest;
 import com.bgdl.bgdl.models.request.auth.RegisterRequest;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.models.response.auth.AuthenticationResponse;
+import com.bgdl.bgdl.models.response.auth.RegistrationResponse;
 import com.bgdl.bgdl.repositories.UserRepository;
 import com.bgdl.bgdl.repositories.VerificationTokenRepository;
 import com.bgdl.bgdl.services.PlayerService;
@@ -30,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.DisabledException;
@@ -52,6 +54,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final RegistrationConfirmationEmail registrationConfirmationEmail;
+
+    @Value("${application.security.registration.require-email-verification}")
+    private boolean requireEmailVerification;
 
     @Override
     @Transactional
@@ -78,7 +83,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
      */
     @Override
     @Transactional
-    public void register(RegisterRequest request) {
+    public RegistrationResponse register(RegisterRequest request) {
         if (request.getPassword() == null || request.getPassword().isBlank()) {
             throw new UserCreateException(false);
         }
@@ -86,14 +91,23 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         User user = userRepository.findActiveByEmailForUpdate(request.getEmail()).orElse(null);
         if (user == null) {
             user = userService.createUser(request);
-        } else if (user.isEnabled() || user.getPassword() == null
+        } else if (user.isEnabled() || user.isEmailVerified() || user.getPassword() == null
                 || !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new UserCreateException(true);
+        }
+
+        if (!requireEmailVerification) {
+            tokenService.clearVerificationTokensByUser(user);
+            tokenService.revokeAllUserTokens(user);
+            userService.enableUser(user);
+            playerService.createPlayer(user);
+            return new RegistrationResponse(false);
         }
 
         String confirmationToken = UUID.randomUUID().toString();
         tokenService.createVerificationToken(user, confirmationToken);
         registrationConfirmationEmail.send(user, confirmationToken);
+        return new RegistrationResponse(true);
     }
 
     // Login with correct email and password
@@ -220,6 +234,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
         user.setPassword(passwordEncoder.encode(newPassword));
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+            user.setDiscord(null);
+            tokenService.revokeAllUserTokens(user);
+        }
 
         userRepository.save(user);
         verificationTokenRepository.delete(verificationToken);
@@ -240,6 +259,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         tokenService.revokeAllUserTokens(user);
         user.setEnabled(true);
+        user.setEmailVerified(true);
 
         User savedUser = userRepository.save(user);
         playerService.createPlayer(savedUser);

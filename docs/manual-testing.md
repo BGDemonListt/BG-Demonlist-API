@@ -74,16 +74,18 @@ the plan, and follow the guide's explicit apply command. Then:
 
 ## Authentication Flow
 
-1. Clear the authentication cookies and run `Register` with a fresh email. Expect 204 with no `Set-Cookie` header. The confirmation email should contain a link to the public backend's `/api/v1/auth/registrationConfirm` endpoint.
-2. Before opening the email link, run `Authenticate` and expect 400. Run `Get Me` and expect 401. Open the link, or run `Confirm Registration` with its token, and expect a redirect to the frontend login page.
-3. Run `Authenticate`.
-4. Postman saves the returned auth cookies automatically; the collection also saves `user.id` and `user.playerId`.
-5. Run `Get Me` using the saved cookies.
-6. Expect the response to include the same user, player id, role, and any linked Discord profile if present.
-7. Run `Refresh Token` and confirm a fresh auth response is returned.
-8. Optionally run `Forgot Password` and `Reset Password`.
-9. To test resending, register another fresh email and repeat `Register` with its original password. Expect a new confirmation email. Verify the first link returns 401 and the new link redirects to login.
-10. In a disposable environment, set an invalid SMTP app password and restart the API. Expect `Register` to return 503 with no auth cookies. Restore the working credentials and verify the same registration can be retried.
+1. Clear the authentication cookies and run `Register` with a fresh email. Expect 200 with `{"confirmationRequired":false}` and no `Set-Cookie` header. In the frontend, account creation should redirect to sign-in.
+2. Run `Authenticate` with the registration credentials. Postman saves the returned cookies and the collection stores `user.id` and `user.playerId`.
+3. Run `Get Me` using the saved cookies. Expect the same user, player ID, role, and any linked Discord profile.
+4. Run `Refresh Token` and confirm a fresh auth response.
+5. To test recovery, repeat `Register` with the email and original password of a pending registration. Expect 200. Verify that password sign-in now works and the old confirmation link returns 401.
+
+### With registration confirmation enabled
+
+1. Set `AUTH_REQUIRE_EMAIL_VERIFICATION=true` in a test environment with working SMTP. Run `Register` and expect 204 with no auth cookies. The frontend shows the check-your-email screen.
+2. Run `Authenticate` before using the confirmation link and expect 400. Open the link and verify the redirect to sign-in, then authenticate.
+3. Repeat registration for a pending account with its original password. Verify the previous link returns 401 and the replacement link activates the account.
+4. Temporarily configure invalid test SMTP credentials. Verify `Register` returns 503, then restore the working credentials and retry.
 
 ## Admin User Deletion And Restore
 
@@ -202,7 +204,7 @@ must terminate at a placeholder instead of triggering an image retry loop.
 
 ## Record Submission Lifecycle
 
-1. Register and confirm a normal user if you do not already have one.
+1. Register a normal user if you do not already have one. Confirm the email if registration confirmation is enabled.
 2. Set `playerId` and `demonId` in the Postman variables.
 3. Run `Create Record Submission`.
 4. Verify the create response stores `status = PENDING` even if another status was sent.

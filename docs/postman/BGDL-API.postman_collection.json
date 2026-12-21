@@ -231,7 +231,7 @@
           "name": "Register",
           "request": {
             "method": "POST",
-            "description": "Returns 204 after the SMTP server accepts the confirmation email. Registration issues no auth cookies. Use the original email and password to request a new link for a pending account. A mail failure returns 503 and registration can be retried.",
+            "description": "Returns 200 with confirmationRequired=false when users can sign in immediately. When confirmation is enabled, returns 204 after SMTP accepts the message or 503 if sending fails. Registration issues no auth cookies in either mode. A pending user can repeat registration using the original email and password.",
             "header": [
               {
                 "key": "Content-Type",
@@ -250,7 +250,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Confirmation email accepted', () => pm.response.to.have.status(204));",
+                  "pm.test('Registration succeeded', () => pm.expect([200, 204]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Password sign-in is available', () => pm.expect(pm.response.json().confirmationRequired).to.be.false);",
+                  "}",
                   "pm.test('Registration issues no auth cookies', () => pm.expect(pm.response.headers.has('Set-Cookie')).to.be.false);"
                 ]
               }

@@ -7,6 +7,7 @@ import com.bgdl.bgdl.models.request.auth.ChangePasswordRequest;
 import com.bgdl.bgdl.models.request.auth.RegisterRequest;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
 import com.bgdl.bgdl.models.response.auth.AuthenticationResponse;
+import com.bgdl.bgdl.models.response.auth.RegistrationResponse;
 import com.bgdl.bgdl.security.cookies.AuthCookieService;
 import com.bgdl.bgdl.security.filter.JwtAuthenticationFilter;
 import com.bgdl.bgdl.services.auth.AuthenticationService;
@@ -49,9 +50,12 @@ public class AuthenticationController {
 
     @PostMapping("/register")
     @RateLimiter(name = "sensitive_operations_rate_limiter")
-    public ResponseEntity<Void> register(@RequestBody RegisterRequest request) {
-        authenticationService.register(request);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<RegistrationResponse> register(@RequestBody RegisterRequest request) {
+        RegistrationResponse registration = authenticationService.register(request);
+        if (registration.confirmationRequired()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(registration);
     }
 
     //Endpoint for email confirmation during registration

@@ -36,7 +36,7 @@ Quick reference for contributors working on the local API.
 
 ## Security and moderation notes
 
-- Local registration sends a confirmation email and returns 204. Password sign-in becomes available after confirmation.
+- Local registration enables password sign-in immediately by default. Set `AUTH_REQUIRE_EMAIL_VERIFICATION=true` to restore confirmation emails and the 204 response.
 - Google OAuth requires a verified Gmail or Google Workspace email, enables the account, and issues auth cookies.
 - Discord OAuth is used only for linking/unlinking an existing authenticated account.
 - Admin-only moderation covers demon CRUD, record review, and skillset-tag management through method security.

@@ -4,6 +4,7 @@ import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import com.bgdl.bgdl.models.dto.LeaderboardCompletion;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
+import com.bgdl.bgdl.repositories.PlayerCompletionRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import jakarta.persistence.EntityManager;
@@ -15,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -28,6 +28,7 @@ public class LeaderboardRebuildWorker {
     private static final int PLAYER_BATCH_SIZE = 128;
 
     private final PlayerRepository playerRepository;
+    private final PlayerCompletionRepository playerCompletionRepository;
     private final RecordSubmissionRepository recordSubmissionRepository;
     private final LeaderboardDatabaseLock databaseLock;
     private final EntityManager entityManager;
@@ -64,19 +65,17 @@ public class LeaderboardRebuildWorker {
             return;
         }
         Map<UUID, List<LeaderboardCompletion>> completedByPlayer = new HashMap<>();
-        try (var completions = recordSubmissionRepository.streamLeaderboardCompletions(playerIds)) {
-            completions.forEach(completion -> completedByPlayer
-                    .computeIfAbsent(completion.holderId(), ignored -> new ArrayList<>()).add(completion));
+        for (Player player : affectedPlayers) {
+            completedByPlayer.put(player.getId(), new ArrayList<>());
+        }
+        try (var completions = recordSubmissionRepository.streamLeaderboardCompletions(completedByPlayer.keySet())) {
+            completions.forEach(completion -> completedByPlayer.get(completion.holderId()).add(completion));
         }
 
         for (Player player : affectedPlayers) {
-            List<LeaderboardCompletion> completed = completedByPlayer.getOrDefault(player.getId(), List.of());
-            Set<Demon> demons = new LinkedHashSet<>();
-            for (var completion : completed) {
-                demons.add(entityManager.getReference(Demon.class, completion.demonId()));
-            }
-            player.setCompletedDemons(demons);
-            player.setHardestDemon(demons.isEmpty() ? null : demons.iterator().next());
+            List<LeaderboardCompletion> completed = completedByPlayer.get(player.getId());
+            player.setHardestDemon(completed.isEmpty()
+                    ? null : entityManager.getReference(Demon.class, completed.getFirst().demonId()));
             double basePoints = completed.stream().mapToDouble(LeaderboardCompletion::points).sum();
             double bonus = completed.isEmpty() ? 0 : completed.getFirst().packBonusPoints();
             player.setPoints(basePoints + bonus);
@@ -86,8 +85,9 @@ public class LeaderboardRebuildWorker {
                 player.setRank(null);
             }
         }
-        playerRepository.saveAll(affectedPlayers);
         playerRepository.flush();
+        // Write the join table directly so unchanged clears never re-enter Hibernate's collection flush.
+        playerCompletionRepository.synchronize(completedByPlayer);
         entityManager.clear();
     }
 
@@ -100,14 +100,11 @@ public class LeaderboardRebuildWorker {
                         .thenComparing(Player::getId)
         );
 
-        List<Player> changedRanks = new ArrayList<>();
         for (int index = 0; index < rankedPlayers.size(); index++) {
             Player player = rankedPlayers.get(index);
             if (!Objects.equals(player.getRank(), index + 1)) {
                 player.setRank(index + 1);
-                changedRanks.add(player);
             }
         }
-        playerRepository.saveAll(changedRanks);
     }
 }

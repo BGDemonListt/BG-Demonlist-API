@@ -15,6 +15,7 @@ import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.models.response.PlayerSummaryResponse;
 import com.bgdl.bgdl.repositories.DemonRepository;
 import com.bgdl.bgdl.repositories.MapPackRepository;
+import com.bgdl.bgdl.repositories.PlayerCompletionRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
@@ -67,7 +68,7 @@ import static org.mockito.Mockito.doAnswer;
         );
         """, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
-        RecordOrderRepository.class,
+        RecordOrderRepository.class, PlayerCompletionRepository.class,
         LeaderboardRebuildWorker.class, BadgeServiceImpl.class})
 class LeaderboardIntegrationTest {
     @Autowired private PlayerService playerService;

@@ -13,6 +13,7 @@ import com.bgdl.bgdl.models.request.PlayerCreateRequest;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.repositories.DemonRepository;
 import com.bgdl.bgdl.repositories.MapPackRepository;
+import com.bgdl.bgdl.repositories.PlayerCompletionRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
@@ -92,7 +93,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
-        RecordOrderRepository.class, MapPackRepository.class, MapPackServiceImpl.class,
+        RecordOrderRepository.class, MapPackRepository.class, MapPackServiceImpl.class, PlayerCompletionRepository.class,
         LeaderboardServiceImpl.class, LeaderboardRebuildQueue.class, LeaderboardRebuildWorker.class,
         LeaderboardDatabaseLock.class, LeaderboardStartupRepair.class,
         LeaderboardPostgresIntegrationTest.ExecutorConfig.class, BadgeServiceImpl.class})
@@ -126,6 +127,33 @@ class LeaderboardPostgresIntegrationTest {
         jdbcTemplate.execute("""
                 TRUNCATE TABLE users, players, demons, record_submissions, map_packs RESTART IDENTITY CASCADE
                 """);
+    }
+
+    @Test
+    void rebuildingKeepsUnchangedCompletionRowsWhenClearsAreAddedAndRevoked() throws Exception {
+        Demon first = createDemon(1, 1000);
+        Demon second = createDemon(2, 1001);
+        UUID playerId = createPlayer("Persistent Clears");
+        accept(createPending(playerId, first.getId()));
+        rebuildExecutor.runNext();
+
+        String identityQuery = """
+                SELECT ctid::text FROM player_completed_demons WHERE player_id = ? AND demon_id = ?
+                """;
+        String originalRow = jdbcTemplate.queryForObject(identityQuery, String.class, playerId, first.getId());
+
+        UUID secondRecord = createPending(playerId, second.getId());
+        accept(secondRecord);
+        rebuildExecutor.runNext();
+        assertEquals(originalRow, jdbcTemplate.queryForObject(identityQuery, String.class, playerId, first.getId()));
+        assertEquals(List.of(first.getId(), second.getId()),
+                playerService.getPlayerDetails(playerId).getCompletedDemons().stream().map(demon -> demon.getId()).toList());
+
+        changeStatus(secondRecord, RecordSubmissionStatus.REJECTED);
+        rebuildExecutor.runNext();
+        assertEquals(originalRow, jdbcTemplate.queryForObject(identityQuery, String.class, playerId, first.getId()));
+        assertEquals(List.of(first.getId()),
+                playerService.getPlayerDetails(playerId).getCompletedDemons().stream().map(demon -> demon.getId()).toList());
     }
 
     @Test

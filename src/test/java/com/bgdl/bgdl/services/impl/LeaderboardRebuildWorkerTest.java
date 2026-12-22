@@ -4,6 +4,7 @@ import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import com.bgdl.bgdl.models.dto.LeaderboardCompletion;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
+import com.bgdl.bgdl.repositories.PlayerCompletionRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import jakarta.persistence.EntityManager;
@@ -13,8 +14,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -24,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -37,6 +37,9 @@ class LeaderboardRebuildWorkerTest {
 
     @Mock
     private RecordSubmissionRepository recordSubmissionRepository;
+
+    @Mock
+    private PlayerCompletionRepository playerCompletionRepository;
 
     @Mock
     private LeaderboardDatabaseLock databaseLock;
@@ -73,7 +76,6 @@ class LeaderboardRebuildWorkerTest {
         assertEquals(383.0, firstPlayer.getPoints());
         assertEquals(1, firstPlayer.getRank());
         assertEquals("Top", firstPlayer.getHardestDemon().getLevelTitle());
-        assertEquals(1, firstPlayer.getCompletedDemons().size());
         assertTrue(firstPlayer.isBeatTopDemon());
 
         assertEquals(150.0, secondPlayer.getPoints());
@@ -84,10 +86,14 @@ class LeaderboardRebuildWorkerTest {
         assertEquals(0.0, emptyPlayer.getPoints());
         assertNull(emptyPlayer.getRank());
         assertNull(emptyPlayer.getHardestDemon());
-        assertEquals(0, emptyPlayer.getCompletedDemons().size());
         assertTrue(completionsClosed.get());
 
-        verify(playerRepository, org.mockito.Mockito.times(2)).saveAll(anyList());
+        verify(playerCompletionRepository).synchronize(Map.of(
+                firstPlayer.getId(), List.of(alphaTop),
+                secondPlayer.getId(), List.of(betaMid),
+                emptyPlayer.getId(), List.of()));
+        verify(playerRepository).flush();
+        verify(entityManager).clear();
     }
 
     @Test
@@ -166,7 +172,6 @@ class LeaderboardRebuildWorkerTest {
         player.setId(UUID.randomUUID());
         player.setName(name);
         player.setPoints(0.0);
-        player.setCompletedDemons(new LinkedHashSet<>());
         return player;
     }
 

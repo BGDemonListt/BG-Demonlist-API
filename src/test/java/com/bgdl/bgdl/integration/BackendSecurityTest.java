@@ -6,6 +6,7 @@ import com.bgdl.bgdl.controllers.BadgeController;
 import com.bgdl.bgdl.controllers.DemonController;
 import com.bgdl.bgdl.controllers.EventController;
 import com.bgdl.bgdl.controllers.GuidelinesController;
+import com.bgdl.bgdl.controllers.MapPackController;
 import com.bgdl.bgdl.controllers.PlayerClaimController;
 import com.bgdl.bgdl.controllers.PlayerController;
 import com.bgdl.bgdl.controllers.RecordSubmissionController;
@@ -30,6 +31,7 @@ import com.bgdl.bgdl.services.DemonService;
 import com.bgdl.bgdl.services.EventService;
 import com.bgdl.bgdl.services.ExceptionService;
 import com.bgdl.bgdl.services.GuidelinesService;
+import com.bgdl.bgdl.services.MapPackService;
 import com.bgdl.bgdl.services.PlayerClaimService;
 import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.RecordSubmissionService;
@@ -82,7 +84,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = {UserController.class, RecordSubmissionController.class, SkillsetTagController.class,
         DemonController.class, PlayerController.class, PlayerClaimController.class, AuthenticationController.class,
-        BadgeController.class, EventController.class, StatsController.class, GuidelinesController.class},
+        BadgeController.class, EventController.class, StatsController.class, GuidelinesController.class,
+        MapPackController.class},
         excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE,
                 classes = {SecurityConfiguration.class, JwtAuthenticationFilter.class}))
 @Import(BackendSecurityTest.SecurityConfig.class)
@@ -109,6 +112,46 @@ class BackendSecurityTest {
     @MockBean private StatsService statsService;
     @MockBean private ExceptionService exceptionService;
     @MockBean private GuidelinesService guidelinesService;
+    @MockBean private MapPackService mapPackService;
+
+    @Test
+    void mapPackCatalogAndProgressArePublic() throws Exception {
+        mvc.perform(get("/api/v1/map-packs")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/map-packs/" + ID)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/players/" + ID + "/map-packs")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser
+    void mapPackWritesRequireAdmin() throws Exception {
+        String path = "/api/v1/map-packs";
+        String pack = """
+                {"name":"Pack","color":"#00AAFF","demonIds":["%s","%s","%s"]}
+                """.formatted(ID, UUID.randomUUID(), UUID.randomUUID());
+
+        mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(pack))
+                .andExpect(status().isForbidden());
+        mvc.perform(put(path + "/" + ID).contentType(MediaType.APPLICATION_JSON).content(pack))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete(path + "/" + ID)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void mapPackAdminCanWriteAndRequestsEnforceMinimumSize() throws Exception {
+        String path = "/api/v1/map-packs";
+        String pack = """
+                {"name":"Pack","color":"#00AAFF","demonIds":["%s","%s","%s"]}
+                """.formatted(ID, UUID.randomUUID(), UUID.randomUUID());
+        mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(pack))
+                .andExpect(status().isCreated());
+        mvc.perform(put(path + "/" + ID).contentType(MediaType.APPLICATION_JSON).content(pack))
+                .andExpect(status().isOk());
+        mvc.perform(delete(path + "/" + ID)).andExpect(status().isNoContent());
+        mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Pack\",\"color\":\"#00AAFF\",\"demonIds\":[]}"))
+                .andExpect(status().isBadRequest());
+    }
 
     @Test
     void guidelinesArePublicAndReturnBothMarkdownTranslationsWithoutHttpCaching() throws Exception {

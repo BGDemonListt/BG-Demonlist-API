@@ -5,6 +5,7 @@ import com.bgdl.bgdl.enums.TagMatch;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
 import com.bgdl.bgdl.exceptions.common.NoSuchElementException;
 import com.bgdl.bgdl.exceptions.demon.DemonCreateException;
+import com.bgdl.bgdl.exceptions.demon.DemonInMapPacksException;
 import com.bgdl.bgdl.exceptions.demon.DemonInvalidPositionException;
 import com.bgdl.bgdl.exceptions.demon.DemonNotFoundException;
 import com.bgdl.bgdl.exceptions.demon.DemonSkillsetTagLimitExceededException;
@@ -18,6 +19,7 @@ import com.bgdl.bgdl.models.response.DemonSummaryResponse;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.SkillsetTagResponse;
 import com.bgdl.bgdl.repositories.DemonRepository;
+import com.bgdl.bgdl.repositories.MapPackRepository;
 import com.bgdl.bgdl.repositories.SkillsetTagRepository;
 import com.bgdl.bgdl.repositories.specification.DemonSpecifications;
 import com.bgdl.bgdl.services.DemonService;
@@ -52,6 +54,7 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
     private final SkillsetTagRepository skillsetTagRepository;
     private final LeaderboardService leaderboardService;
     private final LeaderboardDatabaseLock databaseLock;
+    private final MapPackRepository mapPackRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -180,6 +183,10 @@ public class DemonServiceImpl extends BaseService<Demon, UUID> implements DemonS
     public void delete(UUID id) {
         databaseLock.lock();
         Demon demon = getEntityById(id, false);
+        List<String> packNames = mapPackRepository.findPackNamesByDemonId(id);
+        if (!packNames.isEmpty()) {
+            throw new DemonInMapPacksException(packNames);
+        }
         Set<UUID> affectedDemonIds = demonRepository.findAllByDeletedAtIsNullOrderByPositionAsc().stream()
                 .map(Demon::getId)
                 .collect(Collectors.toSet());

@@ -26,6 +26,7 @@ import com.bgdl.bgdl.models.response.BadgeResponse;
 import com.bgdl.bgdl.models.response.PlayerSummaryResponse;
 import com.bgdl.bgdl.repositories.BadgeRepository;
 import com.bgdl.bgdl.repositories.DemonRepository;
+import com.bgdl.bgdl.repositories.MapPackRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
@@ -101,6 +102,7 @@ abstract class BackendGapContract {
     @Autowired private JdbcTemplate jdbc;
     @MockBean private LeaderboardService leaderboard;
     @MockBean private LeaderboardDatabaseLock databaseLock;
+    @MockBean private MapPackRepository mapPackRepository;
 
     @Test
     void catalogFiltersAndMetadataSupportPublicCardsWithoutExternalLookups() {

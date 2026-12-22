@@ -2,17 +2,22 @@ package com.bgdl.bgdl.integration;
 
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
+import com.bgdl.bgdl.exceptions.demon.DemonInMapPacksException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
 import com.bgdl.bgdl.models.request.DemonRequest;
+import com.bgdl.bgdl.models.request.MapPackBonusPreviewRequest;
+import com.bgdl.bgdl.models.request.MapPackRequest;
 import com.bgdl.bgdl.models.request.PlayerCreateRequest;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.repositories.DemonRepository;
+import com.bgdl.bgdl.repositories.MapPackRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import com.bgdl.bgdl.services.DemonService;
+import com.bgdl.bgdl.services.MapPackService;
 import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.RecordSubmissionService;
 import com.bgdl.bgdl.services.impl.BadgeServiceImpl;
@@ -22,6 +27,7 @@ import com.bgdl.bgdl.services.impl.LeaderboardRebuildQueue;
 import com.bgdl.bgdl.services.impl.LeaderboardRebuildWorker;
 import com.bgdl.bgdl.services.impl.LeaderboardServiceImpl;
 import com.bgdl.bgdl.services.impl.LeaderboardStartupRepair;
+import com.bgdl.bgdl.services.impl.MapPackServiceImpl;
 import com.bgdl.bgdl.services.impl.PlayerServiceImpl;
 import com.bgdl.bgdl.services.impl.RecordSubmissionServiceImpl;
 import java.util.ArrayList;
@@ -86,7 +92,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
-        RecordOrderRepository.class,
+        RecordOrderRepository.class, MapPackRepository.class, MapPackServiceImpl.class,
         LeaderboardServiceImpl.class, LeaderboardRebuildQueue.class, LeaderboardRebuildWorker.class,
         LeaderboardDatabaseLock.class, LeaderboardStartupRepair.class,
         LeaderboardPostgresIntegrationTest.ExecutorConfig.class, BadgeServiceImpl.class})
@@ -103,6 +109,7 @@ class LeaderboardPostgresIntegrationTest {
 
     @Autowired private PlayerService playerService;
     @Autowired private DemonService demonService;
+    @Autowired private MapPackService mapPackService;
     @Autowired private RecordSubmissionService recordSubmissionService;
     @Autowired private LeaderboardRebuildWorker rebuildWorker;
     @Autowired private LeaderboardStartupRepair startupRepair;
@@ -116,7 +123,77 @@ class LeaderboardPostgresIntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         assertEquals(0, rebuildExecutor.queuedCount());
-        jdbcTemplate.execute("TRUNCATE TABLE users, players, demons, record_submissions RESTART IDENTITY CASCADE");
+        jdbcTemplate.execute("""
+                TRUNCATE TABLE users, players, demons, record_submissions, map_packs RESTART IDENTITY CASCADE
+                """);
+    }
+
+    @Test
+    void packBonusesFollowExistingClearsOverlapModerationEditsAndHardDeletion() throws Exception {
+        Demon first = createDemon(1, 1000);
+        Demon second = createDemon(2, 1001);
+        Demon third = createDemon(3, 1002);
+        Demon fourth = createDemon(4, 1003);
+        UUID playerId = createPlayer("Pack Victor");
+        UUID partialId = createPlayer("Partial Progress");
+        UUID thirdRecord = createPending(playerId, third.getId());
+        accept(createPending(playerId, first.getId()));
+        accept(createPending(playerId, second.getId()));
+        accept(thirdRecord);
+        accept(createPending(partialId, first.getId(), 80));
+        rebuildExecutor.runNext();
+
+        List<UUID> members = List.of(third.getId(), first.getId(), second.getId());
+        double base = first.getPoints() + second.getPoints() + third.getPoints();
+        double bonus = base * 0.1;
+        var pack = mapPackService.create(new MapPackRequest("Azure", "#3B82F6", members));
+        var overlap = mapPackService.create(new MapPackRequest("Crimson", "#DC2626", members));
+
+        assertEquals(members, pack.levels().stream().map(level -> level.id()).toList());
+        assertEquals(1, mapPackService.getPacks("azu", 1, 1).getTotalElements());
+        assertTrue(mapPackService.getProgress(partialId, 1, 20).getContent().isEmpty());
+        var completed = mapPackService.getProgress(playerId, 1, 1);
+        assertEquals(2, completed.getTotalElements());
+        assertEquals(bonus, completed.getContent().getFirst().earnedBonusPoints(), 1e-8);
+        assertEquals(1, rebuildExecutor.queuedCount());
+        rebuildExecutor.runNext();
+        assertEquals(base + bonus * 2, playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+        assertTrue(assertThrows(DemonInMapPacksException.class, () -> demonService.delete(third.getId()))
+                .getMessage().contains("Azure, Crimson"));
+
+        var removingThird = mapPackService.previewBonus(new MapPackBonusPreviewRequest(
+                playerId, Set.of(), Set.of(third.getId())));
+        assertEquals(bonus * 2, removingThird.currentBonusPoints(), 1e-8);
+        assertEquals(0, removingThird.projectedBonusPoints(), 1e-8);
+
+        createDemon(1, 1004);
+        rebuildExecutor.runNext();
+        double reorderedBase = Demon.calculatePoints(2) + Demon.calculatePoints(3) + Demon.calculatePoints(4);
+        double reorderedBonus = reorderedBase * 0.1;
+        assertEquals(reorderedBase + reorderedBonus * 2, playerService.getPlayerDetails(playerId).getPoints(),
+                1e-8);
+
+        changeStatus(thirdRecord, RecordSubmissionStatus.REJECTED);
+        rebuildExecutor.runNext();
+        var inProgress = mapPackService.getProgress(playerId, 1, 20).getContent().getFirst();
+        assertEquals(2, inProgress.completedLevelCount());
+        assertEquals(0, inProgress.earnedBonusPoints(), 1e-8);
+        assertEquals(Demon.calculatePoints(2) + Demon.calculatePoints(3),
+                playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+        accept(thirdRecord);
+        rebuildExecutor.runNext();
+
+        mapPackService.update(pack.pack().id(), new MapPackRequest("Azure", "#3B82F6",
+                List.of(first.getId(), second.getId(), fourth.getId())));
+        rebuildExecutor.runNext();
+        assertEquals(reorderedBase + reorderedBonus, playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+
+        mapPackService.delete(overlap.pack().id());
+        rebuildExecutor.runNext();
+        assertEquals(reorderedBase, playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM map_pack_levels WHERE map_pack_id = ?",
+                Integer.class, overlap.pack().id()));
+        assertTrue(recordSubmissionRepository.findById(thirdRecord).isPresent());
     }
 
     @Test
@@ -418,9 +495,13 @@ class LeaderboardPostgresIntegrationTest {
     }
 
     private Demon createDemon() {
+        return createDemon(1, 1000);
+    }
+
+    private Demon createDemon(int position, long levelId) {
         DemonRequest request = new DemonRequest();
         request.setLevelTitle("Postgres demon");
-        request.setLevelId(1000);
+        request.setLevelId(levelId);
         request.setCreatorName("Creator");
         request.setCreatorId(1);
         request.setDescription("Integration test demon");
@@ -429,11 +510,11 @@ class LeaderboardPostgresIntegrationTest {
         request.setMusicId(1L);
         request.setMusicCreatorName("Artist");
         request.setMusicUrl("https://example.com/music");
-        request.setRequirement(100);
-        request.setPosition(1);
+        request.setRequirement(50);
+        request.setPosition(position);
         request.setDifficulty(DemonDifficulty.EXTREME);
         demonService.createDemon(request);
-        return demonRepository.findByDeletedAtIsNullAndLevelId(1000L).orElseThrow();
+        return demonRepository.findByDeletedAtIsNullAndLevelId(levelId).orElseThrow();
     }
 
     private UUID createPlayer(String name) {
@@ -443,10 +524,14 @@ class LeaderboardPostgresIntegrationTest {
     }
 
     private UUID createPending(UUID playerId, UUID demonId) {
+        return createPending(playerId, demonId, 100);
+    }
+
+    private UUID createPending(UUID playerId, UUID demonId, int progress) {
         RecordSubmissionRequest request = new RecordSubmissionRequest();
         request.setPlayerId(playerId);
         request.setDemonId(demonId);
-        request.setProgress(100);
+        request.setProgress(progress);
         request.setYoutubeUrl("https://example.com/video");
         request.setRawFootageUrl("https://example.com/raw");
         request.setDescription("Completed demon");

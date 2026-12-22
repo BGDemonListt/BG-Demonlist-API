@@ -87,6 +87,14 @@ the plan, and follow the guide's explicit apply command. Then:
 3. Repeat registration for a pending account with its original password. Verify the previous link returns 401 and the replacement link activates the account.
 4. Temporarily configure invalid test SMTP credentials. Verify `Register` returns 503, then restore the working credentials and retry.
 
+## Map Packs
+
+1. As an admin, open **Admin → Map Packs** and create a named pack with three active levels. Try the color swatches, enter a hex color, and move a selected level up or down. Check the preview and verify the resulting order on **Challenges → Map Packs**. Requests with duplicate levels, fewer than 3 levels, more than 20 levels, or an invalid color must return `400`. A regular user must receive `403` on writes.
+2. Visit a profile with no full clears in the pack. An accepted partial record alone leaves the pack out of the panel. Accept a 100% record for one member and verify the panel shows `1 / 3`. Complete the remaining levels and verify the pack shows its bonus and the leaderboard total rises by 10% of the sum of those levels after the rebuild.
+3. Use a level in a second pack. Complete both and verify both bonuses are included. Change the demon list order and recheck the bonus against the new points. Load the profile in the calculator and remove a completed member to verify the projected bonus drops.
+4. Try to delete a level used in both packs. Verify `409 Conflict` and both names in the admin dialog. Edit one pack and permanently delete the other, then verify its missing catalog entry, preserved records, and updated leaderboard total.
+5. On a narrow viewport and a throttled connection, open the catalog and expand a profile's initially collapsed Map Packs panel. Verify the skeleton crossfades, the panel scrolls within its height cap, and reduced-motion mode opens the panel without animation.
+
 ## Admin User Deletion And Restore
 
 1. Sign in as a confirmed user and as an admin in separate cookie jars.

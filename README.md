@@ -8,6 +8,7 @@ Backend API for the Bulgarian Geometry Dash Demonlist platform. The service mana
 - Google OAuth sign-in plus Discord account linking for existing users
 - Paginated demon list with search and skillset-tag filtering
 - Player leaderboard with 1-based pagination, region filtering, hardest demon tracking, and completed-demon history
+- Map packs with live completion bonuses on profiles and the leaderboard
 - Record submission moderation and admin-added accepted runs that update affected player scores and ranks
 - Admin CRUD for demons, users, and skillset tags
 - Database-backed Bulgarian and English Markdown guidelines with public reads and admin updates
@@ -169,6 +170,19 @@ Important demon features:
 - `youtubeUrl` is supported on demons
 - up to `4` skillset tags can be attached to a demon
 - points are recalculated from list position
+- removing a demon used in a map pack returns `409 Conflict` with the affected pack names
+
+### Map packs
+
+- `GET /api/v1/map-packs?name=&page=1&size=20` lists public pack summaries.
+- `GET /api/v1/map-packs/{id}` returns the pack summary and levels in pack order.
+- `GET /api/v1/players/{id}/map-packs?page=1&size=20` lists completed and in-progress packs. A pack appears after the first active, accepted 100% clear.
+- `POST /api/v1/map-packs/bonus-preview` projects bonuses from an optional `playerId` and arrays of `addedDemonIds` and `removedDemonIds`.
+- `POST /api/v1/map-packs`, `PUT /api/v1/map-packs/{id}`, and `DELETE /api/v1/map-packs/{id}` require an admin. Create and update take `name`, a `#RRGGBB` `color`, and an ordered array of 3–20 distinct active `demonIds`.
+
+Each completed pack adds 10% of the sum of its current level points. Clears that predate a pack count toward it, and shared levels count toward each pack they belong to. Bonuses and ranks follow accepted-record changes, pack membership changes, and demon point changes through the after-commit rebuild. Pack deletion permanently removes its membership rows and revokes its bonuses after the rebuild.
+
+Apply Flyway V25 and upgrade all API instances before creating packs so every leaderboard worker applies the bonus and every demon write enforces the membership check. The SPA exposes the catalog at `/map-packs` and administration at `/admin/map-packs`.
 
 ### Players
 
@@ -210,7 +224,7 @@ For production rollout, apply Flyway V24 and switch all API instances that accep
 record writes to the new build before releasing the SPA. Drain older API instances
 from record moderation during the cutover so approvals use the new append rule.
 
-Leaderboard updates run after the record or demon change commits. They recalculate affected players and then rerank active players; requests made while the background update is running can briefly see the previous standings. Players with no accepted active demon records are excluded from leaderboard pages.
+Leaderboard updates run after a record, demon, or map pack change commits. They recalculate affected players and then rerank active players. Requests made while the background update is running can briefly see the previous standings. Players with no accepted active demon records are excluded from leaderboard pages.
 
 Submission payloads support:
 

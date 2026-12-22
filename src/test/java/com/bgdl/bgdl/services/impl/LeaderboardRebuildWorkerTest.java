@@ -6,6 +6,7 @@ import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -40,6 +41,9 @@ class LeaderboardRebuildWorkerTest {
     @Mock
     private LeaderboardDatabaseLock databaseLock;
 
+    @Mock
+    private EntityManager entityManager;
+
     @InjectMocks
     private LeaderboardRebuildWorker leaderboardRebuildWorker;
 
@@ -51,9 +55,8 @@ class LeaderboardRebuildWorkerTest {
 
         Demon topDemon = demon("Top", 1, 323.0);
         Demon midDemon = demon("Mid", 2, 150.0);
-        var alphaTop = new LeaderboardCompletion(firstPlayer.getId(), topDemon, 100);
-        var alphaDuplicate = new LeaderboardCompletion(firstPlayer.getId(), topDemon, 95);
-        var betaMid = new LeaderboardCompletion(secondPlayer.getId(), midDemon, 100);
+        var alphaTop = completion(firstPlayer, topDemon, 100, 60.0);
+        var betaMid = completion(secondPlayer, midDemon, 100, 0.0);
         AtomicBoolean completionsClosed = new AtomicBoolean();
 
         when(playerRepository.findAllByDeletedAtIsNullAndIdIn(anySet()))
@@ -61,13 +64,13 @@ class LeaderboardRebuildWorkerTest {
         when(playerRepository.findAllByDeletedAtIsNullAndPointsGreaterThan(0.0))
                 .thenAnswer(invocation -> List.of(firstPlayer, secondPlayer));
         when(recordSubmissionRepository.streamLeaderboardCompletions(anySet()))
-                .thenReturn(Stream.of(alphaDuplicate, alphaTop, betaMid).onClose(() -> completionsClosed.set(true)));
+                .thenReturn(Stream.of(alphaTop, betaMid).onClose(() -> completionsClosed.set(true)));
 
         leaderboardRebuildWorker.rebuildAffected(Set.of(), Set.of(
                 firstPlayer.getId(), secondPlayer.getId(), emptyPlayer.getId()
         ));
 
-        assertEquals(323.0, firstPlayer.getPoints());
+        assertEquals(383.0, firstPlayer.getPoints());
         assertEquals(1, firstPlayer.getRank());
         assertEquals("Top", firstPlayer.getHardestDemon().getLevelTitle());
         assertEquals(1, firstPlayer.getCompletedDemons().size());
@@ -95,9 +98,9 @@ class LeaderboardRebuildWorkerTest {
         Player newVictor = player("New Victor");
         Demon formerTop = demon("Former Top", 2, 200.0);
         Demon newTop = demon("New Top", 1, 323.0);
-        var former = new LeaderboardCompletion(formerVictor.getId(), formerTop, 100);
-        var partial = new LeaderboardCompletion(partialVictor.getId(), newTop, 95);
-        var full = new LeaderboardCompletion(newVictor.getId(), newTop, 100);
+        var former = completion(formerVictor, formerTop, 100, 0.0);
+        var partial = completion(partialVictor, newTop, 95, 0.0);
+        var full = completion(newVictor, newTop, 100, 0.0);
         Set<UUID> demonIds = Set.of(formerTop.getId(), newTop.getId());
         Set<UUID> playerIds = Set.of(formerVictor.getId(), partialVictor.getId(), newVictor.getId());
         List<Player> players = List.of(formerVictor, partialVictor, newVictor);
@@ -126,6 +129,7 @@ class LeaderboardRebuildWorkerTest {
 
         Player newcomer = player("Newcomer");
         Demon middle = demon("Middle", 2, 200.0);
+        var newcomerClear = completion(newcomer, middle, 100, 0.0);
         Player lower = player("Lower");
         lower.setPoints(100.0);
         lower.setRank(2);
@@ -137,7 +141,7 @@ class LeaderboardRebuildWorkerTest {
         when(playerRepository.findAllByDeletedAtIsNullAndIdIn(Set.of(newcomer.getId())))
                 .thenReturn(List.of(newcomer));
         when(recordSubmissionRepository.streamLeaderboardCompletions(Set.of(newcomer.getId())))
-                .thenReturn(Stream.of(new LeaderboardCompletion(newcomer.getId(), middle, 100)));
+                .thenReturn(Stream.of(newcomerClear));
         when(playerRepository.findAllByDeletedAtIsNullAndPointsGreaterThan(0.0))
                 .thenReturn(List.of(lower, newcomer, leader));
 
@@ -149,6 +153,12 @@ class LeaderboardRebuildWorkerTest {
         assertEquals(2, newcomer.getRank());
         assertEquals(100.0, lower.getPoints());
         assertEquals(3, lower.getRank());
+    }
+
+    private LeaderboardCompletion completion(Player player, Demon demon, int progress, double bonus) {
+        when(entityManager.getReference(Demon.class, demon.getId())).thenReturn(demon);
+        return new LeaderboardCompletion(player.getId(), demon.getId(), demon.getPosition(), demon.getPoints(),
+                progress, bonus);
     }
 
     private Player player(String name) {

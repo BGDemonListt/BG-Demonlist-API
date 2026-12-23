@@ -25,13 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class MapPackServiceImpl implements MapPackService {
     private final MapPackRepository repository;
+    private final MapPackTierService tierService;
     private final LeaderboardDatabaseLock databaseLock;
     private final LeaderboardService leaderboardService;
 
     @Override
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public PageResponse<MapPackResponse.Summary> getPacks(String name, int page, int size) {
-        return PageResponse.from(repository.findPage(name.strip(), Pagination.of(page, size, Sort.unsorted())),
+    public PageResponse<MapPackResponse.Summary> getPacks(String name, UUID tierId, int page, int size) {
+        return PageResponse.from(repository.findPage(name.strip(), tierId, Pagination.of(page, size, Sort.unsorted())),
                 Function.identity());
     }
 
@@ -71,6 +72,7 @@ public class MapPackServiceImpl implements MapPackService {
     @Transactional
     public MapPackResponse create(MapPackRequest request) {
         databaseLock.lock();
+        tierService.requireTier(request.tierId());
         Set<UUID> levels = validateLevels(request);
         UUID id = UUID.randomUUID();
         repository.insert(id, request);
@@ -83,6 +85,7 @@ public class MapPackServiceImpl implements MapPackService {
     @Transactional
     public MapPackResponse update(UUID id, MapPackRequest request) {
         databaseLock.lock();
+        tierService.requireTier(request.tierId());
         Set<UUID> levels = validateLevels(request);
         if (!repository.update(id, request)) {
             throw packNotFound();

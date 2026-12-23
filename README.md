@@ -174,15 +174,18 @@ Important demon features:
 
 ### Map packs
 
-- `GET /api/v1/map-packs?name=&page=1&size=20` lists public pack summaries.
+- `GET /api/v1/map-packs?name=&page=1&size=20` lists public pack summaries in tier order. The optional `tierId` combines with name search.
 - `GET /api/v1/map-packs/{id}` returns the pack summary and levels in pack order.
 - `GET /api/v1/players/{id}/map-packs?page=1&size=20` lists completed and in-progress packs. A pack appears after the first active, accepted 100% clear.
 - `POST /api/v1/map-packs/bonus-preview` projects bonuses from an optional `playerId` and arrays of `addedDemonIds` and `removedDemonIds`.
-- `POST /api/v1/map-packs`, `PUT /api/v1/map-packs/{id}`, and `DELETE /api/v1/map-packs/{id}` require an admin. Create and update take `name`, a `#RRGGBB` `color`, and an ordered array of 3–20 distinct active `demonIds`.
+- `POST /api/v1/map-packs`, `PUT /api/v1/map-packs/{id}`, and `DELETE /api/v1/map-packs/{id}` require an admin. Create and update take `name`, one existing `tierId`, and an ordered array of 3–20 distinct active `demonIds`. Pack summaries include the tier name, color, and position.
+- `GET /api/v1/map-pack-tiers?page=1&size=20` returns the ordered public tier list with pack counts.
+- Admins create and edit tiers with `POST /api/v1/map-pack-tiers` and `PUT /api/v1/map-pack-tiers/{id}`. Both take a `name` and a hex `color` in `#RRGGBB` format.
+- Admins move a tier one step with `PUT /api/v1/map-pack-tiers/{id}/order?direction=UP` or `DOWN`. Deleting a tier with packs requires `DELETE /api/v1/map-pack-tiers/{id}?replacementTierId=...` to move those packs in the same transaction. An empty tier can be deleted without a replacement.
 
 Each completed pack adds 10% of the sum of its current level points. Clears that predate a pack count toward it, and shared levels count toward each pack they belong to. Bonuses and ranks follow accepted-record changes, pack membership changes, and demon point changes through the after-commit rebuild. Pack deletion permanently removes its membership rows and revokes its bonuses after the rebuild.
 
-Apply Flyway V25 and upgrade all API instances before creating packs so every leaderboard worker applies the bonus and every demon write enforces the membership check. The SPA exposes the catalog at `/map-packs` and administration at `/admin/map-packs`.
+Flyway V26 permanently removes the V25 pack definitions and memberships before enforcing required tiers. The leaderboard startup rebuild reconciles saved bonuses. Deploy the tier-aware API and SPA together. In the SPA, create a tier in `/admin/map-packs?tab=tiers` before creating a pack. The public catalog is at `/map-packs`.
 
 ### Players
 

@@ -1,18 +1,23 @@
 package com.bgdl.bgdl.integration;
 
+import com.bgdl.bgdl.enums.MapPackTierDirection;
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
+import com.bgdl.bgdl.exceptions.common.NoSuchElementException;
 import com.bgdl.bgdl.exceptions.demon.DemonInMapPacksException;
+import com.bgdl.bgdl.exceptions.mapPack.MapPackTierInUseException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
 import com.bgdl.bgdl.models.request.DemonRequest;
 import com.bgdl.bgdl.models.request.MapPackBonusPreviewRequest;
 import com.bgdl.bgdl.models.request.MapPackRequest;
+import com.bgdl.bgdl.models.request.MapPackTierRequest;
 import com.bgdl.bgdl.models.request.PlayerCreateRequest;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.repositories.DemonRepository;
 import com.bgdl.bgdl.repositories.MapPackRepository;
+import com.bgdl.bgdl.repositories.MapPackTierRepository;
 import com.bgdl.bgdl.repositories.PlayerCompletionRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordOrderRepository;
@@ -29,6 +34,7 @@ import com.bgdl.bgdl.services.impl.LeaderboardRebuildWorker;
 import com.bgdl.bgdl.services.impl.LeaderboardServiceImpl;
 import com.bgdl.bgdl.services.impl.LeaderboardStartupRepair;
 import com.bgdl.bgdl.services.impl.MapPackServiceImpl;
+import com.bgdl.bgdl.services.impl.MapPackTierService;
 import com.bgdl.bgdl.services.impl.PlayerServiceImpl;
 import com.bgdl.bgdl.services.impl.RecordSubmissionServiceImpl;
 import java.util.ArrayList;
@@ -53,6 +59,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -94,6 +101,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
         RecordOrderRepository.class, MapPackRepository.class, MapPackServiceImpl.class, PlayerCompletionRepository.class,
+        MapPackTierRepository.class, MapPackTierService.class,
         LeaderboardServiceImpl.class, LeaderboardRebuildQueue.class, LeaderboardRebuildWorker.class,
         LeaderboardDatabaseLock.class, LeaderboardStartupRepair.class,
         LeaderboardPostgresIntegrationTest.ExecutorConfig.class, BadgeServiceImpl.class})
@@ -111,6 +119,7 @@ class LeaderboardPostgresIntegrationTest {
     @Autowired private PlayerService playerService;
     @Autowired private DemonService demonService;
     @Autowired private MapPackService mapPackService;
+    @Autowired private MapPackTierService tierService;
     @Autowired private RecordSubmissionService recordSubmissionService;
     @Autowired private LeaderboardRebuildWorker rebuildWorker;
     @Autowired private LeaderboardStartupRepair startupRepair;
@@ -125,8 +134,29 @@ class LeaderboardPostgresIntegrationTest {
     void cleanDatabase() {
         assertEquals(0, rebuildExecutor.queuedCount());
         jdbcTemplate.execute("""
-                TRUNCATE TABLE users, players, demons, record_submissions, map_packs RESTART IDENTITY CASCADE
+                TRUNCATE TABLE users, players, demons, record_submissions, map_pack_tiers RESTART IDENTITY CASCADE
                 """);
+    }
+
+    @Test
+    void tierMigrationRemovesOldPackMembershipsAndPreservesDemons() {
+        String schema = "map_pack_tier_upgrade";
+        var flyway = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
+                .schemas(schema);
+        flyway.target("25").load().migrate();
+        var demons = List.of(createDemon(1, 1000), createDemon(2, 1001), createDemon(3, 1002));
+        jdbcTemplate.execute("INSERT INTO map_pack_tier_upgrade.demons SELECT * FROM public.demons");
+        UUID packId = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO map_pack_tier_upgrade.map_packs VALUES (?, ?, ?)", packId, "Old Pack", "#ABCDEF");
+        for (int index = 0; index < demons.size(); index++) {
+            jdbcTemplate.update("INSERT INTO map_pack_tier_upgrade.map_pack_levels VALUES (?, ?, ?)",
+                    packId, demons.get(index).getId(), index + 1);
+        }
+
+        assertEquals(1, flyway.target("26").load().migrate().migrationsExecuted);
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM map_pack_tier_upgrade.map_packs", Integer.class));
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM map_pack_tier_upgrade.map_pack_levels", Integer.class));
+        assertEquals(3, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM map_pack_tier_upgrade.demons", Integer.class));
     }
 
     @Test
@@ -174,11 +204,14 @@ class LeaderboardPostgresIntegrationTest {
         List<UUID> members = List.of(third.getId(), first.getId(), second.getId());
         double base = first.getPoints() + second.getPoints() + third.getPoints();
         double bonus = base * 0.1;
-        var pack = mapPackService.create(new MapPackRequest("Azure", "#3B82F6", members));
-        var overlap = mapPackService.create(new MapPackRequest("Crimson", "#DC2626", members));
+        var azure = tierService.create(new MapPackTierRequest("Azure Tier", "#3B82F6"));
+        var crimson = tierService.create(new MapPackTierRequest("Crimson Tier", "#DC2626"));
+        var pack = mapPackService.create(new MapPackRequest("Azure", azure.id(), members));
+        var overlap = mapPackService.create(new MapPackRequest("Crimson", crimson.id(), members));
 
         assertEquals(members, pack.levels().stream().map(level -> level.id()).toList());
-        assertEquals(1, mapPackService.getPacks("azu", 1, 1).getTotalElements());
+        assertEquals(1, mapPackService.getPacks("azu", azure.id(), 1, 1).getTotalElements());
+        assertEquals(0, mapPackService.getPacks("azu", crimson.id(), 1, 1).getTotalElements());
         assertTrue(mapPackService.getProgress(partialId, 1, 20).getContent().isEmpty());
         var completed = mapPackService.getProgress(playerId, 1, 1);
         assertEquals(2, completed.getTotalElements());
@@ -186,6 +219,19 @@ class LeaderboardPostgresIntegrationTest {
         assertEquals(1, rebuildExecutor.queuedCount());
         rebuildExecutor.runNext();
         assertEquals(base + bonus * 2, playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+        assertThrows(MapPackTierInUseException.class, () -> tierService.delete(azure.id(), null));
+        assertThrows(NoSuchElementException.class, () -> tierService.delete(azure.id(), UUID.randomUUID()));
+        assertEquals(azure.id(), mapPackService.getPack(pack.pack().id()).pack().tier().id());
+        tierService.move(crimson.id(), MapPackTierDirection.UP);
+        assertEquals(crimson.id(), tierService.list("", 1, 1).getContent().getFirst().tier().id());
+        assertEquals(overlap.pack().id(), mapPackService.getPacks("", null, 1, 1).getContent().getFirst().id());
+        tierService.update(crimson.id(), new MapPackTierRequest("Crimson Tier", "#FE1234"));
+        tierService.delete(azure.id(), crimson.id());
+        assertEquals(2, tierService.list("", 1, 1).getContent().getFirst().packCount());
+        assertEquals(crimson.id(), mapPackService.getPack(pack.pack().id()).pack().tier().id());
+        assertEquals("#FE1234", mapPackService.getProgress(playerId, 1, 1)
+                .getContent().getFirst().pack().tier().color());
+        assertEquals(0, rebuildExecutor.queuedCount());
         assertTrue(assertThrows(DemonInMapPacksException.class, () -> demonService.delete(third.getId()))
                 .getMessage().contains("Azure, Crimson"));
 
@@ -211,7 +257,7 @@ class LeaderboardPostgresIntegrationTest {
         accept(thirdRecord);
         rebuildExecutor.runNext();
 
-        mapPackService.update(pack.pack().id(), new MapPackRequest("Azure", "#3B82F6",
+        mapPackService.update(pack.pack().id(), new MapPackRequest("Azure", crimson.id(),
                 List.of(first.getId(), second.getId(), fourth.getId())));
         rebuildExecutor.runNext();
         assertEquals(reorderedBase + reorderedBonus, playerService.getPlayerDetails(playerId).getPoints(), 1e-8);

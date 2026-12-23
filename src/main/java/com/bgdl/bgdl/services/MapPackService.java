@@ -7,7 +7,7 @@ import com.bgdl.bgdl.models.response.PageResponse;
 import java.util.UUID;
 
 public interface MapPackService {
-    PageResponse<MapPackResponse.Summary> getPacks(String name, int page, int size);
+    PageResponse<MapPackResponse.Summary> getPacks(String name, UUID tierId, int page, int size);
 
     MapPackResponse getPack(UUID id);
 

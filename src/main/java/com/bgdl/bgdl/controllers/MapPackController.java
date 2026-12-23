@@ -32,9 +32,10 @@ public class MapPackController {
     @GetMapping("/map-packs")
     public PageResponse<MapPackResponse.Summary> list(
             @RequestParam(defaultValue = "") String name,
+            @RequestParam(required = false) UUID tierId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return mapPackService.getPacks(name, page, size);
+        return mapPackService.getPacks(name, tierId, page, size);
     }
 
     @GetMapping("/map-packs/{id}")

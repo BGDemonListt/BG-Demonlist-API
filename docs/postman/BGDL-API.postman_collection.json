@@ -144,6 +144,14 @@
     {
       "key": "mapPackDemonId3",
       "value": ""
+    },
+    {
+      "key": "mapPackTierId",
+      "value": ""
+    },
+    {
+      "key": "replacementMapPackTierId",
+      "value": ""
     }
   ],
   "item": [
@@ -1068,12 +1076,146 @@
       "name": "Map Packs",
       "item": [
         {
+          "name": "Tiers",
+          "item": [
+            {
+              "name": "Get Map Pack Tiers",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/map-pack-tiers?page=1&size=20&name=",
+                "description": "Public tier list in admin-defined order with pack counts."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Returns 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Create Map Pack Tier",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/map-pack-tiers",
+                "description": "Admin only. Creates a tier at the end of the list and saves its ID.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Gold\",\n  \"color\": \"#FDE047\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Returns 201\", () => pm.response.to.have.status(201));",
+                      "if (pm.response.code === 201) pm.collectionVariables.set(\"mapPackTierId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Update Map Pack Tier",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/map-pack-tiers/{{mapPackTierId}}",
+                "description": "Admin only. Renames or recolors all packs in this tier.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Expert\",\n  \"color\": \"#FB7185\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Returns 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Move Map Pack Tier Up",
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/map-pack-tiers/{{mapPackTierId}}/order?direction=UP",
+                "description": "Admin only. Move this tier one place up. Use DOWN to move it one place down."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Returns 204\", () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Delete Map Pack Tier",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/map-pack-tiers/{{mapPackTierId}}?replacementTierId={{replacementMapPackTierId}}",
+                "description": "Admin only. Reassigns all packs and deletes the tier atomically. Omit the replacement for an empty tier."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Returns 204\", () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "Get Map Packs",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/v1/map-packs?page=1&size=20&name=",
-            "description": "Public paginated summaries with current level counts and potential bonuses."
+            "url": "{{baseUrl}}/api/v1/map-packs?page=1&size=20&name=&tierId={{mapPackTierId}}",
+            "description": "Public paginated summaries with tier details and live potential bonuses. Clear mapPackTierId to see all tiers."
           },
           "event": [
             {
@@ -1172,10 +1314,10 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/map-packs",
-            "description": "Admin only. Set three distinct active demon UUIDs. The response populates mapPackId.",
+            "description": "Admin only. Supply one existing tier and 3 to 20 distinct active demon UUIDs.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Summit Run\",\n  \"color\": \"#D64267\",\n  \"demonIds\": [\n    \"{{demonId}}\",\n    \"{{mapPackDemonId2}}\",\n    \"{{mapPackDemonId3}}\"\n  ]\n}",
+              "raw": "{\n  \"name\": \"Summit Run\",\n  \"tierId\": \"{{mapPackTierId}}\",\n  \"demonIds\": [\n    \"{{demonId}}\",\n    \"{{mapPackDemonId2}}\",\n    \"{{mapPackDemonId3}}\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1207,10 +1349,10 @@
               }
             ],
             "url": "{{baseUrl}}/api/v1/map-packs/{{mapPackId}}",
-            "description": "Admin only. Replaces the pack name, color, and ordered membership.",
+            "description": "Admin only. Supply one existing tier and 3 to 20 distinct active demon UUIDs.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Summit Run Updated\",\n  \"color\": \"#D64267\",\n  \"demonIds\": [\n    \"{{demonId}}\",\n    \"{{mapPackDemonId2}}\",\n    \"{{mapPackDemonId3}}\"\n  ]\n}",
+              "raw": "{\n  \"name\": \"Summit Run Updated\",\n  \"tierId\": \"{{mapPackTierId}}\",\n  \"demonIds\": [\n    \"{{demonId}}\",\n    \"{{mapPackDemonId2}}\",\n    \"{{mapPackDemonId3}}\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -2,6 +2,7 @@ package com.bgdl.bgdl.repositories;
 
 import com.bgdl.bgdl.models.request.MapPackRequest;
 import com.bgdl.bgdl.models.response.MapPackResponse;
+import com.bgdl.bgdl.models.response.MapPackTierResponse;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -29,12 +30,14 @@ public class MapPackRepository {
             """;
     private static final String SEARCH = "POSITION(LOWER(:name) IN LOWER(p.name)) > 0";
     private static final String PACK_SUMMARY = """
-            SELECT p.id, p.name, p.color, COUNT(*) AS level_count, SUM(d.points) * 0.1 AS bonus_points
+            SELECT p.id, p.name, t.id AS tier_id, t.name AS tier_name, t.color AS tier_color,
+                   t.position AS tier_position, COUNT(*) AS level_count, SUM(d.points) * 0.1 AS bonus_points
             FROM (%s) p
+            JOIN map_pack_tiers t ON t.id = p.tier_id
             JOIN map_pack_levels m ON m.map_pack_id = p.id
             JOIN demons d ON d.id = m.demon_id
-            GROUP BY p.id, p.name, p.color
-            ORDER BY LOWER(p.name), p.id
+            GROUP BY p.id, p.name, t.id
+            ORDER BY t.position, LOWER(p.name), p.id
             """;
     private static final String PLAYER_CLEARS = """
             SELECT DISTINCT r.demon_id FROM record_submissions r
@@ -50,22 +53,23 @@ public class MapPackRepository {
 
     private final NamedParameterJdbcTemplate jdbc;
 
-    public Page<MapPackResponse.Summary> findPage(String name, Pageable page) {
-        var params = pageParameters(page).addValue("name", name);
-        long total = jdbc.queryForObject("SELECT COUNT(*) FROM map_packs p WHERE " + SEARCH, params, Long.class);
+    public Page<MapPackResponse.Summary> findPage(String name, UUID tierId, Pageable page) {
+        var params = pageParameters(page).addValue("name", name).addValue("tierId", tierId);
+        String filter = tierId == null ? SEARCH : SEARCH + " AND p.tier_id = :tierId";
+        long total = jdbc.queryForObject("SELECT COUNT(*) FROM map_packs p WHERE " + filter, params, Long.class);
         if (total <= page.getOffset()) {
             return new PageImpl<>(List.of(), page, total);
         }
         String selection = """
-                SELECT p.id, p.name, p.color FROM map_packs p
-                WHERE %s ORDER BY LOWER(p.name), p.id LIMIT :size OFFSET :offset
-                """.formatted(SEARCH);
+                SELECT p.id, p.name, p.tier_id FROM map_packs p JOIN map_pack_tiers t ON t.id = p.tier_id
+                WHERE %s ORDER BY t.position, LOWER(p.name), p.id LIMIT :size OFFSET :offset
+                """.formatted(filter);
         var content = jdbc.query(PACK_SUMMARY.formatted(selection), params, (row, index) -> summary(row));
         return new PageImpl<>(content, page, total);
     }
 
     public Optional<MapPackResponse.Summary> findSummary(UUID id) {
-        String selection = "SELECT id, name, color FROM map_packs WHERE id = :id";
+        String selection = "SELECT id, name, tier_id FROM map_packs WHERE id = :id";
         return jdbc.query(PACK_SUMMARY.formatted(selection), Map.of("id", id), (row, index) -> summary(row))
                 .stream().findFirst();
     }
@@ -106,11 +110,11 @@ public class MapPackRepository {
     }
 
     public void insert(UUID id, MapPackRequest request) {
-        jdbc.update("INSERT INTO map_packs (id, name, color) VALUES (:id, :name, :color)", fields(id, request));
+        jdbc.update("INSERT INTO map_packs (id, name, tier_id) VALUES (:id, :name, :tierId)", fields(id, request));
     }
 
     public boolean update(UUID id, MapPackRequest request) {
-        return jdbc.update("UPDATE map_packs SET name = :name, color = :color WHERE id = :id",
+        return jdbc.update("UPDATE map_packs SET name = :name, tier_id = :tierId WHERE id = :id",
                 fields(id, request)) > 0;
     }
 
@@ -140,18 +144,20 @@ public class MapPackRepository {
         }
         var content = jdbc.query("""
                 WITH started AS (%s), pack_stats AS (
-                    SELECT p.id, p.name, p.color, m.completed_count, %s AS level_count
+                    SELECT p.id, p.name, p.tier_id, m.completed_count, %s AS level_count
                     FROM started m JOIN map_packs p ON p.id = m.map_pack_id
                 ), pack_page AS (
                     SELECT * FROM pack_stats
                     ORDER BY (completed_count = level_count) DESC, LOWER(name), id
                     LIMIT :size OFFSET :offset
                 )
-                SELECT p.id, p.name, p.color, p.level_count, p.completed_count, SUM(d.points) * 0.1 AS bonus_points
+                SELECT p.id, p.name, t.id AS tier_id, t.name AS tier_name, t.color AS tier_color,
+                       t.position AS tier_position, p.level_count, p.completed_count, SUM(d.points) * 0.1 AS bonus_points
                 FROM pack_page p
+                JOIN map_pack_tiers t ON t.id = p.tier_id
                 JOIN map_pack_levels m ON m.map_pack_id = p.id
                 JOIN demons d ON d.id = m.demon_id
-                GROUP BY p.id, p.name, p.color, p.level_count, p.completed_count
+                GROUP BY p.id, p.name, t.id, p.level_count, p.completed_count
                 ORDER BY (p.completed_count = p.level_count) DESC, LOWER(p.name), p.id
                 """.formatted(STARTED_PACKS, PACK_SIZE), params, (row, index) -> {
             var pack = summary(row);
@@ -188,8 +194,10 @@ public class MapPackRepository {
     }
 
     private MapPackResponse.Summary summary(ResultSet row) throws SQLException {
+        var tier = new MapPackTierResponse.Summary(row.getObject("tier_id", UUID.class), row.getString("tier_name"),
+                row.getString("tier_color"), row.getInt("tier_position"));
         return new MapPackResponse.Summary(row.getObject("id", UUID.class), row.getString("name"),
-                row.getString("color"), row.getInt("level_count"), row.getDouble("bonus_points"));
+                tier, row.getInt("level_count"), row.getDouble("bonus_points"));
     }
 
     private MapSqlParameterSource pageParameters(Pageable page) {
@@ -197,6 +205,6 @@ public class MapPackRepository {
     }
 
     private Map<String, ?> fields(UUID id, MapPackRequest request) {
-        return Map.of("id", id, "name", request.name().strip(), "color", request.color());
+        return Map.of("id", id, "name", request.name().strip(), "tierId", request.tierId());
     }
 }

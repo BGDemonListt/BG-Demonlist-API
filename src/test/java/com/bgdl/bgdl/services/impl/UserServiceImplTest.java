@@ -58,6 +58,15 @@ class UserServiceImplTest {
     private UserServiceImpl userService;
 
     @Test
+    void updateRoleRejectsOrdinaryAdminsBeforeLoadingTheTarget() {
+        PublicUserResponse admin = PublicUserResponse.builder().role(Role.ADMIN).build();
+
+        assertThrows(AccessDeniedException.class,
+                () -> userService.updateRole(UUID.randomUUID(), Role.ADMIN, admin));
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
     void updateProfileUpdatesOnlyNameAndPlayerRegionForCurrentUser() {
         UUID userId = UUID.randomUUID();
         Player player = new Player();

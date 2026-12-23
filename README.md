@@ -243,14 +243,40 @@ Submission payloads support:
 - `GET /api/v1/users/all`
 - `GET /api/v1/users/{id}/admin`
 - `PUT /api/v1/users/{id}`
+- `PATCH /api/v1/users/{id}/role`
 - `PATCH /api/v1/users/{id}/profile`
 - `DELETE /api/v1/users/{id}`
 
-Profile updates currently support:
+`SUPER_ADMIN` inherits all `ADMIN` permissions. Only a super admin can use the
+role endpoint to switch an account between `USER` and `ADMIN`. Send
+`{"role":"ADMIN"}` to promote or `{"role":"USER"}` to demote. Success returns
+`204 No Content`. The general user update rejects requests that change the role.
+Administrative account edits and delete/restore are restricted for super-admin
+accounts. Super admins can still use their own profile and sign-in flows.
 
-- `name`
-- `region`
-- Discord profile data is returned as read-only response data
+Profile updates currently support `name` and `region`. Discord profile data is
+read-only.
+
+#### Manage Super Admins in Railway
+
+Deploy the API and its Flyway migration before the SPA. After both are live, use
+the Railway PostgreSQL database to grant `SUPER_ADMIN` to an existing, enabled
+account with a verified email. Confirm the user's identity and UUID before
+updating the row. The migration adds the role without promoting any accounts.
+
+```sql
+UPDATE users
+SET role = 'SUPER_ADMIN', updated_at = CURRENT_TIMESTAMP
+WHERE id = '<account-uuid>' AND role IN ('USER', 'ADMIN')
+  AND enabled AND email_verified AND deleted_at IS NULL
+RETURNING id, role;
+```
+
+To remove super-admin access, update that same row in Railway from `SUPER_ADMIN`
+to `ADMIN` or `USER`, according to the intended access. The API reads the new
+role on the next authenticated request. Refresh the SPA to reload its session.
+Before rolling back to an API build that predates this role, remove any
+`SUPER_ADMIN` values from the database.
 
 ### Skillset tags
 

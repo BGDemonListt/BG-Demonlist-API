@@ -582,7 +582,7 @@
                 }
               ]
             },
-            "description": "ADMIN only. Returns PageResponse {content,page,size,totalElements,totalPages}, replacing the former array. page is 1-based; size is 1-100 (default 20). Omit optional filters for all results. User listings include disabled and soft-deleted accounts so admins can manage them."
+            "description": "Requires ADMIN or SUPER_ADMIN. Returns PageResponse {content,page,size,totalElements,totalPages}. Page is 1-based and size is 1-100 (default 20). The optional role filter accepts USER, ADMIN, or SUPER_ADMIN. Listings include disabled and soft-deleted accounts."
           },
           "event": [
             {
@@ -631,6 +631,7 @@
           "name": "Update User",
           "request": {
             "method": "PUT",
+            "description": "Updates account details. Role changes through this endpoint return 403. Administrative edits to another super admin's account return 403.",
             "header": [
               {
                 "key": "Content-Type",
@@ -639,9 +640,27 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Player One Updated\",\n  \"email\": \"player@example.com\",\n  \"password\": \"\",\n  \"role\": \"USER\",\n  \"enabled\": true\n}"
+              "raw": "{\n  \"name\": \"Player One Updated\",\n  \"email\": \"player@example.com\",\n  \"password\": \"\",\n  \"enabled\": true\n}"
             },
             "url": "{{baseUrl}}/api/v1/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Change Admin Role",
+          "request": {
+            "method": "PATCH",
+            "description": "Requires a super-admin session. Send ADMIN to promote or USER to demote. Returns 204 on success, 403 for insufficient permission or a SUPER_ADMIN role change, and 404 for an unknown account.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/role"
           }
         },
         {
@@ -674,7 +693,7 @@
             "method": "DELETE",
             "header": [],
             "url": "{{baseUrl}}/api/v1/users/{{userId}}",
-            "description": "ADMIN only. Returns 200 when soft-deleting an active account or restoring a soft-deleted account. Deletion retains the account record and revokes its sessions. Restore requires a new sign-in."
+            "description": "Requires ADMIN or SUPER_ADMIN. Returns 200 when soft-deleting an active account or restoring a soft-deleted account. Returns 403 when targeting your own account or a super admin. Deletion retains the account record and revokes its sessions. Restore requires a new sign-in."
           }
         },
         {

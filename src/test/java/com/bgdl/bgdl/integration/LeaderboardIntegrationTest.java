@@ -14,6 +14,8 @@ import com.bgdl.bgdl.models.request.PlayerCreateRequest;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.models.response.PlayerSummaryResponse;
 import com.bgdl.bgdl.repositories.DemonRepository;
+import com.bgdl.bgdl.repositories.MapPackRepository;
+import com.bgdl.bgdl.repositories.PlayerCompletionRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.UserRepository;
@@ -40,6 +42,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.jdbc.Sql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -59,8 +62,13 @@ import static org.mockito.Mockito.doAnswer;
         "spring.jpa.show-sql=false"
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Sql(statements = """
+        CREATE TABLE IF NOT EXISTS map_pack_levels (
+            map_pack_id UUID NOT NULL, demon_id UUID NOT NULL, PRIMARY KEY (map_pack_id, demon_id)
+        );
+        """, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
-        RecordOrderRepository.class,
+        RecordOrderRepository.class, PlayerCompletionRepository.class,
         LeaderboardRebuildWorker.class, BadgeServiceImpl.class})
 class LeaderboardIntegrationTest {
     @Autowired private PlayerService playerService;
@@ -73,6 +81,7 @@ class LeaderboardIntegrationTest {
     @Autowired private EntityManager entityManager;
     @MockBean private LeaderboardService leaderboardService;
     @MockBean private LeaderboardDatabaseLock databaseLock;
+    @MockBean private MapPackRepository mapPackRepository;
 
     private final Set<UUID> queuedDemons = new HashSet<>();
     private final Set<UUID> queuedPlayers = new HashSet<>();

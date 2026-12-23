@@ -21,6 +21,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
@@ -114,12 +115,29 @@ public interface RecordSubmissionRepository extends JpaRepository<RecordSubmissi
             @Param("demonIds") Set<UUID> demonIds
     );
 
-    @Query("""
-            SELECT new com.bgdl.bgdl.models.dto.LeaderboardCompletion(r.holder.id, d, r.progress)
-            FROM RecordSubmission r JOIN r.demon d
-            WHERE r.deletedAt IS NULL AND r.status = 'ACCEPTED' AND r.holder.id IN :holderIds
-              AND d.deletedAt IS NULL
-            """)
+    // Both scores use the same statement snapshot while moderation updates records concurrently.
+    @NativeQuery(value = """
+            WITH completions AS (
+                SELECT r.holder_id, r.demon_id, d.position, d.points, MAX(r.progress) AS progress
+                FROM record_submissions r JOIN demons d ON d.id = r.demon_id
+                WHERE r.deleted_at IS NULL AND r.status = 'ACCEPTED' AND r.holder_id IN (:holderIds)
+                  AND d.deleted_at IS NULL
+                GROUP BY r.holder_id, r.demon_id, d.position, d.points
+            ), completed_packs AS (
+                SELECT c.holder_id, SUM(c.points) * 0.1 AS bonus_points
+                FROM completions c JOIN map_pack_levels m ON m.demon_id = c.demon_id
+                WHERE c.progress = 100
+                GROUP BY c.holder_id, m.map_pack_id
+                HAVING COUNT(*) =
+            """ + MapPackRepository.PACK_SIZE + """
+            ), bonuses AS (
+                SELECT holder_id, SUM(bonus_points) AS bonus_points FROM completed_packs GROUP BY holder_id
+            )
+            SELECT c.holder_id, c.demon_id, c.position, c.points, c.progress,
+                   CAST(COALESCE(b.bonus_points, 0) AS DOUBLE PRECISION) AS pack_bonus_points
+            FROM completions c LEFT JOIN bonuses b ON b.holder_id = c.holder_id
+            ORDER BY c.holder_id, c.position, c.demon_id
+            """, sqlResultSetMapping = LeaderboardCompletion.RESULT_MAPPING)
     @QueryHints(@QueryHint(name = HibernateHints.HINT_FETCH_SIZE, value = "256"))
     Stream<LeaderboardCompletion> streamLeaderboardCompletions(@Param("holderIds") Set<UUID> holderIds);
 }

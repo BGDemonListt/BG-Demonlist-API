@@ -2,6 +2,7 @@ package com.bgdl.bgdl.services.impl;
 
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
 import com.bgdl.bgdl.exceptions.common.BadRequestException;
+import com.bgdl.bgdl.exceptions.demon.DemonInMapPacksException;
 import com.bgdl.bgdl.exceptions.demon.DemonNotFoundException;
 import com.bgdl.bgdl.exceptions.demon.DemonSkillsetTagLimitExceededException;
 import com.bgdl.bgdl.models.entity.Demon;
@@ -11,6 +12,7 @@ import com.bgdl.bgdl.models.response.DemonResponse;
 import com.bgdl.bgdl.models.response.DemonSummaryResponse;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.repositories.DemonRepository;
+import com.bgdl.bgdl.repositories.MapPackRepository;
 import com.bgdl.bgdl.repositories.SkillsetTagRepository;
 import com.bgdl.bgdl.services.LeaderboardService;
 import java.time.LocalDateTime;
@@ -57,6 +59,9 @@ class DemonServiceImplTest {
 
     @Mock
     private SkillsetTagRepository skillsetTagRepository;
+
+    @Mock
+    private MapPackRepository mapPackRepository;
 
     @InjectMocks
     private DemonServiceImpl demonService;
@@ -224,6 +229,20 @@ class DemonServiceImplTest {
         assertTrue(toDelete.getDeletedAt() != null);
         verify(demonRepository).saveAll(anyList());
         verify(leaderboardService).requestRebuild(Set.of(toDelete.getId(), remaining.getId()), Set.of());
+    }
+
+    @Test
+    void deleteReportsEveryPackUsingTheLevelAndKeepsTheLevelActive() {
+        Demon demon = demon("Target", 333L, 2, 150.0);
+        when(demonRepository.findById(demon.getId())).thenReturn(Optional.of(demon));
+        when(mapPackRepository.findPackNamesByDemonId(demon.getId())).thenReturn(List.of("First", "Second"));
+
+        var exception = assertThrows(DemonInMapPacksException.class, () -> demonService.delete(demon.getId()));
+
+        assertTrue(exception.getMessage().contains("First, Second"));
+        assertNull(demon.getDeletedAt());
+        verify(demonRepository, never()).save(any(Demon.class));
+        verifyNoInteractions(leaderboardService);
     }
 
     @Test

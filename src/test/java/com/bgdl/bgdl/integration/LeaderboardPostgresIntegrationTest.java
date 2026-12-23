@@ -1,18 +1,29 @@
 package com.bgdl.bgdl.integration;
 
+import com.bgdl.bgdl.enums.MapPackTierDirection;
 import com.bgdl.bgdl.enums.RecordSubmissionStatus;
 import com.bgdl.bgdl.enums.gd.DemonDifficulty;
+import com.bgdl.bgdl.exceptions.common.NoSuchElementException;
+import com.bgdl.bgdl.exceptions.demon.DemonInMapPacksException;
+import com.bgdl.bgdl.exceptions.mapPack.MapPackTierInUseException;
 import com.bgdl.bgdl.models.entity.Demon;
 import com.bgdl.bgdl.models.entity.Player;
 import com.bgdl.bgdl.models.entity.RecordSubmission;
 import com.bgdl.bgdl.models.request.DemonRequest;
+import com.bgdl.bgdl.models.request.MapPackBonusPreviewRequest;
+import com.bgdl.bgdl.models.request.MapPackRequest;
+import com.bgdl.bgdl.models.request.MapPackTierRequest;
 import com.bgdl.bgdl.models.request.PlayerCreateRequest;
 import com.bgdl.bgdl.models.request.RecordSubmissionRequest;
 import com.bgdl.bgdl.repositories.DemonRepository;
+import com.bgdl.bgdl.repositories.MapPackRepository;
+import com.bgdl.bgdl.repositories.MapPackTierRepository;
+import com.bgdl.bgdl.repositories.PlayerCompletionRepository;
 import com.bgdl.bgdl.repositories.PlayerRepository;
 import com.bgdl.bgdl.repositories.RecordOrderRepository;
 import com.bgdl.bgdl.repositories.RecordSubmissionRepository;
 import com.bgdl.bgdl.services.DemonService;
+import com.bgdl.bgdl.services.MapPackService;
 import com.bgdl.bgdl.services.PlayerService;
 import com.bgdl.bgdl.services.RecordSubmissionService;
 import com.bgdl.bgdl.services.impl.BadgeServiceImpl;
@@ -22,6 +33,8 @@ import com.bgdl.bgdl.services.impl.LeaderboardRebuildQueue;
 import com.bgdl.bgdl.services.impl.LeaderboardRebuildWorker;
 import com.bgdl.bgdl.services.impl.LeaderboardServiceImpl;
 import com.bgdl.bgdl.services.impl.LeaderboardStartupRepair;
+import com.bgdl.bgdl.services.impl.MapPackServiceImpl;
+import com.bgdl.bgdl.services.impl.MapPackTierService;
 import com.bgdl.bgdl.services.impl.PlayerServiceImpl;
 import com.bgdl.bgdl.services.impl.RecordSubmissionServiceImpl;
 import java.util.ArrayList;
@@ -46,6 +59,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -86,7 +100,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({PlayerServiceImpl.class, DemonServiceImpl.class, RecordSubmissionServiceImpl.class,
-        RecordOrderRepository.class,
+        RecordOrderRepository.class, MapPackRepository.class, MapPackServiceImpl.class, PlayerCompletionRepository.class,
+        MapPackTierRepository.class, MapPackTierService.class,
         LeaderboardServiceImpl.class, LeaderboardRebuildQueue.class, LeaderboardRebuildWorker.class,
         LeaderboardDatabaseLock.class, LeaderboardStartupRepair.class,
         LeaderboardPostgresIntegrationTest.ExecutorConfig.class, BadgeServiceImpl.class})
@@ -103,6 +118,8 @@ class LeaderboardPostgresIntegrationTest {
 
     @Autowired private PlayerService playerService;
     @Autowired private DemonService demonService;
+    @Autowired private MapPackService mapPackService;
+    @Autowired private MapPackTierService tierService;
     @Autowired private RecordSubmissionService recordSubmissionService;
     @Autowired private LeaderboardRebuildWorker rebuildWorker;
     @Autowired private LeaderboardStartupRepair startupRepair;
@@ -116,7 +133,141 @@ class LeaderboardPostgresIntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         assertEquals(0, rebuildExecutor.queuedCount());
-        jdbcTemplate.execute("TRUNCATE TABLE users, players, demons, record_submissions RESTART IDENTITY CASCADE");
+        jdbcTemplate.execute("""
+                TRUNCATE TABLE users, players, demons, record_submissions, map_pack_tiers RESTART IDENTITY CASCADE
+                """);
+    }
+
+    @Test
+    void tierMigrationRemovesOldPackMembershipsAndPreservesDemons() {
+        String schema = "map_pack_tier_upgrade";
+        var flyway = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
+                .schemas(schema);
+        flyway.target("25").load().migrate();
+        var demons = List.of(createDemon(1, 1000), createDemon(2, 1001), createDemon(3, 1002));
+        jdbcTemplate.execute("INSERT INTO map_pack_tier_upgrade.demons SELECT * FROM public.demons");
+        UUID packId = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO map_pack_tier_upgrade.map_packs VALUES (?, ?, ?)", packId, "Old Pack", "#ABCDEF");
+        for (int index = 0; index < demons.size(); index++) {
+            jdbcTemplate.update("INSERT INTO map_pack_tier_upgrade.map_pack_levels VALUES (?, ?, ?)",
+                    packId, demons.get(index).getId(), index + 1);
+        }
+
+        assertEquals(1, flyway.target("26").load().migrate().migrationsExecuted);
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM map_pack_tier_upgrade.map_packs", Integer.class));
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM map_pack_tier_upgrade.map_pack_levels", Integer.class));
+        assertEquals(3, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM map_pack_tier_upgrade.demons", Integer.class));
+    }
+
+    @Test
+    void rebuildingKeepsUnchangedCompletionRowsWhenClearsAreAddedAndRevoked() throws Exception {
+        Demon first = createDemon(1, 1000);
+        Demon second = createDemon(2, 1001);
+        UUID playerId = createPlayer("Persistent Clears");
+        accept(createPending(playerId, first.getId()));
+        rebuildExecutor.runNext();
+
+        String identityQuery = """
+                SELECT ctid::text FROM player_completed_demons WHERE player_id = ? AND demon_id = ?
+                """;
+        String originalRow = jdbcTemplate.queryForObject(identityQuery, String.class, playerId, first.getId());
+
+        UUID secondRecord = createPending(playerId, second.getId());
+        accept(secondRecord);
+        rebuildExecutor.runNext();
+        assertEquals(originalRow, jdbcTemplate.queryForObject(identityQuery, String.class, playerId, first.getId()));
+        assertEquals(List.of(first.getId(), second.getId()),
+                playerService.getPlayerDetails(playerId).getCompletedDemons().stream().map(demon -> demon.getId()).toList());
+
+        changeStatus(secondRecord, RecordSubmissionStatus.REJECTED);
+        rebuildExecutor.runNext();
+        assertEquals(originalRow, jdbcTemplate.queryForObject(identityQuery, String.class, playerId, first.getId()));
+        assertEquals(List.of(first.getId()),
+                playerService.getPlayerDetails(playerId).getCompletedDemons().stream().map(demon -> demon.getId()).toList());
+    }
+
+    @Test
+    void packBonusesFollowExistingClearsOverlapModerationEditsAndHardDeletion() throws Exception {
+        Demon first = createDemon(1, 1000);
+        Demon second = createDemon(2, 1001);
+        Demon third = createDemon(3, 1002);
+        Demon fourth = createDemon(4, 1003);
+        UUID playerId = createPlayer("Pack Victor");
+        UUID partialId = createPlayer("Partial Progress");
+        UUID thirdRecord = createPending(playerId, third.getId());
+        accept(createPending(playerId, first.getId()));
+        accept(createPending(playerId, second.getId()));
+        accept(thirdRecord);
+        accept(createPending(partialId, first.getId(), 80));
+        rebuildExecutor.runNext();
+
+        List<UUID> members = List.of(third.getId(), first.getId(), second.getId());
+        double base = first.getPoints() + second.getPoints() + third.getPoints();
+        double bonus = base * 0.1;
+        var azure = tierService.create(new MapPackTierRequest("Azure Tier", "#3B82F6"));
+        var crimson = tierService.create(new MapPackTierRequest("Crimson Tier", "#DC2626"));
+        var pack = mapPackService.create(new MapPackRequest("Azure", azure.id(), members));
+        var overlap = mapPackService.create(new MapPackRequest("Crimson", crimson.id(), members));
+
+        assertEquals(members, pack.levels().stream().map(level -> level.id()).toList());
+        assertEquals(1, mapPackService.getPacks("azu", azure.id(), 1, 1).getTotalElements());
+        assertEquals(0, mapPackService.getPacks("azu", crimson.id(), 1, 1).getTotalElements());
+        assertTrue(mapPackService.getProgress(partialId, 1, 20).getContent().isEmpty());
+        var completed = mapPackService.getProgress(playerId, 1, 1);
+        assertEquals(2, completed.getTotalElements());
+        assertEquals(bonus, completed.getContent().getFirst().earnedBonusPoints(), 1e-8);
+        assertEquals(1, rebuildExecutor.queuedCount());
+        rebuildExecutor.runNext();
+        assertEquals(base + bonus * 2, playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+        assertThrows(MapPackTierInUseException.class, () -> tierService.delete(azure.id(), null));
+        assertThrows(NoSuchElementException.class, () -> tierService.delete(azure.id(), UUID.randomUUID()));
+        assertEquals(azure.id(), mapPackService.getPack(pack.pack().id()).pack().tier().id());
+        tierService.move(crimson.id(), MapPackTierDirection.UP);
+        assertEquals(crimson.id(), tierService.list("", 1, 1).getContent().getFirst().tier().id());
+        assertEquals(overlap.pack().id(), mapPackService.getPacks("", null, 1, 1).getContent().getFirst().id());
+        tierService.update(crimson.id(), new MapPackTierRequest("Crimson Tier", "#FE1234"));
+        tierService.delete(azure.id(), crimson.id());
+        assertEquals(2, tierService.list("", 1, 1).getContent().getFirst().packCount());
+        assertEquals(crimson.id(), mapPackService.getPack(pack.pack().id()).pack().tier().id());
+        assertEquals("#FE1234", mapPackService.getProgress(playerId, 1, 1)
+                .getContent().getFirst().pack().tier().color());
+        assertEquals(0, rebuildExecutor.queuedCount());
+        assertTrue(assertThrows(DemonInMapPacksException.class, () -> demonService.delete(third.getId()))
+                .getMessage().contains("Azure, Crimson"));
+
+        var removingThird = mapPackService.previewBonus(new MapPackBonusPreviewRequest(
+                playerId, Set.of(), Set.of(third.getId())));
+        assertEquals(bonus * 2, removingThird.currentBonusPoints(), 1e-8);
+        assertEquals(0, removingThird.projectedBonusPoints(), 1e-8);
+
+        createDemon(1, 1004);
+        rebuildExecutor.runNext();
+        double reorderedBase = Demon.calculatePoints(2) + Demon.calculatePoints(3) + Demon.calculatePoints(4);
+        double reorderedBonus = reorderedBase * 0.1;
+        assertEquals(reorderedBase + reorderedBonus * 2, playerService.getPlayerDetails(playerId).getPoints(),
+                1e-8);
+
+        changeStatus(thirdRecord, RecordSubmissionStatus.REJECTED);
+        rebuildExecutor.runNext();
+        var inProgress = mapPackService.getProgress(playerId, 1, 20).getContent().getFirst();
+        assertEquals(2, inProgress.completedLevelCount());
+        assertEquals(0, inProgress.earnedBonusPoints(), 1e-8);
+        assertEquals(Demon.calculatePoints(2) + Demon.calculatePoints(3),
+                playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+        accept(thirdRecord);
+        rebuildExecutor.runNext();
+
+        mapPackService.update(pack.pack().id(), new MapPackRequest("Azure", crimson.id(),
+                List.of(first.getId(), second.getId(), fourth.getId())));
+        rebuildExecutor.runNext();
+        assertEquals(reorderedBase + reorderedBonus, playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+
+        mapPackService.delete(overlap.pack().id());
+        rebuildExecutor.runNext();
+        assertEquals(reorderedBase, playerService.getPlayerDetails(playerId).getPoints(), 1e-8);
+        assertEquals(0, jdbcTemplate.queryForObject("SELECT COUNT(*) FROM map_pack_levels WHERE map_pack_id = ?",
+                Integer.class, overlap.pack().id()));
+        assertTrue(recordSubmissionRepository.findById(thirdRecord).isPresent());
     }
 
     @Test
@@ -418,9 +569,13 @@ class LeaderboardPostgresIntegrationTest {
     }
 
     private Demon createDemon() {
+        return createDemon(1, 1000);
+    }
+
+    private Demon createDemon(int position, long levelId) {
         DemonRequest request = new DemonRequest();
         request.setLevelTitle("Postgres demon");
-        request.setLevelId(1000);
+        request.setLevelId(levelId);
         request.setCreatorName("Creator");
         request.setCreatorId(1);
         request.setDescription("Integration test demon");
@@ -429,11 +584,11 @@ class LeaderboardPostgresIntegrationTest {
         request.setMusicId(1L);
         request.setMusicCreatorName("Artist");
         request.setMusicUrl("https://example.com/music");
-        request.setRequirement(100);
-        request.setPosition(1);
+        request.setRequirement(50);
+        request.setPosition(position);
         request.setDifficulty(DemonDifficulty.EXTREME);
         demonService.createDemon(request);
-        return demonRepository.findByDeletedAtIsNullAndLevelId(1000L).orElseThrow();
+        return demonRepository.findByDeletedAtIsNullAndLevelId(levelId).orElseThrow();
     }
 
     private UUID createPlayer(String name) {
@@ -443,10 +598,14 @@ class LeaderboardPostgresIntegrationTest {
     }
 
     private UUID createPending(UUID playerId, UUID demonId) {
+        return createPending(playerId, demonId, 100);
+    }
+
+    private UUID createPending(UUID playerId, UUID demonId, int progress) {
         RecordSubmissionRequest request = new RecordSubmissionRequest();
         request.setPlayerId(playerId);
         request.setDemonId(demonId);
-        request.setProgress(100);
+        request.setProgress(progress);
         request.setYoutubeUrl("https://example.com/video");
         request.setRawFootageUrl("https://example.com/raw");
         request.setDescription("Completed demon");

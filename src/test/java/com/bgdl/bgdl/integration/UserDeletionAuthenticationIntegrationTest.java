@@ -30,8 +30,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
@@ -66,6 +69,66 @@ class UserDeletionAuthenticationIntegrationTest {
     @Autowired private UserService userService;
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private PlatformTransactionManager transactionManager;
+
+    @Test
+    void onlySuperAdminsChangeAdminMembershipAndExistingSessionsUseTheNewRole() throws Exception {
+        User superAdmin = createUser("role-super-admin@example.com", Role.SUPER_ADMIN);
+        User admin = createUser("role-admin@example.com", Role.ADMIN);
+        User member = createUser("role-member@example.com", Role.USER);
+        Cookie[] superAdminCookies = signIn(superAdmin);
+        Cookie[] adminCookies = signIn(admin);
+        Cookie[] memberCookies = signIn(member);
+
+        mvc.perform(get("/api/v1/auth/me").cookie(superAdminCookies))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.user.role").value("SUPER_ADMIN"));
+        mvc.perform(get("/api/v1/users/all").param("role", "SUPER_ADMIN").cookie(superAdminCookies))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].role").value("SUPER_ADMIN"));
+        mvc.perform(changeRole(member, Role.ADMIN).cookie(memberCookies))
+                .andExpect(status().isForbidden());
+        mvc.perform(changeRole(member, Role.ADMIN).cookie(adminCookies))
+                .andExpect(status().isForbidden());
+        mvc.perform(changeRole(admin, Role.USER).cookie(adminCookies))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(changeRole(member, Role.ADMIN).cookie(superAdminCookies))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/users/all").cookie(memberCookies)).andExpect(status().isOk());
+        mvc.perform(changeRole(member, Role.USER).cookie(superAdminCookies))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/users/all").cookie(memberCookies))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/auth/me").cookie(memberCookies))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.user.role").value("USER"));
+    }
+
+    @Test
+    void superAdminRoleAndSignInStateAreProtectedFromAdministrativeWrites() throws Exception {
+        User superAdmin = createUser("protected-super-admin@example.com", Role.SUPER_ADMIN);
+        User otherSuperAdmin = createUser("other-super-admin@example.com", Role.SUPER_ADMIN);
+        User admin = createUser("protected-admin@example.com", Role.ADMIN);
+        Cookie[] superAdminCookies = signIn(superAdmin);
+        Cookie[] adminCookies = signIn(admin);
+
+        mvc.perform(changeRole(admin, Role.SUPER_ADMIN).cookie(superAdminCookies))
+                .andExpect(status().isForbidden());
+        mvc.perform(changeRole(otherSuperAdmin, Role.ADMIN).cookie(superAdminCookies))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/users/{id}", admin.getId()).cookie(superAdminCookies)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"role\":\"USER\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(put("/api/v1/users/{id}", superAdmin.getId()).cookie(adminCookies)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"password\":\"other-password\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/users/{id}", superAdmin.getId()).cookie(adminCookies))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(put("/api/v1/users/{id}", admin.getId()).cookie(superAdminCookies)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Edited Admin\",\"email\":\"protected-admin@example.com\","
+                                + "\"enabled\":true}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ADMIN"));
+    }
 
     @Test
     void adminDeletionRetainsAccountAndRequiresFreshLoginAfterRestore() throws Exception {
@@ -150,6 +213,12 @@ class UserDeletionAuthenticationIntegrationTest {
                 .role(role)
                 .enabled(true)
                 .build());
+    }
+
+    private MockHttpServletRequestBuilder changeRole(User user, Role role) {
+        return patch("/api/v1/users/{id}/role", user.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"role\":\"%s\"}".formatted(role));
     }
 
     private Cookie[] signIn(User user) throws Exception {

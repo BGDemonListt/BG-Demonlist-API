@@ -26,6 +26,9 @@ public interface UserService {
 
     AdminUserResponse updateUser(UUID id, AdminUserResponse userDTO, PublicUserResponse currentUser);
 
+    /** Switches an account between {@link Role#USER} and {@link Role#ADMIN}. */
+    void updateRole(UUID id, Role role, PublicUserResponse currentUser);
+
     PublicUserResponse updateProfile(UUID id, ProfileUpdateRequest request, PublicUserResponse currentUser);
 
     void deleteUserById(UUID id, PublicUserResponse currentUser);

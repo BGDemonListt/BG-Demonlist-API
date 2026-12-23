@@ -117,32 +117,28 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public AdminUserResponse updateUser(UUID id, AdminUserResponse userDTO, PublicUserResponse currentUser) {
         User userToUpdate = userRepository.findByIdForUpdate(id).orElseThrow(UserNotFoundException::new);
-        DiscordProfile currentDiscordProfile = userToUpdate.getDiscord();
+        boolean self = id.equals(currentUser.getId());
+        boolean admin = currentUser.getRole().isAdmin();
 
-        if (!(userToUpdate.getId().equals(currentUser.getId())) && !currentUser.getRole().equals(Role.ADMIN)) {
+        if ((!self && (!admin || userToUpdate.getRole() == Role.SUPER_ADMIN))
+                || (userDTO.getRole() != null && userDTO.getRole() != userToUpdate.getRole())) {
             throw new AccessDeniedException();
         }
 
-        if (currentUser.getRole().equals(Role.ADMIN)) {
-            String previousEmail = userToUpdate.getEmail();
-            // It is not null it is "" so don't change it
-            if (userDTO.getPassword() == null || userDTO.getPassword().isEmpty()) {
-                userDTO.setPassword(userToUpdate.getPassword());
-            } else {
-                userDTO.setPassword(passwordEncoder.encode(userDTO.getPassword()));
-            }
-
-            modelMapper.map(userDTO, userToUpdate);
-            userToUpdate.setDiscord(currentDiscordProfile);
-            if (!Objects.equals(previousEmail, userToUpdate.getEmail())) {
+        if (admin) {
+            if (!Objects.equals(userToUpdate.getEmail(), userDTO.getEmail())) {
                 userToUpdate.setEmailVerified(false);
+            }
+            userToUpdate.setEmail(userDTO.getEmail());
+            userToUpdate.setName(userDTO.getName());
+            userToUpdate.setEnabled(userDTO.isEnabled());
+            if (userDTO.getPassword() != null && !userDTO.getPassword().isEmpty()) {
+                userToUpdate.setPassword(passwordEncoder.encode(userDTO.getPassword()));
             }
             syncPlayerName(userToUpdate, userDTO.getName());
         } else {
             updateProfileFields(userToUpdate, userDTO.getName(), null);
         }
-
-        userToUpdate.setId(id);
 
         User updatedUser = userRepository.save(userToUpdate);
         return toAdminUserResponse(updatedUser);
@@ -150,10 +146,24 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public void updateRole(UUID id, Role role, PublicUserResponse currentUser) {
+        if (currentUser.getRole() != Role.SUPER_ADMIN
+                || (role != Role.USER && role != Role.ADMIN)) {
+            throw new AccessDeniedException();
+        }
+        User user = userRepository.findByIdForUpdate(id).orElseThrow(UserNotFoundException::new);
+        if (user.getRole() == Role.SUPER_ADMIN) {
+            throw new AccessDeniedException();
+        }
+        user.setRole(role);
+    }
+
+    @Override
+    @Transactional
     public PublicUserResponse updateProfile(UUID id, ProfileUpdateRequest request, PublicUserResponse currentUser) {
         User userToUpdate = userRepository.findByIdForUpdate(id).orElseThrow(UserNotFoundException::new);
 
-        if (!(userToUpdate.getId().equals(currentUser.getId())) && !currentUser.getRole().equals(Role.ADMIN)) {
+        if (!id.equals(currentUser.getId()) && !currentUser.getRole().isAdmin()) {
             throw new AccessDeniedException();
         }
 
@@ -168,7 +178,7 @@ public class UserServiceImpl implements UserService {
     public void deleteUserById(UUID id, PublicUserResponse currentUser) {
         User user = userRepository.findByIdForUpdate(id).orElseThrow(UserNotFoundException::new);
 
-        if (user.getId().equals(currentUser.getId())) {
+        if (id.equals(currentUser.getId()) || user.getRole() == Role.SUPER_ADMIN) {
             throw new AccessDeniedException();
         }
 

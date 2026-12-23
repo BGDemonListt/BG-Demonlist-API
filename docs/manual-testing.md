@@ -96,6 +96,14 @@ the plan, and follow the guide's explicit apply command. Then:
 5. On a narrow viewport and a throttled connection, open the catalog and expand a profile's initially collapsed Map Packs panel. Verify the skeleton crossfades, the panel scrolls within its height cap, and reduced-motion mode opens the panel without animation.
 6. Delete a tier that has packs. Verify the dialog requires a replacement and shows the move count. Pick another tier and confirm the packs appear under it with its color, including on player profiles. Verify their rewards still match the completed levels.
 
+## Admin Role Management
+
+1. Apply Flyway V27 and prepare three separate sessions for a `USER`, an `ADMIN`, and a `SUPER_ADMIN`. Assign the last role directly in the database following the README.
+2. Verify both admin roles can open `/admin/users` and use existing moderation screens. Check the Super Admin filter and badge. Verify only the super admin sees Make Admin and Remove Admin controls and that super-admin rows offer neither control.
+3. Use `Change Admin Role` in Postman as each actor. Expect `403` for `USER` and `ADMIN` callers. As `SUPER_ADMIN`, promote the user and demote them again, expecting `204` for both. With the target's original session, verify admin endpoints work after promotion and return `403` after demotion.
+4. As a super admin, try to assign `SUPER_ADMIN`, change the role of a super-admin account, or change any role via `Update User`. Expect `403`. Also verify `Update User` and deletion cannot change another super admin's sign-in state.
+5. Remove `SUPER_ADMIN` directly in the database. Verify the former super admin loses role-management access on the next request.
+
 ## Admin User Deletion And Restore
 
 1. Sign in as a confirmed user and as an admin in separate cookie jars.

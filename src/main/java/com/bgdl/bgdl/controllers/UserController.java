@@ -2,6 +2,7 @@ package com.bgdl.bgdl.controllers;
 
 import com.bgdl.bgdl.enums.Role;
 import com.bgdl.bgdl.models.request.ProfileUpdateRequest;
+import com.bgdl.bgdl.models.request.UserRoleUpdateRequest;
 import com.bgdl.bgdl.models.response.AdminUserResponse;
 import com.bgdl.bgdl.models.response.PageResponse;
 import com.bgdl.bgdl.models.response.PublicUserResponse;
@@ -57,6 +58,20 @@ public class UserController {
     public ResponseEntity<AdminUserResponse> update(@PathVariable("id") UUID id, @RequestBody AdminUserResponse userDTO, HttpServletRequest httpServletRequest) {
         PublicUserResponse user = (PublicUserResponse) httpServletRequest.getAttribute(JwtAuthenticationFilter.USER_KEY);
         return ResponseEntity.ok(userService.updateUser(id, userDTO, user));
+    }
+
+    /** Changes regular admin membership. */
+    @PatchMapping("/{id}/role")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @RateLimiter(name = "general_api_rate_limiter")
+    public ResponseEntity<Void> updateRole(
+            @PathVariable UUID id,
+            @Valid @RequestBody UserRoleUpdateRequest request,
+            HttpServletRequest httpServletRequest) {
+        PublicUserResponse user = (PublicUserResponse) httpServletRequest
+                .getAttribute(JwtAuthenticationFilter.USER_KEY);
+        userService.updateRole(id, request.role(), user);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/profile")

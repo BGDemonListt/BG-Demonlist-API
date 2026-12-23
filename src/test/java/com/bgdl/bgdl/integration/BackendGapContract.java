@@ -409,6 +409,22 @@ abstract class BackendGapContract {
     }
 
     @Test
+    void migratedDatabasePersistsAndFiltersSuperAdminRoles() {
+        User user = user("railway-super-admin@example.com", null);
+        jdbc.update("UPDATE users SET role = 'SUPER_ADMIN' WHERE id = ?", user.getId());
+        entityManager.clear();
+
+        var page = users.getPage(user.getEmail(), Role.SUPER_ADMIN, true, 1, 20);
+        assertEquals(1, page.getTotalElements());
+        User promoted = userRepository.findById(user.getId()).orElseThrow();
+        assertEquals(Role.SUPER_ADMIN, promoted.getRole());
+
+        jdbc.update("UPDATE users SET role = 'ADMIN' WHERE id = ?", user.getId());
+        entityManager.clear();
+        assertEquals(Role.ADMIN, userRepository.findById(user.getId()).orElseThrow().getRole());
+    }
+
+    @Test
     void sofiaCityPersistsAndAppearsInRegionResponses() {
         Player player = player("Sofia City Player", 0, null);
         player.setRegion(BulgarianRegion.SOFIA_CITY);
